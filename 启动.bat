@@ -25,17 +25,21 @@ if not exist "node_modules" (
   )
 )
 
-netstat -ano | findstr ":5173 " | findstr "LISTENING" >nul 2>nul
+rem 先探测 5173 是否已是本服务（HTTP 200 即视为就绪），避免 netstat 误判其它程序
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest 'http://localhost:5173' -UseBasicParsing -TimeoutSec 1; if ($r.StatusCode -eq 200) { exit 0 } } catch {}; exit 1"
 if not errorlevel 1 (
-  echo [提示] 端口 5173 已有服务在运行，直接打开浏览器。
+  echo [提示] 服务已在运行：http://localhost:5173
   start "" http://localhost:5173
-  ping -n 3 127.0.0.1 >nul
+  echo.
+  echo 此窗口 3 秒后自动关闭，不影响正在运行的服务。
+  ping -n 4 127.0.0.1 >nul
   exit /b 0
 )
 
 echo [启动] 开发服务器 http://localhost:5173
-echo       浏览器将在 3 秒后自动打开，按 Ctrl+C 可停止服务。
+echo        浏览器将在服务就绪后自动打开，按 Ctrl+C 可停止服务。
 echo.
-start "" cmd /c "ping -n 4 127.0.0.1 >nul & start http://localhost:5173"
+rem 后台轮询就绪（500ms × 60 = 30s），就绪后才打开浏览器，避免冷启动连接失败页
+start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for ($i = 0; $i -lt 60; $i++) { try { $r = Invoke-WebRequest 'http://localhost:5173' -UseBasicParsing -TimeoutSec 1; if ($r.StatusCode -eq 200) { Start-Process 'http://localhost:5173'; exit } } catch {}; Start-Sleep -Milliseconds 500 }"
 call npm run dev
 pause

@@ -5,10 +5,10 @@ import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const BASE = 'http://localhost:5173'
+const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const BASE = process.env.BASE_URL || 'http://localhost:5173'
 const results = []
-const shotsDir = join(process.cwd(), 'docs', 'screenshots')
+const shotsDir = process.env.SCREENSHOT_DIR || join(process.cwd(), '.verify', 'shots')
 const verifyDir = join(process.cwd(), '.verify')
 mkdirSync(shotsDir, { recursive: true })
 mkdirSync(verifyDir, { recursive: true })
@@ -20,6 +20,8 @@ let cdpPort = 0
 // 保证连接的是本次 spawn 的实例，而不是本机任何其他项目遗留的调试端点。
 const chrome = spawn(CHROME, [
   '--headless=new',
+  '--no-sandbox',
+  '--disable-dev-shm-usage',
   '--remote-debugging-port=0',
   `--user-data-dir=${userDir}`,
   '--no-first-run',
@@ -300,6 +302,8 @@ async function main() {
   await sleep(400)
   const errText = await evalJs(`document.querySelector('.alert-error')?.textContent?.trim()`)
   assert('错误态展示 alert', !!errText, String(errText).slice(0, 60))
+  const retryVisible = await evalJs(`!!document.querySelector('.alert-retry')`)
+  assert('错误态提供重试入口', retryVisible)
   await shot(join(verifyDir, 'error-state-v2.png'))
 
   // ---- 5. 真实交互路径（键盘输入 + 鼠标点击）----
@@ -330,12 +334,16 @@ async function main() {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await sleep(400)
 
-  // 键盘路径聚焦：页面初始焦点下按一次 Tab 应到达输入框
-  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
-  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
-  await sleep(150)
-  const firstTabFocus = await evalJs(`document.activeElement === document.querySelector('.search-input')`)
-  assert('页面初始按一次 Tab 到达输入框', firstTabFocus)
+  // 键盘路径聚焦：顶部主题按钮先获得焦点，连续 Tab 直到输入框
+  let firstTabFocus = false
+  for (let i = 0; i < 4; i++) {
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
+    await sleep(150)
+    firstTabFocus = await evalJs(`document.activeElement === document.querySelector('.search-input')`)
+    if (firstTabFocus) break
+  }
+  assert('键盘路径可达输入框（含主题按钮）', firstTabFocus)
   const focusStyle = await evalJs(`(() => {
     const cs = getComputedStyle(document.querySelector('.search-input'))
     return { border: cs.borderColor, shadow: cs.boxShadow }
@@ -378,6 +386,73 @@ async function main() {
 
   const histCount = await evalJs(`document.querySelectorAll('.history .chip').length`)
   assert('历史记录 chips ≥ 1（本实例本次会话产生）', histCount >= 1, `chips=${histCount}`)
+
+  // 复制反馈 aria-live
+  await clickAt(`document.querySelector('.info-row .copy-btn')`)
+  await sleep(250)
+  const copyStatus = await evalJs(`document.querySelector('.sr-only[role="status"]')?.textContent?.trim() || ''`)
+  assert('复制反馈通过 aria-live 播报', /复制/.test(copyStatus), copyStatus)
+
+  // 非法输入拦截：不发请求，显示内联错误
+  await clickAt(`document.querySelector('.clear-btn')`)
+  await clickAt(`document.querySelector('.search-input')`)
+  await typeText('hello world')
+  await clickAt(`document.querySelector('.btn-primary')`)
+  await sleep(200)
+  const inputErr = await evalJs(`document.querySelector('.input-error')?.textContent?.trim() || ''`)
+  assert('非法输入被前端拦截', /有效的 IP 或域名/.test(inputErr), inputErr)
+  assert('非法输入未触发加载', !(await evalJs(`!!document.querySelector('.skeleton')`)))
+
+  // URL 自动提取 hostname
+  await clickAt(`document.querySelector('.clear-btn')`)
+  await clickAt(`document.querySelector('.search-input')`)
+  await typeText('https://8.8.8.8/path?q=1')
+  await clickAt(`document.querySelector('.btn-primary')`)
+  await waitFor(`document.querySelector('.ip-address')?.textContent?.includes('8.8.8.8')`, 'url normalized query')
+  const normalizedInput = await evalJs(`document.querySelector('.search-input').value`)
+  assert('URL 粘贴自动提取主机名', normalizedInput === '8.8.8.8', normalizedInput)
+
+  // 历史清空
+  const clearHistoryBtn = await evalJs(`!!document.querySelector('.history-clear')`)
+  assert('历史区提供清空按钮', clearHistoryBtn)
+  await clickAt(`document.querySelector('.history-clear')`)
+  await sleep(150)
+  const historyAfterClear = await evalJs(`document.querySelectorAll('.history .chip:not(.history-clear)').length`)
+  const storedHistory = await evalJs(`localStorage.getItem('ipcoonfig:history')`)
+  assert('清空历史会移除 chips 与 localStorage', historyAfterClear === 0 && storedHistory === null, `chips=${historyAfterClear} stored=${storedHistory}`)
+
+  // 手动主题三态：auto → light → dark → auto
+  const bgOf = () => evalJs(`getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()`)
+  await clickAt(`document.querySelector('.theme-toggle')`)
+  await sleep(120)
+  const themeLight = await evalJs(`document.documentElement.dataset.theme`)
+  assert('手动主题切换到亮色', themeLight === 'light' && (await bgOf()) === '#f2eee3', themeLight)
+  await clickAt(`document.querySelector('.theme-toggle')`)
+  await sleep(120)
+  const themeDark = await evalJs(`document.documentElement.dataset.theme`)
+  assert('手动主题切换到暗色', themeDark === 'dark' && (await bgOf()) === '#0d1210', themeDark)
+  await clickAt(`document.querySelector('.theme-toggle')`)
+  await sleep(120)
+  const themeAuto = await evalJs(`({ theme: document.documentElement.dataset.theme, stored: localStorage.getItem('ipcoonfig:theme') })`)
+  assert('主题回到自动并持久化', themeAuto.theme === 'light' && themeAuto.stored === 'auto', JSON.stringify(themeAuto))
+
+  // Web Share 按能力渲染
+  const share = await evalJs(`({ supported: typeof navigator.share === 'function', button: !!document.querySelector('.share-btn') })`)
+  assert('分享按钮按 navigator.share 能力渲染', share.button === share.supported, JSON.stringify(share))
+
+  // 批量查询：2 条真实查询，间隔 500ms
+  await clickAt(`Array.from(document.querySelectorAll('.search-row .btn')).find((b) => b.textContent.trim() === '批量')`)
+  await waitFor(`!!document.querySelector('.batch-panel')`, 'batch panel')
+  await clickAt(`document.querySelector('.batch-input')`)
+  await typeText('8.8.8.8\n1.1.1.1')
+  await clickAt(`document.querySelector('.batch-actions .btn-primary')`)
+  await waitFor(`document.querySelectorAll('.batch-table tbody tr').length >= 2`, 'batch results', 120)
+  const batchRows = await evalJs(`document.querySelectorAll('.batch-table tbody tr').length`)
+  assert('批量查询完成 2 条', batchRows >= 2, `rows=${batchRows}`)
+  const csvDisabled = await evalJs(`document.querySelector('.batch-actions .copy-btn')?.disabled`)
+  assert('批量完成后 CSV 导出可用', csvDisabled === false, String(csvDisabled))
+  await clickAt(`document.querySelector('.batch-panel .panel-head .copy-btn')`)
+  await sleep(200)
 
   // ---- 6. 双主题对比度审计（8 组主要文本）----
   const contrastAudit = async (label, threshold = 4.5) => {

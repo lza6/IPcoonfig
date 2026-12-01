@@ -11,16 +11,28 @@
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://lza6.github.io/IPcoonfig/" />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="#f2eee3"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#0d1210"
-    />
+    <link rel="preconnect" href="https://antping.com" />
+    <link rel="preconnect" href="https://ipv4.antping.com" />
+    <link rel="preconnect" href="https://ip.net.coffee" />
+    <link rel="preconnect" href="https://ipwho.is" />
+    <link rel="preconnect" href="https://nominatim.openstreetmap.org" />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" />
+    <meta name="theme-color" content="#f2eee3" />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem("ipcoonfig:theme");
+          var dark =
+            mode === "dark" ||
+            (mode !== "light" &&
+              matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#0d1210" : "#f2eee3");
+        } catch (e) {}
+      })();
+    </script>
     <meta property="og:title" content="IPcoonfig · IP 归属地查询与地图定位" />
     <meta
       property="og:description"

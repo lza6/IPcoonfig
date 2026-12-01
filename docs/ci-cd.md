@@ -12,7 +12,7 @@ GitHub Actions 实现的完整流水线：PR 质量门禁 → develop 自动部�
 │  │  quality  │   │   build   │   │     test      │   │   security   │  │
 │  │ eslint    │   │ npm ci    │   │ vitest run    │   │ npm audit    │  │
 │  │ prettier  │   │ vite build│   │ --coverage    │   │ (runtime)    │  │
-│  │ vue-tsc   │   │ → dist/   │   │ 阈值 60/60/50 │   │ gitleaks     │  │
+│  │ vue-tsc   │   │ → dist/   │   │ 阈值 90/90/80 │   │ gitleaks     │  │
 │  └─────┬─────┘   └─────┬─────┘   └───────┬───────┘   └──────┬───────┘  │
 │        └───────────────┴────────┬────────┘                  │          │
 │                                 ▼                           │          │
@@ -48,9 +48,11 @@ PR 本身即预览环境：`ci.yml` 的 build job 上传 `dist-<sha>` artifact�
 
 | 文件 | 触发 | 职责 |
 |---|---|---|
-| `.github/workflows/ci.yml` | PR、非 main 分支 push、手动 | 质量、构建、测试、安全四道门禁 + 失败通知 |
+| `.github/workflows/ci.yml` | PR、非 main 分支 push、手动 | 质量、构建、测试、安全、E2E 五道门禁 + 失败通知 |
 | `.github/workflows/deploy.yml` | push main、手动（可传 ref） | 生产部署 GitHub Pages，environment 审批后执行 |
 | `.github/workflows/deploy-staging.yml` | push develop、手动 | staging 部署（rsync），由 `STAGING_ENABLED` 开关控制 |
+
+E2E job 使用 `vite preview`（`BASE_URL=http://localhost:5173/IPcoonfig`）+ 自持 headless Chrome（`CHROME_PATH`），截图写入 `.verify/shots` 并作为 artifact 上传。
 
 配套文件：`eslint.config.js`、`.prettierrc.json`、`.prettierignore`、`vitest.config.ts`、`.gitleaks.toml`、`src/env.d.ts`（.vue 模块声明）。
 
@@ -71,7 +73,7 @@ deploy workflow 独立构建而非复用 ci artifact：部署由 push main 单�
 
 ### 3. 测试（ci.yml `test`）
 
-`npm run test:coverage`（Vitest + v8 覆盖率）。阈值定义在 `vitest.config.ts`：lines 60 / functions 60 / branches 50，低于阈值进程非零退出。当前实测：lines 85.8%、functions 100%、branches 64.9%，覆盖范围 `src/lib/**`（IP 查询主链路、WGS-84→GCJ-02 坐标转换）。
+`npm run test:coverage`（Vitest + v8 覆盖率）。阈值定义在 `vitest.config.ts`: lines 90 / functions 90 / branches 80，低于阈值进程非零退出。当前实测：lines 96.8%、functions 95.65%、branches 80.14%，覆盖范围 `src/lib/**`（IP 查询主链路、双主源、离线库、批量解析、WGS-84→GCJ-02）。
 
 覆盖率摘要写入 Job Summary 表格，`coverage/` 目录作为 artifact 上传。测试全部为纯函数与 `fetch` mock 级别，无外部服务依赖（本项目无数据库、无 Redis，不存在集成服务夹具问题）。
 

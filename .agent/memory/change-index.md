@@ -76,3 +76,38 @@
 - tag/release: v3.0.0（https://github.com/lza6/IPcoonfig/releases/tag/v3.0.0）
 - 生产部署：run 46709738072（b8b9d5c）→ 回填 docs run 46711642032（c1e3aad）
 - 回滚点: 20e1068（v2.1.0）
+
+## v3.1.0（2026-12-02）
+
+> 基线 v3.0.0 `43b532e` → v3.1.0（待提交）
+
+### 数据与修复
+
+| 文件 | 变更 |
+|---|---|
+| src/lib/ipQuery.ts | ip.net.coffee 双主源合并、纯真离线兜底、safeStorage、TypeError 降级、ipwho res.ok、精度排序、降级 notes |
+| src/lib/qqwry.ts / qqwry.test.ts / docs/qqwry-dat.md / public/qqwry.dat | 新增：纯真离线库解析、夹具测试、格式与更新说明 |
+| src/lib/types.ts | DataSource 加 ip.net.coffee / qqwry |
+| src/lib/batch.ts / batch.test.ts | 新增：批量解析、CSV 导出与测试 |
+| src/lib/ipQuery.test.ts | 31→35 用例；Response/存储/HTTP/混合兜底覆盖 |
+
+### UI 与工程
+
+| 文件 | 变更 |
+|---|---|
+| src/App.vue | 手动主题三态、批量面板入口、重试按钮、错误条 |
+| src/components/SearchBar.vue | 输入校验/URL 提取、历史清空、批量入口 |
+| src/components/ResultPanel.vue | aria-live、Web Share |
+| src/components/BatchPanel.vue | 新增：批量查询（限速/取消/CSV） |
+| src/style.css | data-theme 主题、批量/工具类样式 |
+| index.html | 主题内联脚本、单一 theme-color、preconnect |
+| 启动.bat | HTTP 就绪轮询，替换固定 3 秒 |
+| .verify/verify-ui.mjs | 81 断言；CHROME_PATH/BASE_URL/SCREENSHOT_DIR；no-sandbox |
+| .github/workflows/ci.yml | 新增 E2E job |
+| vitest.config.ts | 覆盖率阈值 90/90/80 |
+| docs/release-notes-v3.1.0.md / evidence/v3.1.0-verification.json | 发布与证据 |
+
+### 发布
+
+- tag/release: v3.1.0（待推送后回填）
+- 回滚点: 43b532e（v3.0.0）

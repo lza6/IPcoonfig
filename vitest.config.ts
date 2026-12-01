@@ -9,9 +9,9 @@ export default defineConfig({
       include: ["src/lib/**/*.ts"],
       reporter: ["text", "json-summary"],
       thresholds: {
-        lines: 60,
-        functions: 60,
-        branches: 50,
+        lines: 90,
+        functions: 90,
+        branches: 80,
       },
     },
   },

@@ -22,7 +22,7 @@ function yesNo(v?: boolean | null): string {
       </tr>
     </thead>
     <tbody>
-      <tr v-for="e in entries" :key="e.source">
+      <tr v-for="(e, idx) in entries" :key="`${e.source}-${idx}`">
         <td>{{ e.source }}</td>
         <td>
           <span class="tag" :class="e.isProxy ? 'tag-bad' : 'tag-good'">{{

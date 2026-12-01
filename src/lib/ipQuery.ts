@@ -1,6 +1,8 @@
 import type { IpInfo, SecurityEntry } from "./types";
+import { loadQqwry } from "./qqwry";
 
 const ANTPING = "https://antping.com/geek/network-tools-service";
+const NETCOFFEE = "https://ip.net.coffee/api/ipv2/lookup";
 const TOKEN_KEY = "ipcoonfig:mtoken";
 
 interface AntpingIpData {
@@ -27,11 +29,31 @@ function jwtExp(token: string): number {
 }
 
 let tokenInflight: Promise<string> | null = null;
+let memToken = "";
+
+/** 存储被禁（隐私模式/企业策略）时退回内存镜像，仅损失跨刷新复用 */
+function readCachedToken(): string {
+  if (memToken) return memToken;
+  try {
+    return localStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function writeCachedToken(token: string) {
+  memToken = token;
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    /* 存储不可用时 token 仅在本次会话内有效 */
+  }
+}
 
 /** antping 匿名 JWT：缓存到 localStorage，剩余 <300s 重取 */
 async function getAntpingToken(force = false): Promise<string> {
   if (!force) {
-    const cached = localStorage.getItem(TOKEN_KEY);
+    const cached = readCachedToken();
     if (cached && jwtExp(cached) - 300 > Date.now() / 1000) return cached;
   }
   if (!tokenInflight) {
@@ -44,7 +66,7 @@ async function getAntpingToken(force = false): Promise<string> {
       const body = await res.json();
       if (body?.code !== 200 || typeof body.data !== "string")
         throw new Error("token 签发响应异常");
-      localStorage.setItem(TOKEN_KEY, body.data);
+      writeCachedToken(body.data);
       return body.data as string;
     })().finally(() => {
       tokenInflight = null;
@@ -76,8 +98,9 @@ async function fetchAntping(target: string): Promise<IpInfo> {
   try {
     data = await run(await getAntpingToken());
   } catch (err) {
-    // 超时/网络错误直接降级到兜底源；仅服务端拒答（token 失效等）才强刷 token 重试一次
-    if ((err as Error)?.name === "TimeoutError") throw err;
+    // 超时/网络层失败直接降级到兜底源；仅服务端拒答（token 失效等）才强刷 token 重试一次
+    if ((err as Error)?.name === "TimeoutError" || err instanceof TypeError)
+      throw err;
     data = await run(await getAntpingToken(true));
   }
   const [prov, city, district, ...rest] = String(data.address || "").split("/");
@@ -118,6 +141,7 @@ async function fetchIpwho(target: string): Promise<IpInfo> {
     `https://ipwho.is/${encodeURIComponent(target)}?lang=zh-CN`,
     { signal: AbortSignal.timeout(10_000) },
   );
+  if (!res.ok) throw new Error(`ipwho.is HTTP ${res.status}`);
   const body = await res.json();
   if (!body?.success)
     throw new Error(`ipwho.is ${body?.message || "查询失败"}`);
@@ -171,33 +195,194 @@ async function fetchIpApiCom(target: string): Promise<IpInfo> {
   };
 }
 
-/** 主查询：antping 优先，失败自动兜底 ipwho.is / ip-api.com 并合并有效字段 */
+/** IPv4/IPv6 字面量判断：ip.net.coffee 只接受 IP，不接受域名 */
+function isIpLiteral(t: string): boolean {
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(t)) {
+    return t.split(".").every((p) => Number(p) <= 255);
+  }
+  return (
+    t.includes(":") && /^[0-9a-fA-F:]+$/.test(t) && t.split(":").length <= 8
+  );
+}
+
+interface NetcoffeeGeoSource {
+  src: string;
+  lat: number | null;
+  lon: number | null;
+  accuracy_km?: number;
+}
+
+interface NetcoffeeData {
+  ip: string;
+  is_datacenter?: boolean;
+  isResidential?: boolean;
+  is_vpn?: boolean;
+  is_proxy?: boolean;
+  is_tor?: boolean;
+  is_crawler?: boolean;
+  is_abuser?: boolean;
+  is_mobile?: boolean;
+  company_type?: string;
+  abuser_score?: string;
+  asn?: number;
+  asOrganization?: string;
+  country?: string;
+  countryCode?: string;
+  region?: string;
+  city?: string;
+  isp?: string;
+  geo_sources?: NetcoffeeGeoSource[];
+}
+
+async function fetchNetcoffee(target: string): Promise<IpInfo> {
+  if (!isIpLiteral(target)) throw new Error("ip.net.coffee 仅接受 IP 字面量");
+  const res = await fetch(`${NETCOFFEE}/${encodeURIComponent(target)}`, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`ip.net.coffee HTTP ${res.status}`);
+  const d = (await res.json()) as NetcoffeeData;
+  if (!d?.ip) throw new Error("ip.net.coffee 响应异常");
+  // 坐标取精度最高（accuracy_km 最小）的 geo 记录
+  const geo = (d.geo_sources ?? [])
+    .filter((g) => g.lat !== null && g.lon !== null)
+    .sort(
+      (a, b) => (a.accuracy_km ?? Infinity) - (b.accuracy_km ?? Infinity),
+    )[0];
+  const tags = [
+    d.company_type,
+    d.is_mobile && "移动网络",
+    d.is_vpn && "VPN",
+    d.is_tor && "Tor",
+    d.is_crawler && "爬虫",
+  ].filter(Boolean);
+  return {
+    ip: d.ip,
+    source: "ip.net.coffee",
+    country: d.country,
+    prov: d.region || undefined,
+    city: d.city || undefined,
+    isp: d.isp || d.asOrganization,
+    asn: d.asn ? `AS${d.asn}` : undefined,
+    asnOwner: d.asOrganization,
+    lat: geo?.lat ?? undefined,
+    lng: geo?.lon ?? undefined,
+    security: [
+      {
+        source: "ip.net.coffee",
+        isProxy: Boolean(d.is_proxy || d.is_vpn || d.is_tor),
+        isServer: Boolean(d.is_datacenter),
+        isAbuser: Boolean(d.is_abuser),
+        ipType: tags.join(" / ") || undefined,
+        score: d.abuser_score || undefined,
+      },
+    ],
+    notes: [],
+  };
+}
+
+/** 主源合并：antping 字段优先，ip.net.coffee 补缺并追加一行安全分析 */
+function mergePrimary(a: IpInfo, n: IpInfo | null): IpInfo {
+  if (!n) return a;
+  const merged: IpInfo = {
+    ...a,
+    security: [...a.security, ...n.security],
+    notes: [...a.notes, ...n.notes],
+  };
+  merged.prov ||= n.prov;
+  merged.city ||= n.city;
+  merged.isp ||= n.isp;
+  merged.asn ||= n.asn;
+  merged.asnOwner ||= n.asnOwner;
+  merged.lat ??= n.lat;
+  merged.lng ??= n.lng;
+  // antping 的 country 恒为「中国」，海外 IP 以 ip.net.coffee 为准
+  if (a.country === "中国" && n.country && n.country !== "中国")
+    merged.country = n.country;
+  return merged;
+}
+
+/** 本地离线兜底：纯真 IP 库（无坐标与风险数据） */
+async function fetchQqwryLocal(target: string): Promise<IpInfo> {
+  const db = await loadQqwry();
+  const hit = db.search(target);
+  if (!hit?.country) throw new Error("离线库无该 IP 记录");
+  const segs = hit.country.split(/[–-]/);
+  return {
+    ip: target,
+    source: "qqwry",
+    country: segs[0] || hit.country,
+    prov: segs[1] || undefined,
+    city: segs[2] || undefined,
+    isp: hit.area || undefined,
+    security: [],
+    notes: [
+      "在线数据源全部不可用，已切换本地离线库（纯真 IP 库，无坐标与风险评分）",
+    ],
+  };
+}
+
+/** 主查询：antping 与 ip.net.coffee 并行，失败自动兜底 ipwho.is / ip-api.com，最后回落本地纯真离线库 */
 export async function queryIp(target: string): Promise<IpInfo> {
-  try {
-    return await fetchAntping(target);
-  } catch (primaryErr) {
-    const errors: string[] = [`antping: ${(primaryErr as Error).message}`];
-    const results = await Promise.allSettled([
-      fetchIpwho(target),
-      fetchIpApiCom(target),
-    ]);
-    const ok = results
-      .filter(
-        (r): r is PromiseFulfilledResult<IpInfo> => r.status === "fulfilled",
-      )
-      .map((r) => r.value);
-    results.forEach((r) => {
-      if (r.status === "rejected")
-        errors.push((r.reason as Error)?.message || String(r.reason));
-    });
-    if (!ok.length)
-      throw new Error(`全部数据源查询失败（${errors.join("；")}）`);
+  const [primary, netcoffee] = await Promise.allSettled([
+    fetchAntping(target),
+    fetchNetcoffee(target),
+  ]);
+  const errors: string[] = [];
+  if (primary.status === "rejected")
+    errors.push(
+      `antping: ${(primary.reason as Error)?.message || String(primary.reason)}`,
+    );
+  if (netcoffee.status === "rejected")
+    errors.push(
+      `ip.net.coffee: ${(netcoffee.reason as Error)?.message || String(netcoffee.reason)}`,
+    );
+
+  if (primary.status === "fulfilled") {
+    let nc = netcoffee.status === "fulfilled" ? netcoffee.value : null;
+    // 域名查询时 netcoffee 因非 IP 字面量失败，用 antping 解析出的 IP 补查一次
+    if (
+      !nc &&
+      primary.value.ip &&
+      primary.value.ip !== target &&
+      isIpLiteral(primary.value.ip)
+    ) {
+      nc = await fetchNetcoffee(primary.value.ip).catch(() => null);
+    }
+    return mergePrimary(primary.value, nc);
+  }
+  if (netcoffee.status === "fulfilled")
+    return {
+      ...netcoffee.value,
+      notes: [
+        ...netcoffee.value.notes,
+        `antping 主源不可用，使用 ip.net.coffee（${errors[0]}）`,
+      ],
+    };
+
+  const results = await Promise.allSettled([
+    fetchIpwho(target),
+    fetchIpApiCom(target),
+  ]);
+  const ok = results
+    .filter(
+      (r): r is PromiseFulfilledResult<IpInfo> => r.status === "fulfilled",
+    )
+    .map((r) => r.value);
+  results.forEach((r) => {
+    if (r.status === "rejected")
+      errors.push((r.reason as Error)?.message || String(r.reason));
+  });
+  if (ok.length) {
     const [first, second] = ok;
     const merged: IpInfo = {
       ...first,
       source: ok.length > 1 ? "mixed" : first.source,
       security: ok.flatMap((r) => r.security),
-      notes: [`antping 主接口不可用，已切换兜底数据源（${errors[0]}）`],
+      notes: [
+        ...first.notes,
+        `antping / ip.net.coffee 主源不可用，已切换兜底数据源（${errors[0]}）`,
+      ],
     };
     if (second) {
       merged.prov ||= second.prov;
@@ -210,6 +395,9 @@ export async function queryIp(target: string): Promise<IpInfo> {
     }
     return merged;
   }
+  const local = await fetchQqwryLocal(target).catch(() => null);
+  if (local) return local;
+  throw new Error(`全部数据源查询失败（${errors.join("；")}）`);
 }
 
 /** 本机出口 IP */
@@ -226,6 +414,7 @@ export async function getMyIp(): Promise<string> {
     const res = await fetch("https://ipwho.is/?lang=zh-CN", {
       signal: AbortSignal.timeout(10_000),
     });
+    if (!res.ok) throw new Error(`ipwho.is HTTP ${res.status}`);
     const body = await res.json();
     if (body?.success && body.ip) return body.ip;
     throw new Error("无法获取本机 IP");

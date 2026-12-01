@@ -2,7 +2,7 @@
   {
     "name": "地图瓦片已加载",
     "ok": true,
-    "detail": "tiles=6"
+    "detail": "tiles=8"
   },
   {
     "name": "深链查询出结果",
@@ -112,7 +112,7 @@
   {
     "name": "面板 3D 倾斜生效（真实鼠标移动）",
     "ok": true,
-    "detail": "matrix3d(0.999779, 0.000442306, -0.0210264, 1.7522e-05, 0, 0.999779, 0"
+    "detail": "matrix3d(0.999782, 0.000436704, -0.0208929, 1.74108e-05, 0, 0.999782, "
   },
   {
     "name": "sitemap.xml 可访问",
@@ -132,7 +132,7 @@
   {
     "name": "OSM 瓦片已加载",
     "ok": true,
-    "detail": "tiles=8"
+    "detail": "tiles=7"
   },
   {
     "name": "切换底图后 marker 仍在",
@@ -170,7 +170,12 @@
     "detail": "⚠全部数据源查询失败（antping: antping code 500；ip.net.coffee: ip.net.c"
   },
   {
-    "name": "页面初始按一次 Tab 到达输入框",
+    "name": "错误态提供重试入口",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "键盘路径可达输入框（含主题按钮）",
     "ok": true,
     "detail": ""
   },
@@ -207,7 +212,67 @@
   {
     "name": "历史记录 chips ≥ 1（本实例本次会话产生）",
     "ok": true,
-    "detail": "chips=3"
+    "detail": "chips=4"
+  },
+  {
+    "name": "复制反馈通过 aria-live 播报",
+    "ok": true,
+    "detail": "已复制"
+  },
+  {
+    "name": "非法输入被前端拦截",
+    "ok": true,
+    "detail": "请输入有效的 IP 或域名（URL 会自动提取主机名）"
+  },
+  {
+    "name": "非法输入未触发加载",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "URL 粘贴自动提取主机名",
+    "ok": true,
+    "detail": "8.8.8.8"
+  },
+  {
+    "name": "历史区提供清空按钮",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "清空历史会移除 chips 与 localStorage",
+    "ok": true,
+    "detail": "chips=0 stored=null"
+  },
+  {
+    "name": "手动主题切换到亮色",
+    "ok": true,
+    "detail": "light"
+  },
+  {
+    "name": "手动主题切换到暗色",
+    "ok": true,
+    "detail": "dark"
+  },
+  {
+    "name": "主题回到自动并持久化",
+    "ok": true,
+    "detail": "{\"theme\":\"light\",\"stored\":\"auto\"}"
+  },
+  {
+    "name": "分享按钮按 navigator.share 能力渲染",
+    "ok": true,
+    "detail": "{\"supported\":true,\"button\":true}"
+  },
+  {
+    "name": "批量查询完成 2 条",
+    "ok": true,
+    "detail": "rows=2"
+  },
+  {
+    "name": "批量完成后 CSV 导出可用",
+    "ok": true,
+    "detail": "false"
   },
   {
     "name": "对比度[亮色] 正文 ≥ 4.5",

@@ -10,7 +10,8 @@
 | 坐标 → 地图 | App.vue | MapView + lib/geo | WGS84 输入；高德层用 GCJ-02 转换；watch(lat,lng,ip,address)；fit 仅坐标变化 | 2026-12-01 | locked | verify-ui（底图切换 attribution + marker 断言） |
 | 历史存储 | SearchBar | localStorage | JSON string[]；损坏/禁用容错；MAX 8 | 2026-12-01 | locked | verify-ui（chips 断言） |
 | 状态 → URL | App.vue | history API | ?ip= 深链可恢复查询 | 2026-12-01 | locked | verify-ui（深链断言） |
-| 站点 → 第三方源 | lib/ipQuery | antping / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；主源失败合并兜底 + notes | 2026-12-01 | locked | 本地 E2E + 线上 online-check ×3 |
+| 站点 → 第三方源 | lib/ipQuery | antping / ip.net.coffee / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；双主源并行合并安全矩阵；主源全挂后兜底 + notes | 2026-12-02 | locked | 本地 E2E 68/68 + 线上 online-check ×3 |
+| 离线库 → 数据层 | lib/ipQuery（fetchQqwryLocal） | lib/qqwry + public/qqwry.dat | 同源 27.5MB fetch、懒加载单飞；二分 + endIP 校验 + GBK 解码；仅 IPv4；命中附来源标注 | 2026-12-02 | locked | 真实 Chrome CDP 验证 5 IP 全对 + vitest qqwry.test 7 项 |
 | 仓库 → CDN | GitHub Actions | GitHub Pages | base=/IPcoonfig/ 子路径；push main 自动构建部署 | 2026-12-01 | locked | gh run success ×6；online-check 资产 200 |
 
 规则：任何改动触达上述模块 → 接缝标记待复测，重跑对应断言后才恢复 locked；单元级（若未来引入）通过不能替代接缝验证。
@@ -102,9 +103,9 @@
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
 | 单元/夹具测试 | 17/17（v3 范围） | `npx vitest run src/lib/geo.test.ts src/lib/ipQuery.test.ts` |
 | 覆盖率（v3 范围） | lines 85.82% / functions 100% / branches 64.86% | v8 coverage |
-| 构建体积 | 初始 JS gzip 94.54 kB；CSS 14.01 kB；MapView 45.79 kB；cobe 5.95 kB | `npm run build` |
-| Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.26s | 本地 preview |
-| 压测 | index 2342.2 QPS / P95 11.78ms；bundle 598 QPS / P95 43.3ms；0 err | 20 并发 ×8s |
+| 构建体积 | 初始 JS gzip 95.99 kB；CSS 14.01 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
+| Lighthouse | Performance 93 / Accessibility 100 / SEO 100；CLS 0；LCP 3.06s | 本地 preview |
+| 压测 | index 2016.7 QPS / P95 18.55ms；bundle 582.9 QPS / P95 56.66ms；0 err | 20 并发 ×8s |
 | 依赖审计 | 0 high/critical（运行时） | 官方 registry |
 
 ### v3 边界
@@ -112,6 +113,32 @@
 - cobe 地球只在 ≥1100px 桌面指针设备与无 reduced-motion 时挂载；移动端不加载。
 - GitHub Pages 项目页无法控制域名根 robots.txt；子路径 robots.txt 仅服务审计与子路径。
 - 本地 Lighthouse/压测不代表 GitHub Pages CDN 与真机 GPU 表现。
+
+## v3.1.0 验证记录（2026-12-02）
+
+### 新增接缝
+
+| 接缝 | 模块 A | 模块 B | 契约描述 | 最后验证 | 状态 |
+|---|---|---|---|---|---|
+| 双主源合并 | ipQuery.fetchAntping / fetchNetcoffee | mergePrimary | antping 字段优先、netcoffee 补缺 + 安全矩阵；失败明示来源 | 2026-12-02 | locked |
+| 离线兜底 | ipQuery.fetchQqwryLocal | qqwry.parseQqwry | 在线源全挂时同源加载 27.5MB 库；IPv4 二分；IPv6 返回 null | 2026-12-02 | locked |
+| 批量查询 | BatchPanel | batch.parseBatchTargets / queryIp | ≤50、顺序、500ms、连续 3 失败停；CSV BOM/引号转义 | 2026-12-02 | locked |
+| 手动主题 | App themeMode | CSS `:root[data-theme]` + index 内联脚本 | 三态持久化；首屏防闪烁；对比度矩阵全过 | 2026-12-02 | locked |
+| CI E2E | ci.yml e2e job | verify-ui.mjs CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu + preview + 自持 Chrome；截图 artifact | 待 CI 实跑 | pending |
+
+### 断言与门禁（实测）
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| E2E | 81/81 | `.verify/verify-ui-result.json` |
+| SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
+| 单元/夹具测试 | 35/35 | `npm run test:coverage` |
+| 覆盖率 | lines 96.8% / functions 95.65% / branches 80.14% | v8 coverage |
+| 构建体积 | 初始 JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
+| Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s | 本地 preview |
+| 压测 | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err | 20 并发 ×8s |
+| IPv6 | `2400:3200::1` → antping，浙江/杭州/阿里云 AS45102 | headless DOM 实测 |
+| 域名 | `example.com` → 172.66.147.243，Cloudflare ASN13335 | headless DOM 实测 |
 
 ## 已知不覆盖（边界）
 

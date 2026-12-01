@@ -58,42 +58,45 @@
   color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* 暗色 · 夜航 */
-    --bg: #0d1210;
-    --bg-elevated: #141b17;
-    --bg-subtle: #1c2520;
-    --border: #2b352e;
-    --border-strong: #3a463e;
-    --grid-line: rgba(163, 176, 164, 0.08);
-    --tick: rgba(221, 229, 221, 0.2);
-    --text: #dde5dd;
-    --text-secondary: #a3b0a4;
-    --text-muted: #82928a;
-    --accent: #ff8a3d;
-    --accent-hover: #ffa06a;
-    --accent-soft: #3a2517;
-    --accent-contrast: #1a120b;
-    --accent-2: #2dd4bf;
-    --accent-2-soft: #10322d;
-    --gradient-signal: linear-gradient(
-      135deg,
-      #ff8a3d 0%,
-      #ffb86b 50%,
-      #2dd4bf 120%
-    );
-    --panel-glass: rgba(20, 27, 23, 0.66);
-    --glow-color: rgba(255, 138, 61, 0.05);
-    --good: #57cc8a;
-    --good-soft: #14301f;
-    --warn: #e3b341;
-    --warn-soft: #33280f;
-    --bad: #f2777a;
-    --bad-soft: #3a1517;
-    --shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35);
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* 暗色 · 夜航 */
+  --bg: #0d1210;
+  --bg-elevated: #141b17;
+  --bg-subtle: #1c2520;
+  --border: #2b352e;
+  --border-strong: #3a463e;
+  --grid-line: rgba(163, 176, 164, 0.08);
+  --tick: rgba(221, 229, 221, 0.2);
+  --text: #dde5dd;
+  --text-secondary: #a3b0a4;
+  --text-muted: #82928a;
+  --accent: #ff8a3d;
+  --accent-hover: #ffa06a;
+  --accent-soft: #3a2517;
+  --accent-contrast: #1a120b;
+  --accent-2: #2dd4bf;
+  --accent-2-soft: #10322d;
+  --gradient-signal: linear-gradient(
+    135deg,
+    #ff8a3d 0%,
+    #ffb86b 50%,
+    #2dd4bf 120%
+  );
+  --panel-glass: rgba(20, 27, 23, 0.66);
+  --glow-color: rgba(255, 138, 61, 0.05);
+  --good: #57cc8a;
+  --good-soft: #14301f;
+  --warn: #e3b341;
+  --warn-soft: #33280f;
+  --bad: #f2777a;
+  --bad-soft: #3a1517;
+  --shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
 }
 
 * {
@@ -212,6 +215,20 @@ input:focus-visible {
   font-size: 12px;
   color: var(--text-muted);
   letter-spacing: 0.02em;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  height: 28px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
 }
 
 .topbar-sources {
@@ -948,23 +965,21 @@ input:focus-visible {
 }
 
 /* ---------- leaflet 主题适配 ---------- */
-@media (prefers-color-scheme: dark) {
-  .leaflet-tile-pane {
-    filter: brightness(0.72) saturate(0.65) contrast(1.05);
-  }
+:root[data-theme="dark"] .leaflet-tile-pane {
+  filter: brightness(0.72) saturate(0.65) contrast(1.05);
+}
 
-  .leaflet-control-layers,
-  .leaflet-bar a {
-    background: var(--bg-elevated) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
-  }
+:root[data-theme="dark"] .leaflet-control-layers,
+:root[data-theme="dark"] .leaflet-bar a {
+  background: var(--bg-elevated) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
 
-  .leaflet-popup-content-wrapper,
-  .leaflet-popup-tip {
-    background: var(--bg-elevated);
-    color: var(--text);
-  }
+:root[data-theme="dark"] .leaflet-popup-content-wrapper,
+:root[data-theme="dark"] .leaflet-popup-tip {
+  background: var(--bg-elevated);
+  color: var(--text);
 }
 
 .leaflet-control-layers,
@@ -1018,6 +1033,92 @@ input:focus-visible {
   .info-label {
     width: 62px;
   }
+}
+
+/* ---------- 批量查询 ---------- */
+.batch-input {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.batch-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.batch-actions .btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.batch-progress {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.batch-table td:first-child {
+  font-family: var(--font-mono);
+}
+
+/* ---------- 工具类 ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.input-error {
+  margin: 8px 0 0;
+  color: var(--bad);
+  font-size: 12.5px;
+}
+
+.alert-retry {
+  margin-left: auto;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.alert-retry:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.history-clear {
+  color: var(--text-muted);
 }
 
 /* ---------- v3 · 轨道板 / 3D / 点阵地球 ---------- */

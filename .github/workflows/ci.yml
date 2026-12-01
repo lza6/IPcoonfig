@@ -99,9 +99,43 @@ jobs:
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
             detect --source /repo --no-banner -v
 
+  e2e:
+    name: E2E（真实浏览器）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: 启动 preview
+        run: |
+          nohup npx vite preview --port 5173 --strictPort > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://localhost:5173/IPcoonfig/ >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/preview.log
+          exit 1
+      - name: 运行 E2E（自持 headless Chrome）
+        run: |
+          export CHROME_PATH=$(command -v google-chrome || command -v chromium-browser || command -v chromium)
+          export BASE_URL=http://localhost:5173/IPcoonfig
+          export SCREENSHOT_DIR=.verify/shots
+          node .verify/verify-ui.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-shots-${{ github.sha }}
+          path: .verify/shots
+          retention-days: 14
+
   notify:
     name: 失败通知
-    needs: [quality, build, test, security]
+    needs: [quality, build, test, security, e2e]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 5

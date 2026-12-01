@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.1.0] - 2026-12-02
+
+### 数据源与容错
+
+- 双主源：antping 与 ip.net.coffee 并行查询并合并安全矩阵；netcoffee 只接受 IP 字面量，域名由 antping 解析后补查
+- 离线兜底：在线源全挂时回落到随站点分发的纯真 IP 库（IPv4，无坐标/风险），结果明示来源与降级原因
+- antping 匿名 token 读写加 safeStorage，存储被禁时退回内存镜像；网络 `TypeError` 直接降级不再强刷 token
+- ipwho.is / getMyIp 增加 `res.ok` 检查；netcoffee 坐标精度排序修正（未知精度不再优先）；离线库解析与 7 项夹具测试
+
+### 交互与体验
+
+- 输入校验与 URL 自动提取 hostname，非法输入不发请求；错误条增加「重试」
+- 手动主题三态（自动/亮/暗），`data-theme` + 首屏内联脚本防闪烁，localStorage 持久化
+- 批量查询：≤50 条、顺序执行、条间隔 500ms、连续 3 条失败即停、CSV 导出、可取消
+- Web Share 按能力渲染；复制反馈 aria-live；历史一键清空；SecurityTable key 稳定化
+- 启动.bat 改为 HTTP 就绪轮询后再开浏览器，冷启动不再出现连接失败页
+
+### 工程
+
+- Vitest 35 项；覆盖率 lines 96.8% / functions 95.65% / branches 80.14%（阈值 90/90/80）
+- CI 新增 E2E job（headless Chrome + preview + 自持跑测）；E2E 81 项
+- E2E 截图默认写 `.verify/shots`（`SCREENSHOT_DIR` 可覆盖），不再污染受版本控制的 docs 截图
+- 版本 3.1.0
+
 ## [3.0.0] - 2026-12-02
 
 ### 视觉 v3：轨道制图台 2.0

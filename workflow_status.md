@@ -36,6 +36,7 @@
 | T9 | tag + release | 主控 | Done | tag v2.1.0 + GitHub Release v2.1.0 + docs/release-notes-v2.1.0.md |
 | T10 | 结构化汇总报告 | 主控 | Todo | 最终回复 |
 | T11 | 四层沉淀（ICM/memoir/文档） | 主控 | Todo | 存储确认 |
+| T12 | 数据源扩展：ip.net.coffee 双主源 + 纯真离线库 | 主控 | Done | 2026-12-02：vitest 28/28、构建绿、E2E 68/68、真实 Chrome qqwry 5 IP 验证；docs/qqwry-dat.md |
 
 ## 验证日志
 
@@ -117,15 +118,15 @@
 | ID | 目标 | 角色 | 状态 | 证据 |
 |---|---|---|---|---|
 | V1 | 基线冻结：lint/typecheck/test/build/E2E 54 项 | 主控 | Done | 构建 997ms；17/17；54/54 |
-| V2 | 依赖与动效底座：motion-v 2.13.0 + @vueuse/core + cobe 2.0.1；LazyMotion | 主控 | Done | package.json；初始 JS gzip 94.54 kB |
+| V2 | 依赖与动效底座：motion-v 2.13.0 + @vueuse/core + cobe 2.0.1；LazyMotion | 主控 | Done | package.json；初始 JS gzip 95.99 kB |
 | V3 | 令牌 v3 + 3D 轨道板 + 面板倾斜 | 主控 | Done | style.css；E2E 对比度 22 组全过；3D matrix3d 断言 |
 | V4 | 动效编排 + reduced-motion 降级 | 主控 | Done | E2E 68/68；reduced-motion 动画 0 |
 | V5 | SEO：静态壳 + JSON-LD + FAQ + OG + sitemap/robots | 主控 | Done | seo-check 16/16；Lighthouse SEO 100 |
 | V6 | 点阵地球 + WebGL 回退 | 主控 | Done | E2E canvas/fallback 断言 |
-| V7 | 地图异步拆分 + CLS 修复 | 主控 | Done | MapView chunk 45.79 kB；Lighthouse CLS 0 |
-| V8 | 独立审查 | reviewer 子代理（只读） | Done | 1 轮 Request Changes（4 P1）→ 修复后复核 Approve |
-| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Done | b8b9d5c；run 46709738072 success；线上 7/7；sitemap/og/robots 200；回填 run 46711642032 |
-| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Done | tag/release v3.0.0（releases/tag/v3.0.0）；evidence/v3.0.0-deploy.json |
+| V7 | 地图异步拆分 + CLS 修复 | 主控 | Done | MapView chunk 45.77 kB；Lighthouse CLS 0 |
+| V8 | 独立审查 | reviewer 子代理（只读） | Doing | 审查报告待回填 |
+| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Todo | 待审查 Approve |
+| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Todo | 待部署完成 |
 
 ### 验证日志（实测）
 
@@ -133,11 +134,38 @@
 |---|---|---|
 | 2026-12-02 01:13 | `node .verify/verify-ui.mjs` | 68/68 pass |
 | 2026-12-02 01:13 | `node .verify/seo-check.mjs` | 16/16 pass |
-| 2026-12-02 01:13 | `npm run lint` / `npm run test` / `npm run build` | 全绿；JS gzip 94.54 kB |
-| 2026-12-02 01:55 | Lighthouse preview（提交构建） | Perf 90 / A11y 100 / SEO 100；CLS 0；LCP 3.26s |
-| 2026-12-02 01:01 | `node .verify/load-probe.mjs` | index 2342.2 QPS P95 11.78ms；bundle 598 QPS P95 43.3ms；0 err |
+| 2026-12-02 01:13 | `npm run lint` / `npm run test` / `npm run build` | 全绿；JS gzip 95.99 kB |
+| 2026-12-02 01:12 | Lighthouse preview | Perf 93 / A11y 100 / SEO 100；CLS 0 |
+| 2026-12-02 01:01 | `node .verify/load-probe.mjs` | index 2016.7 QPS P95 18.55ms；bundle 582.9 QPS P95 56.66ms；0 err |
 | 2026-12-02 01:07 | `npm audit --omit=dev --audit-level=high`（官方 registry） | 0 vulnerabilities |
 
 ### 并发工作区说明
 
 工作区同时存在另一会话的未提交改动（ip.net.coffee + 纯真离线库：`src/lib/qqwry.ts`、`public/qqwry.dat`、`ipQuery.ts`/`types.ts` 修改），不属于 v3 范围，未纳入本次提交；v3 验收以提交范围为准（17 个单元/夹具测试、无 qqwry 覆盖）。
+
+## v3.1.0（2026-12-02）：数据源与质量批
+
+> 依据：`计划书/下一步改进指南.md` 批次 1-3（v3 已做的 C2/C4 部分不重复）。本批接管并收口并发会话的数据源改动。
+
+| ID | 目标 | 角色 | 状态 | 证据 |
+|---|---|---|---|---|
+| W1 | 收口 ip.net.coffee 双主源 + 纯真离线库 | 主控 | Done | ipQuery/qqwry/types/tests/docs；35 单测 |
+| W2 | 批次 1：storage 防护、TypeError 降级、ipwho res.ok、输入校验/URL、重试、aria、历史清空、preconnect | 主控 | Done | E2E 81；单测覆盖 |
+| W3 | 批次 1：启动.bat 就绪轮询 + 停止.bat | 主控 | Done | already-running 分支实测 exit 0；冷启动轮询已接入 |
+| W4 | 批次 2：覆盖率门槛 90/90/80 + 31→35 测试 | 主控 | Done | lines 96.8 / func 95.65 / branch 80.14 |
+| W5 | 批次 2：CI E2E job + CHROME_PATH/BASE_URL/SCREENSHOT_DIR | 主控 | Done | ci.yml；待 Actions 实跑留档 |
+| W6 | 批次 3：手动主题三态 | 主控 | Done | E2E 亮/暗/自动断言；对比度全过 |
+| W7 | 批次 3：Web Share + 批量查询（≤50、500ms、3 连败停、CSV） | 主控 | Done | E2E 2 条真实批量；batch.test |
+| W8 | 验收：build/lint/typecheck/test/coverage/E2E/SEO/Lighthouse/压测 | 主控 | Done | evidence/v3.1.0-verification.json |
+| W9 | 独立审查 + 提交/部署/tag/release | 主控 | Doing | 审查与发布待回填 |
+
+### v3.1 验证日志
+
+| 时间 | 命令 | 结果 |
+|---|---|---|
+| 2026-12-02 03:05 | `npm run test:coverage` | 35/35；lines 96.8% / func 95.65% / branch 80.14% |
+| 2026-12-02 03:06 | `node .verify/verify-ui.mjs` | 81/81 pass |
+| 2026-12-02 03:07 | `npm run build` | JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB |
+| 2026-12-02 03:08 | Lighthouse preview | Perf 90 / A11y 100 / SEO 100；CLS 0；LCP 3.25s |
+| 2026-12-02 03:08 | `node .verify/load-probe.mjs` | index 1487.5 QPS P95 21.38ms；bundle 524.1 QPS P95 44.33ms；0 err |
+| 2026-12-02 03:09 | IPv6/域名探针 | `2400:3200::1` → 阿里云 AS45102；`example.com` → Cloudflare ASN13335 |

@@ -18,3 +18,8 @@
 | D14 | SEO 选 S2 构建期静态壳 | 无架构变更即可让非 JS 抓取器读到 H1/FAQ；Vue 挂载后整段替换；JSON-LD 与可见 FAQ 共用 content/site.json | S1（空壳）；S3 vite-ssg+router（单页工具过重） |
 | D15 | 为 Lighthouse SEO 补 public/robots.txt，同时保留「域名根不可控」限制说明 | 项目页 robots 只服务子路径/审计；真实索引依赖 meta robots + Search Console；不夸大能力 | 不提交 robots（Lighthouse 92）；声称根 robots 生效（不真实） |
 | D16 | MapView 异步拆分 + 占位同高 | Leaflet 不阻塞首屏；`delay:0` 占位消除 CLS 0.159 → 0；地图逻辑零改动 | 同步加载（初始 JS 多 45.77 kB，CLS 高） |
+| D17 | 数据源双主源 antping + ip.net.coffee，纯真离线库兜底 | 主源并行补安全矩阵；离线库仅在线全挂时加载，隐私与来源明示；qqwry 27.5MB 静态分发 | 单主源（缺 netcoffee 标记）；后端代理（改变纯前端定义） |
+| D18 | token 存储 safeStorage（内存镜像） | 浏览器禁存储时 `localStorage` 抛 SecurityError；内存镜像保留 1h 会话内 token，仅损失跨刷新复用 | 每次直读（主源永久降级） |
+| D19 | 主题用 `data-theme` + 首屏内联脚本，不保留媒体查询 token 块 | 三态（自动/亮/暗）需要手动覆盖；内联脚本在 CSS 前设值防闪烁；对比度矩阵全过 | 两套媒体查询（无法暗系统强制亮） |
+| D20 | 批量查询顺序 + 500ms + 50 上限 + 3 连败停 | 免费上游礼仪；不做并发/后台任务；CSV 导出满足运维 | 并发批量（封禁风险）；持久化历史（超范围） |
+| D21 | CI E2E 用 preview + CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu runner 自带 Chrome；截图外迁不污染 docs；本地 Windows 仍权威 | 仅本地 E2E（回归晚发现） |

@@ -9,7 +9,11 @@ const props = defineProps<{
   lat?: number;
   lng?: number;
 }>();
-const emit = defineEmits<{ search: [target: string]; myip: [] }>();
+const emit = defineEmits<{
+  search: [target: string];
+  myip: [];
+  batch: [];
+}>();
 
 const HISTORY_KEY = "ipcoonfig:history";
 const MAX_HISTORY = 8;
@@ -17,6 +21,7 @@ const MAX_HISTORY = 8;
 const target = ref("");
 const history = ref<string[]>([]);
 const inputEl = ref<HTMLInputElement | null>(null);
+const inputError = ref("");
 const reduced = useReducedMotion();
 
 const enter = {
@@ -70,9 +75,37 @@ function addHistory(value: string) {
 }
 
 function submit() {
-  const v = target.value.trim();
-  if (!v || props.loading) return;
+  const v = normalizeTarget(target.value);
+  if (!v) {
+    inputError.value = "请输入有效的 IP 或域名（URL 会自动提取主机名）";
+    return;
+  }
+  if (props.loading) return;
+  inputError.value = "";
+  target.value = v;
   emit("search", v);
+}
+
+/** 宽松规范化：URL 取 hostname；拒绝空白、路径与超长输入，其余交给上游判定 */
+function normalizeTarget(raw: string): string | null {
+  const v = raw.trim();
+  if (!v || /\s/.test(v) || v.length > 253) return null;
+  try {
+    const url = new URL(v);
+    if (url.hostname) return url.hostname.replace(/^\[|\]$/g, "");
+  } catch {
+    /* 不是完整 URL，继续按 IP/域名处理 */
+  }
+  return /^[\p{L}\p{N}._:-]+$/u.test(v) ? v : null;
+}
+
+function clearHistory() {
+  history.value = [];
+  try {
+    localStorage.removeItem(HISTORY_KEY);
+  } catch {
+    /* 存储不可用时仅清内存状态 */
+  }
 }
 
 function useHistory(value: string) {
@@ -82,9 +115,16 @@ function useHistory(value: string) {
 
 function clearInput() {
   target.value = "";
+  inputError.value = "";
 }
 
-defineExpose({ addHistory, setTarget: (v: string) => (target.value = v) });
+defineExpose({
+  addHistory,
+  setTarget: (v: string) => {
+    target.value = v;
+    inputError.value = "";
+  },
+});
 </script>
 
 <template>
@@ -127,6 +167,7 @@ defineExpose({ addHistory, setTarget: (v: string) => (target.value = v) });
           autocomplete="off"
           spellcheck="false"
           aria-label="IP 地址或域名"
+          @input="inputError = ''"
         />
         <button
           v-if="target"
@@ -153,7 +194,17 @@ defineExpose({ addHistory, setTarget: (v: string) => (target.value = v) });
       >
         我的 IP
       </button>
+      <button
+        type="button"
+        class="btn"
+        :disabled="props.loading"
+        @click="emit('batch')"
+      >
+        批量
+      </button>
     </form>
+
+    <p v-if="inputError" class="input-error" role="alert">{{ inputError }}</p>
 
     <div class="search-extras">
       <div class="quick-actions">
@@ -177,6 +228,14 @@ defineExpose({ addHistory, setTarget: (v: string) => (target.value = v) });
           @click="useHistory(h)"
         >
           {{ h }}
+        </button>
+        <button
+          class="chip history-clear"
+          type="button"
+          aria-label="清空查询历史"
+          @click="clearHistory"
+        >
+          清空
         </button>
       </div>
     </div>

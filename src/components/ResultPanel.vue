@@ -9,6 +9,29 @@ const props = defineProps<{ info: IpInfo; streetAddress: string | null }>();
 
 const reduced = useReducedMotion();
 const copied = ref("");
+const copyStatus = computed(() =>
+  copied.value
+    ? copied.value.startsWith("fail:")
+      ? "复制失败"
+      : "已复制"
+    : "",
+);
+
+const canShare =
+  typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+async function share() {
+  if (!canShare) return;
+  try {
+    await navigator.share({
+      title: "IPcoonfig · IP 归属查询",
+      text: `${props.info.ip} 归属查询`,
+      url: location.href,
+    });
+  } catch {
+    /* 用户取消分享或平台不支持，静默 */
+  }
+}
 
 const targetScore = computed(() => {
   const n = Number(props.info.riskScore);
@@ -185,9 +208,21 @@ function copyAll() {
         </div>
       </div>
       <span class="source-chip">数据来源：{{ sourceLabel }}</span>
+      <button
+        v-if="canShare"
+        class="copy-btn share-btn"
+        type="button"
+        aria-label="分享当前查询"
+        @click="share"
+      >
+        分享
+      </button>
     </div>
 
     <div class="panel-body">
+      <span class="sr-only" role="status" aria-live="polite">{{
+        copyStatus
+      }}</span>
       <div class="ip-headline">
         <div class="ip-address">{{ info.ip }}</div>
         <span class="risk-badge" :class="risk.cls">{{ risk.text }}</span>

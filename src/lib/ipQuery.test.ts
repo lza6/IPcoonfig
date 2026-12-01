@@ -106,7 +106,7 @@ describe("queryIp", () => {
     expect(info.source).toBe("ipwho.is");
     expect(info.country).toBe("德国");
     expect(info.isp).toBe("Hetzner");
-    expect(info.notes[0]).toContain("antping 主接口不可用");
+    expect(info.notes[0]).toContain("主源不可用");
   });
 
   it("全部数据源失败时抛出含各源错误的异常", async () => {
@@ -121,12 +121,14 @@ describe("queryIp", () => {
   });
 
   it("有效 token 缓存命中时不重新签发 token", async () => {
+    vi.resetModules();
     const jwt = `h.${btoa(JSON.stringify({ exp: 9_999_999_999 }))}.s`;
     vi.stubGlobal("localStorage", {
       getItem: () => jwt,
       setItem: () => {},
     });
     stubFetch((url) => {
+      if (url.includes("ip.net.coffee")) return { ip: "1.2.3.4" };
       if (url.includes("/ping/getIpAddress"))
         return {
           code: 200,
@@ -135,7 +137,8 @@ describe("queryIp", () => {
       throw new Error(`不应请求 ${url}`);
     });
 
-    const info = await queryIp("1.2.3.4");
+    const fresh = await import("./ipQuery");
+    const info = await fresh.queryIp("1.2.3.4");
     expect(info.source).toBe("antping");
   });
 });
@@ -194,5 +197,289 @@ describe("reverseGeocode", () => {
       }),
     );
     await expect(reverseGeocode(50.11, 8.68)).resolves.toBeNull();
+  });
+
+  it("非 2xx 响应静默返回 null", async () => {
+    stubFetch(() => new Response("err", { status: 503 }));
+    await expect(reverseGeocode(50.12, 8.69)).resolves.toBeNull();
+  });
+});
+
+describe("queryIp 边界", () => {
+  it("缓存的 token 损坏时重新签发", async () => {
+    vi.resetModules();
+    vi.stubGlobal("localStorage", { getItem: () => "bad", setItem: () => {} });
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) return { code: 200, data: "tok" };
+      if (url.includes("/ping/getIpAddress"))
+        return { code: 200, data: { ip: "1.2.3.4", address: "上海市/上海市" } };
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      throw new Error(`unexpected ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    await expect(fresh.queryIp("1.2.3.4")).resolves.toMatchObject({
+      source: "antping",
+    });
+  });
+
+  it("ip.net.coffee 非 2xx 时仅返回 antping 结果", async () => {
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) return { code: 200, data: "tok" };
+      if (url.includes("/ping/getIpAddress"))
+        return { code: 200, data: { ip: "1.2.3.4", address: "上海市/上海市" } };
+      if (url.includes("ip.net.coffee"))
+        return new Response("err", { status: 500 });
+      throw new Error(`unexpected ${url}`);
+    });
+    const info = await queryIp("1.2.3.4");
+    expect(info.source).toBe("antping");
+    expect(info.security).toEqual([]);
+  });
+
+  it("双主源失败后 ipwho + ip-api 合并为 mixed", async () => {
+    vi.stubGlobal("location", { protocol: "http:" });
+    stubFetch((url) => {
+      if (url.includes("antping.com"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      if (url.includes("ipwho.is"))
+        return {
+          success: true,
+          ip: "1.2.3.4",
+          country: "德国",
+          region: "黑森",
+          city: "法兰克福",
+          latitude: 50.1,
+          longitude: 8.6,
+          connection: { isp: "Hetzner", asn: 24940, org: "Hetzner" },
+        };
+      if (url.includes("ip-api.com"))
+        return {
+          status: "success",
+          query: "1.2.3.4",
+          country: "德国",
+          regionName: "黑森州",
+          city: "法兰克福",
+          lat: 50.11,
+          lon: 8.68,
+          isp: "Hetzner",
+          as: "AS24940",
+          org: "Hetzner Online",
+          proxy: false,
+          hosting: true,
+        };
+      throw new Error(`unexpected ${url}`);
+    });
+    const info = await queryIp("1.2.3.4");
+    expect(info.source).toBe("mixed");
+    expect(info.security.some((s) => s.source === "ip-api")).toBe(true);
+    expect(info.notes[0]).toContain("主源不可用");
+  });
+
+  it("getMyIp 两源失败时抛出可读错误", async () => {
+    stubFetch(() => new Response("err", { status: 500 }));
+    await expect(getMyIp()).rejects.toThrow();
+  });
+});
+
+describe("queryIp 多主源", () => {
+  it("antping 与 ip.net.coffee 并行成功：合并安全矩阵并以 netcoffee 坐标补缺", async () => {
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) return { code: 200, data: "tok" };
+      if (url.includes("/ping/getIpAddress"))
+        return {
+          code: 200,
+          data: {
+            ip: "8.8.8.8",
+            address: "美国/谷歌公司",
+            asn: "ASN15169",
+            asnOwner: "谷歌公司",
+            ipSecurity: [{ source: "scamalytics", score: "0" }],
+          },
+        };
+      if (url.includes("ip.net.coffee/api/ipv2/lookup/8.8.8.8"))
+        return {
+          ip: "8.8.8.8",
+          is_datacenter: true,
+          is_proxy: false,
+          is_abuser: false,
+          company_type: "hosting",
+          asn: 15169,
+          asOrganization: "Google LLC",
+          country: "United States",
+          countryCode: "us",
+          geo_sources: [{ src: "g3", lat: 37.42, lon: -122.08 }],
+        };
+      throw new Error(`unexpected url ${url}`);
+    });
+
+    const info = await queryIp("8.8.8.8");
+    expect(info.source).toBe("antping");
+    // antping 的 country 恒为「中国」，海外 IP 以 netcoffee 校正
+    expect(info.country).toBe("United States");
+    expect(info.security.map((s) => s.source)).toEqual([
+      "scamalytics",
+      "ip.net.coffee",
+    ]);
+    expect(info.security[1].isServer).toBe(true);
+    expect(info.lat).toBeCloseTo(37.42);
+    expect(info.lng).toBeCloseTo(-122.08);
+  });
+
+  it("antping 失败而 ip.net.coffee 成功时直接返回 netcoffee 结果", async () => {
+    stubFetch((url) => {
+      if (url.includes("antping.com"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ip.net.coffee/api/ipv2/lookup/5.6.7.8"))
+        return {
+          ip: "5.6.7.8",
+          country: "Germany",
+          countryCode: "de",
+          asn: 24940,
+          asOrganization: "Hetzner Online",
+          company_type: "hosting",
+          is_datacenter: true,
+          abuser_score: "0.1 (Low)",
+        };
+      throw new Error(`unexpected url ${url}`);
+    });
+
+    const info = await queryIp("5.6.7.8");
+    expect(info.source).toBe("ip.net.coffee");
+    expect(info.notes.join(" ")).toContain("使用 ip.net.coffee");
+    expect(info.asn).toBe("AS24940");
+    expect(info.security[0]).toMatchObject({
+      source: "ip.net.coffee",
+      isServer: true,
+      score: "0.1 (Low)",
+    });
+  });
+
+  it("域名查询时用 antping 解析出的 IP 补查 ip.net.coffee", async () => {
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) return { code: 200, data: "tok" };
+      if (url.includes("/ping/getIpAddress"))
+        return {
+          code: 200,
+          data: {
+            ip: "1.2.3.4",
+            address: "上海市/上海市/电信",
+            ipSecurity: [],
+          },
+        };
+      if (url.includes("ip.net.coffee/api/ipv2/lookup/1.2.3.4"))
+        return { ip: "1.2.3.4", company_type: "isp", asn: 4134 };
+      throw new Error(`unexpected url ${url}`);
+    });
+
+    const info = await queryIp("example.com");
+    expect(info.source).toBe("antping");
+    expect(info.security).toHaveLength(1);
+    expect(info.security[0].source).toBe("ip.net.coffee");
+  });
+
+  it("在线源全部失败时回落到本地纯真离线库", async () => {
+    // 最小 qqwry.dat：单条记录 1.0.0.0–1.255.255.255 → "CN-FJ-QZ"/"Telecom"（GBK 对 ASCII 透明）
+    const country = "CN-FJ-QZ";
+    const area = "Telecom";
+    const recLen = 4 + country.length + 1 + area.length + 1;
+    const fixture = new Uint8Array(8 + recLen + 7);
+    const dv = new DataView(fixture.buffer);
+    dv.setUint32(0, 8 + recLen, true);
+    dv.setUint32(4, 8 + recLen, true);
+    dv.setUint32(8, 0x01ffffff, true); // endIP 1.255.255.255
+    fixture.set(new TextEncoder().encode(country), 12);
+    fixture.set(new TextEncoder().encode(area), 12 + country.length + 1);
+    dv.setUint32(8 + recLen, 0x01000000, true); // startIP
+    fixture[8 + recLen + 4] = 8; // 记录偏移低 3 字节
+    fixture[8 + recLen + 5] = 0;
+    fixture[8 + recLen + 6] = 0;
+
+    stubFetch((url) => {
+      if (url.includes("antping.com"))
+        return new Response("err", { status: 500 });
+      if (url === "https://ip.net.coffee/api/ipv2/lookup/1.2.3.4")
+        throw new Error("down");
+      if (url.includes("ipwho.is")) return { success: false, message: "限流" };
+      if (url.includes("ip-api.com")) throw new Error("down");
+      if (url.includes("qqwry.dat")) return fixture;
+      throw new Error(`unexpected url ${url}`);
+    });
+
+    const info = await queryIp("1.2.3.4");
+    expect(info.source).toBe("qqwry");
+    expect(info.country).toBe("CN");
+    expect(info.prov).toBe("FJ");
+    expect(info.city).toBe("QZ");
+    expect(info.isp).toBe("Telecom");
+    expect(info.notes[0]).toContain("本地离线库");
+  });
+
+  it("localStorage 抛错时仍能从内存 token 完成 antping 查询", async () => {
+    vi.resetModules();
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("SecurityError");
+      },
+      setItem: () => {
+        throw new Error("QuotaExceeded");
+      },
+    });
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) return { code: 200, data: "tok" };
+      if (url.includes("/ping/getIpAddress"))
+        return {
+          code: 200,
+          data: {
+            ip: "1.2.3.4",
+            address: "上海市/上海市/电信",
+            ipSecurity: [],
+          },
+        };
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    const info = await fresh.queryIp("1.2.3.4");
+    expect(info.source).toBe("antping");
+  });
+
+  it("antping 网络 TypeError 直接降级，不重试 token", async () => {
+    vi.resetModules();
+    let tokenCalls = 0;
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) {
+        tokenCalls++;
+        return { code: 200, data: "tok" };
+      }
+      if (url.includes("/ping/getIpAddress"))
+        throw new TypeError("Failed to fetch");
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      if (url.includes("ipwho.is"))
+        return { success: true, ip: "1.2.3.4", country: "中国" };
+      if (url.includes("ip-api.com")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    const info = await fresh.queryIp("1.2.3.4");
+    expect(info.source).toBe("ipwho.is");
+    expect(tokenCalls).toBe(1);
+  });
+
+  it("ipwho.is HTTP 500 返回可读错误", async () => {
+    vi.resetModules();
+    stubFetch((url) => {
+      if (url.includes("antping.com"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      if (url.includes("ipwho.is")) return new Response("err", { status: 500 });
+      if (url.includes("ip-api.com")) throw new Error("down");
+      if (url.includes("qqwry.dat")) throw new Error("offline");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    await expect(fresh.queryIp("1.2.3.4")).rejects.toThrow(
+      /ipwho\.is HTTP 500/,
+    );
   });
 });

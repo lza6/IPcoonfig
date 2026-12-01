@@ -1,4 +1,5 @@
-export type DataSource = "antping" | "ipwho.is" | "ip-api";
+export type DataSource =
+  "antping" | "ip.net.coffee" | "ipwho.is" | "ip-api" | "qqwry";
 
 export interface SecurityEntry {
   source: string;
