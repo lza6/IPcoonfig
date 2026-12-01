@@ -97,7 +97,8 @@
 |---|---|
 | src/App.vue | 手动主题三态、批量面板入口、重试按钮、错误条 |
 | src/components/SearchBar.vue | 输入校验/URL 提取、历史清空、批量入口 |
-| src/components/ResultPanel.vue | aria-live、Web Share |
+| src/components/ResultPanel.vue | aria-live、Web Share；3D 倾斜按 pointerType==='mouse' 判定（headless/CI 的 hover 媒体查询不可靠） |
+| .verify/verify-ui.mjs | 倾斜断言先 scrollIntoView 再轮询 spring，避免视口位置与慢机时序假阴性 |
 | src/components/BatchPanel.vue | 新增：批量查询（限速/取消/CSV） |
 | src/style.css | data-theme 主题、批量/工具类样式 |
 | index.html | 主题内联脚本、单一 theme-color、preconnect |
@@ -109,5 +110,8 @@
 
 ### 发布
 
-- tag/release: v3.1.0（待推送后回填）
-- 回滚点: 43b532e（v3.0.0）
+- 提交：9930efd（功能）→ 28f4080（P2 收尾 + 文档对齐 40 测试）→ b2e08b1（倾斜判定修复）
+- tag/release: v3.1.0（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.0）
+- CI：run 46728891136 5/5 success；e2e 在 Ubuntu + vite preview 上 81/81
+- 部署：Pages run 46728861651（b2e08b1）success；线上 online-check 7/7，sitemap/robots/og/qqwry.dat 均 200
+- 回滚点: 43b532e（v3.0.0 文档回填）/ b8b9d5c（v3.0.0 代码）

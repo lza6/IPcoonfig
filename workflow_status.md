@@ -124,9 +124,9 @@
 | V5 | SEO：静态壳 + JSON-LD + FAQ + OG + sitemap/robots | 主控 | Done | seo-check 16/16；Lighthouse SEO 100 |
 | V6 | 点阵地球 + WebGL 回退 | 主控 | Done | E2E canvas/fallback 断言 |
 | V7 | 地图异步拆分 + CLS 修复 | 主控 | Done | MapView chunk 45.77 kB；Lighthouse CLS 0 |
-| V8 | 独立审查 | reviewer 子代理（只读） | Doing | 审查报告待回填 |
-| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Todo | 待审查 Approve |
-| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Todo | 待部署完成 |
+| V8 | 独立审查 | reviewer 子代理（只读） | Done | v3 全量工作区审查 Approve；2 个 P2 已修复（批量卸载取消、reverseGeocode 注释） |
+| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Done | 部署 run 46709738072/46711642032/46712142389 success；线上 7/7 |
+| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Done | tag/release v3.0.0；沉淀见 change-index |
 
 ### 验证日志（实测）
 
@@ -153,11 +153,11 @@
 | W2 | 批次 1：storage 防护、TypeError 降级、ipwho res.ok、输入校验/URL、重试、aria、历史清空、preconnect | 主控 | Done | E2E 81；单测覆盖 |
 | W3 | 批次 1：启动.bat 就绪轮询 + 停止.bat | 主控 | Done | already-running 分支实测 exit 0；冷启动轮询已接入 |
 | W4 | 批次 2：覆盖率门槛 90/90/80 + 31→40 测试 | 主控 | Done | lines 96.8 / func 95.65 / branch 80.14 |
-| W5 | 批次 2：CI E2E job + CHROME_PATH/BASE_URL/SCREENSHOT_DIR | 主控 | Done | ci.yml；待 Actions 实跑留档 |
+| W5 | 批次 2：CI E2E job + CHROME_PATH/BASE_URL/SCREENSHOT_DIR | 主控 | Done | ci.yml；Actions run 46728891136 实跑 success |
 | W6 | 批次 3：手动主题三态 | 主控 | Done | E2E 亮/暗/自动断言；对比度全过 |
 | W7 | 批次 3：Web Share + 批量查询（≤50、500ms、3 连败停、CSV） | 主控 | Done | E2E 2 条真实批量；batch.test |
 | W8 | 验收：build/lint/typecheck/test/coverage/E2E/SEO/Lighthouse/压测 | 主控 | Done | evidence/v3.1.0-verification.json |
-| W9 | 独立审查 + 提交/部署/tag/release | 主控 | Doing | 审查与发布待回填 |
+| W9 | 独立审查 + 提交/部署/tag/release | 主控 | Done | Approve；提交 9930efd/28f4080/b2e08b1；部署 run 46728861651；tag/release v3.1.0；线上 7/7 |
 
 ### v3.1 验证日志
 
@@ -169,3 +169,7 @@
 | 2026-12-02 03:08 | Lighthouse preview | Perf 90 / A11y 100 / SEO 100；CLS 0；LCP 3.25s |
 | 2026-12-02 03:08 | `node .verify/load-probe.mjs` | index 1487.5 QPS P95 21.38ms；bundle 524.1 QPS P95 44.33ms；0 err |
 | 2026-12-02 03:09 | IPv6/域名探针 | `2400:3200::1` → 阿里云 AS45102；`example.com` → Cloudflare ASN13335 |
+| 2026-12-02 03:30 | `git push origin main`（28f4080） | Deploy run 46727151755 success |
+| 2026-12-02 03:40 | GitHub Actions CI（main, b2e08b1） | run 46728891136：quality/build/test/security/e2e 5/5 success（E2E 81/81，Ubuntu preview） |
+| 2026-12-02 03:41 | `git push origin v3.1.0` + `gh release create` | tag/release v3.1.0 发布 |
+| 2026-12-02 03:42 | `node .verify/online-check.mjs` | 线上 7/7；sitemap 242B / robots 78B / og.png 291,059B / qqwry.dat 27,579,273B 均 200 |

@@ -124,13 +124,13 @@
 | 离线兜底 | ipQuery.fetchQqwryLocal | qqwry.parseQqwry | 在线源全挂时同源加载 27.5MB 库；IPv4 二分；IPv6 返回 null | 2026-12-02 | locked |
 | 批量查询 | BatchPanel | batch.parseBatchTargets / queryIp | ≤50、顺序、500ms、连续 3 失败停；CSV BOM/引号转义 | 2026-12-02 | locked |
 | 手动主题 | App themeMode | CSS `:root[data-theme]` + index 内联脚本 | 三态持久化；首屏防闪烁；对比度矩阵全过 | 2026-12-02 | locked |
-| CI E2E | ci.yml e2e job | verify-ui.mjs CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu + preview + 自持 Chrome；截图 artifact | 待 CI 实跑 | pending |
+| CI E2E | ci.yml e2e job | verify-ui.mjs CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu + preview + 自持 Chrome；截图 artifact | 2026-12-02 | locked | run 46728891136：e2e job success，81/81 |
 
 ### 断言与门禁（实测）
 
 | 项 | 结果 | 证据 |
 |---|---|---|
-| E2E | 81/81 | `.verify/verify-ui-result.json` |
+| E2E | 81/81 | `.verify/verify-ui-result.json`；CI run 46728891136 同样 81/81（Ubuntu preview） |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
 | 单元/夹具测试 | 40/40 | `npm run test:coverage` |
 | 覆盖率 | lines 96.8% / functions 95.65% / branches 80.14% | v8 coverage |
