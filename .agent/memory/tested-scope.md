@@ -4,6 +4,12 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 05:44 | E2E 83 项（dev，含断网重试整链） | `node .verify/verify-ui.mjs` | 83/83 |
+| 2026-12-02 05:46 | A8 探针（headless 真实查询 ×3） | 临时脚本（不入库） | IPv6/域名/8.8.8.8 均 antping 主源、4 源安全表、无降级 |
+| 2026-12-02 05:50 | CI（b6268f9，v3.1.3） | `gh run watch 46753170354` | 5/5 success（e2e 83/83） |
+| 2026-12-02 05:50 | Pages 部署（b6268f9） | `gh run view 46753168652` | success |
+| 2026-12-02 05:52 | 线上 7 项 | `node .verify/online-check.mjs` | 7/7 |
+| 2026-12-02 05:52 | Release | `gh release view v3.1.3` | tag v3.1.3 = b6268f9 |
 | 2026-12-02 05:27 | 构建（v3.1.2 dist） | `npm run build` | 绿 1.81s；与 v3.1.1 同 hash（index-BaEwGhTu.js），gzip 98.87 kB |
 | 2026-12-02 05:29 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
 | 2026-12-02 05:30 | 压测（vite preview） | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err |

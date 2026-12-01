@@ -171,6 +171,16 @@
 - 背景：两项 P1（localStorage 防护、超时/网络错误降级）实际已在 `9930efd` 修复并有验收用例，本次仅补超时分支用例并复核台账。
 - 同批 P1-4 + P2 七项复核：截图目录（`.verify/shots` + `SCREENSHOT_DIR`）、输入宽松规范化、两处 ipwho `res.ok`、启动.bat HTTP 探测、复制 `aria-live`、错误条重试、6 条 preconnect、IPv6 实测（antping 支持）——全部已在 `9930efd` 实现；本轮补 verified-scope 记录与 E2E 双跑证据。
 
+### v3.1.3（2026-12-02）
+
+| 文件 | 变更 |
+|---|---|
+| .verify/verify-ui.mjs | 第 9 节：CDP 断网 → 错误态 + 重试按钮可见 → 恢复网络 → 点击重试出结果（断言 81→83） |
+| README / policy / test_ledger / verified-scope / verification-matrix / release-checklist | 断言数 81→83；A8 三条探针记录（antping 主源无降级） |
+| package.json / CHANGELOG / docs/release-notes-v3.1.3.md / workflow_status | 版本 3.1.3 与发布证据 |
+
+- 发布：commit b6268f9；tag/release v3.1.3（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.3）；CI 46753170354 5/5（Ubuntu e2e 83/83）；Deploy 46753168652 success；线上 7/7；产品源码零变更（dist 与 v3.1.2 一致）；回滚点 e31530b（v3.1.2）
+
 ### 发布
 
 - 提交：4c4fb7c（超时用例）→ e31530b（v3.1.2 发布：版本号、CHANGELOG、release notes、policy 豁免、复核台账）

@@ -283,7 +283,7 @@
 | Z1 | E2E 重试整链（断网→错误态+重试→恢复→点击重试出结果） | Done | verify-ui.mjs 第 9 节；本地 83/83 |
 | Z2 | A8 数据源探针（IPv6/域名/8.8.8.8 来源通道） | Done | 三条均 antping 主源、4 源安全表、无降级；verified-scope |
 | Z3 | 断言数 81→83 台账同步 | Done | README/policy/test_ledger/技能/verified-scope |
-| Z4 | 发布 v3.1.3 + CI + 部署 + 线上 | 回填 | CI run（回填）；Deploy（回填）；online-check（回填）；tag（回填） |
+| Z4 | 发布 v3.1.3 + CI + 部署 + 线上 | Done | CI run 46753170354 5/5（e2e 83/83，Ubuntu）；Deploy run 46753168652 success；online-check 7/7；tag/release v3.1.3 = b6268f9 |
 
 ### 验证日志（实测）
 
@@ -291,3 +291,7 @@
 |---|---|
 | `node .verify/verify-ui.mjs`（dev，83 项） | 83/83；新增「断网查询进入错误态且重试按钮可见」「恢复网络后点击重试成功出结果」PASS |
 | A8 探针（headless 真实查询 ×3） | `2400:3200::1` → antping 阿里云 AS45102；`example.com` → antping Cloudflare ASN13335；`8.8.8.8` → antping 谷歌 ASN15169；均无降级 |
+| CI run 46753170354（b6268f9，Ubuntu） | 5/5 success；e2e 83/83（含断网重试整链） |
+| Deploy run 46753168652（b6268f9） | success |
+| `node .verify/online-check.mjs` | 7/7 |
+| Release | tag v3.1.3 = b6268f9；https://github.com/lza6/IPcoonfig/releases/tag/v3.1.3 |

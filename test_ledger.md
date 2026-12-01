@@ -132,7 +132,7 @@
 
 | 项 | 结果 | 证据 |
 |---|---|---|
-| E2E | 83/83 | `.verify/verify-ui-result.json`；CI run（回填）同样 83/83（Ubuntu preview）；本地无截图 diff |
+| E2E | 83/83 | `.verify/verify-ui-result.json`；CI run 46753170354 同样 83/83（Ubuntu preview）；本地无截图 diff |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
 | 单元/夹具测试 | 45/45 | `npm run test:coverage` |
 | 覆盖率 | lines 96.55% / functions 91.83% / branches 80.57% | v8 coverage |
