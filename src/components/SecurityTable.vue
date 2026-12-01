@@ -13,12 +13,12 @@ function yesNo(v?: boolean | null): string {
   <table class="sec-table">
     <thead>
       <tr>
-        <th>来源</th>
-        <th>代理</th>
-        <th>服务器</th>
-        <th>IP 类型</th>
-        <th>滥用</th>
-        <th>评分</th>
+        <th scope="col">来源</th>
+        <th scope="col">代理</th>
+        <th scope="col">服务器</th>
+        <th scope="col">IP 类型</th>
+        <th scope="col">滥用</th>
+        <th scope="col">评分</th>
       </tr>
     </thead>
     <tbody>

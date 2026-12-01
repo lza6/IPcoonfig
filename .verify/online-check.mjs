@@ -1,18 +1,19 @@
 // Online E2E check against the deployed GitHub Pages site.
 import { spawn } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const PORT = 9334
 const URL = 'https://lza6.github.io/IPcoonfig/?ip=8.8.8.8'
 const results = []
+const userDir = mkdtempSync(join(tmpdir(), 'ipcoonfig-online-'))
+let cdpPort = 0
 
 const chrome = spawn(CHROME, [
   '--headless=new',
-  `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), 'ipcoonfig-online-'))}`,
+  '--remote-debugging-port=0',
+  `--user-data-dir=${userDir}`,
   '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   'about:blank',
@@ -21,11 +22,16 @@ const chrome = spawn(CHROME, [
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function main() {
-  for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok) break } catch {}
+  const portFile = join(userDir, 'DevToolsActivePort')
+  for (let i = 0; i < 100; i++) {
+    try {
+      const port = Number(readFileSync(portFile, 'utf8').split('\n')[0].trim())
+      if (port > 0 && (await fetch(`http://127.0.0.1:${port}/json/version`)).ok) { cdpPort = port; break }
+    } catch {}
     await sleep(200)
   }
-  const target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' })).json()
+  if (!cdpPort) throw new Error('CDP endpoint not ready (own instance)')
+  const target = await (await fetch(`http://127.0.0.1:${cdpPort}/json/new?${encodeURIComponent('about:blank')}`, { method: 'PUT' })).json()
   const ws = await new Promise((res, rej) => {
     const s = new WebSocket(target.webSocketDebuggerUrl)
     let id = 0
@@ -107,6 +113,11 @@ main()
   .catch((e) => results.push({ name: '脚本执行', ok: false, detail: e.message }))
   .finally(() => {
     chrome.kill()
+    try {
+      rmSync(userDir, { recursive: true, force: true })
+    } catch {
+      /* profile 文件被句柄锁住时留给临时目录清理 */
+    }
     const failed = results.filter((r) => !r.ok)
     console.log(`=== ${results.length - failed.length}/${results.length} passed ===`)
     writeFileSync(join(process.cwd(), '.verify', 'online-check-result.json'), JSON.stringify(results, null, 2))

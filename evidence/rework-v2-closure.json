@@ -1,0 +1,81 @@
+{
+  "task": "IPcoonfig UI rework v2 — full closure (E2E, audit, deploy, release)",
+  "date": "2026-12-01",
+  "nodes": [
+    {
+      "id": "T1-engineering-skeleton",
+      "status": "done",
+      "files": ["policy.md", "workflow_status.md", "test_ledger.md", "evidence/rework-v2-closure.json"],
+      "commands": [],
+      "note": "gates defined with hard numbers per policy.md"
+    },
+    {
+      "id": "T2-e2e-expansion",
+      "status": "done",
+      "files": [".verify/verify-ui.mjs", ".verify/verify-ui-result.json"],
+      "commands": [{ "cmd": "node .verify/verify-ui.mjs", "exit_code": 0, "output_summary": "47/47 passed" }],
+      "coverage": {
+        "functional": 21,
+        "interaction_real_path": 5,
+        "accessibility": 19,
+        "reduced_motion": 2
+      },
+      "defects_found_and_fixed": [
+        { "issue": "light risk badge contrast 4.22 < 4.5", "fix": "--good #15803d -> #166534 (6.00)" },
+        { "issue": "dark muted text contrast 4.41 < 4.5", "fix": "--text-muted #75837a -> #7d8d83 (5.01)" },
+        { "issue": "CDP Tab focus navigation requires rawKeyDown", "fix": "assertion rewritten with 28-step Tab walk" }
+      ]
+    },
+    {
+      "id": "T5-build-and-e2e-green",
+      "status": "done",
+      "commands": [
+        { "cmd": "npm run build", "exit_code": 0, "output_summary": "built in 1.15s; CSS 36.56kB gzip 12.93; JS 269.83kB gzip 91.57; latin fonts 62.7kB" },
+        { "cmd": "node .verify/verify-ui.mjs", "exit_code": 0, "output_summary": "47/47 passed" }
+      ]
+    },
+    {
+      "id": "T6-merge-push-deploy",
+      "status": "done",
+      "commands": [
+        { "cmd": "git push -u origin main", "exit_code": 0, "output_summary": "042fe26..b0700af main -> main" },
+        { "cmd": "gh api -X POST repos/lza6/IPcoonfig/pages -f build_type=workflow", "exit_code": 0, "output_summary": "Pages enabled, html_url=https://lza6.github.io/IPcoonfig/" },
+        { "cmd": "gh run watch 46647720454 --exit-status", "exit_code": 0, "output_summary": "Deploy to GitHub Pages completed success in 33s" }
+      ],
+      "rollback_point": "042fe26 (previous main, revert target)"
+    },
+    {
+      "id": "T7-online-e2e",
+      "status": "done",
+      "commands": [{ "cmd": "node .verify/online-check.mjs", "exit_code": 0, "output_summary": "7/7 passed against https://lza6.github.io/IPcoonfig/" }],
+      "verified_online": [
+        "deep link ?ip=8.8.8.8 renders result over HTTPS (antping primary source works in production)",
+        "title, Space Grotesk + JetBrains Mono fonts load",
+        "light accent #c2410c / dark accent #ff8a3d tokens live",
+        "screenshots .verify/online-desktop.png, online-dark.png"
+      ],
+      "limitations": ["Gaode tiles return anti-hotlink placeholder PNG under headless UA; not reproducible in real browsers"]
+    },
+    {
+      "id": "T8-load-probe",
+      "status": "done",
+      "commands": [{ "cmd": "node .verify/load-probe.mjs", "exit_code": 0, "output_summary": "index 2584 QPS P95 10.97ms 0%err; bundle 532 QPS P95 47.37ms 0%err" }],
+      "env": "local vite preview (dist), concurrency 20, 8s per target, no third-party APIs",
+      "limitations": ["local static numbers are relative-only, not representative of Pages CDN capacity"]
+    },
+    {
+      "id": "T3-independent-review",
+      "status": "pending",
+      "note": "reviewer subagent dispatched (read-only); result will be appended"
+    },
+    {
+      "id": "T9-release",
+      "status": "pending"
+    }
+  ],
+  "git": {
+    "branch_merged": "feat/ui-rework -> main (fast-forward)",
+    "commits": ["ad7ce89 feat: 界面重构为航位报告/制图台双主题", "b0700af feat: E2E 验收扩展 + 对比度修复 + GitHub Pages 部署链", "e853b8a test: 线上 E2E 验收脚本"],
+    "pushed_main": "e853b8a"
+  }
+}

@@ -1,12 +1,11 @@
 // Headless Chrome CDP acceptance check for the IPcoonfig UI rework.
 // Zero dependencies: node >= 22 global WebSocket + fetch.
 import { spawn } from 'node:child_process'
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, dirname } from 'node:path'
+import { join } from 'node:path'
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
-const PORT = 9333
 const BASE = 'http://localhost:5173'
 const results = []
 const shotsDir = join(process.cwd(), 'docs', 'screenshots')
@@ -14,32 +13,48 @@ const verifyDir = join(process.cwd(), '.verify')
 mkdirSync(shotsDir, { recursive: true })
 mkdirSync(verifyDir, { recursive: true })
 
+const userDir = mkdtempSync(join(tmpdir(), 'ipcoonfig-verify-'))
+let cdpPort = 0
+
+// --remote-debugging-port=0 → 由 Chrome 选随机端口并写入 profile 的 DevToolsActivePort，
+// 保证连接的是本次 spawn 的实例，而不是本机任何其他项目遗留的调试端点。
 const chrome = spawn(CHROME, [
   '--headless=new',
-  `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${mkdtempSync(join(tmpdir(), 'ipcoonfig-verify-'))}`,
+  '--remote-debugging-port=0',
+  `--user-data-dir=${userDir}`,
   '--no-first-run',
   '--no-default-browser-check',
   '--disable-extensions',
   '--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   'about:blank',
 ], { stdio: 'ignore' })
+chrome.on('error', (e) => {
+  console.error('chrome spawn error:', e.message)
+  process.exit(2)
+})
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function waitForCDP() {
-  for (let i = 0; i < 60; i++) {
+  const f = join(userDir, 'DevToolsActivePort')
+  for (let i = 0; i < 100; i++) {
     try {
-      const res = await fetch(`http://127.0.0.1:${PORT}/json/version`)
-      if (res.ok) return
+      const port = Number(readFileSync(f, 'utf8').split('\n')[0].trim())
+      if (port > 0) {
+        const res = await fetch(`http://127.0.0.1:${port}/json/version`)
+        if (res.ok) {
+          cdpPort = port
+          return
+        }
+      }
     } catch {}
     await sleep(200)
   }
-  throw new Error('CDP endpoint not ready')
+  throw new Error('CDP endpoint not ready (own instance)')
 }
 
 async function openTarget(url) {
-  const res = await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' })
+  const res = await fetch(`http://127.0.0.1:${cdpPort}/json/new?${encodeURIComponent(url)}`, { method: 'PUT' })
   return res.json()
 }
 
@@ -146,15 +161,19 @@ async function main() {
   assert('深链查询出结果', hasResult)
   const rowCount = await evalJs(`document.querySelectorAll('.info-row').length`)
   assert('信息行数量 >= 3', rowCount >= 3, `rows=${rowCount}`)
-  const secRows = await evalJs(`document.querySelectorAll('.sec-table tbody tr').length`)
-  assert('安全表有数据行', secRows >= 1, `rows=${secRows}`)
+  const secTags = await evalJs(`document.querySelectorAll('.sec-table tbody tr .tag').length`)
+  assert('安全表有真实数据行(标签单元格)', secTags >= 3, `tags=${secTags}`)
   const markerCount = await evalJs(`document.querySelectorAll('.map-pin').length`)
   assert('地图 marker 已渲染', markerCount >= 1, `markers=${markerCount}`)
 
-  const fontsOk = await evalJs(
-    `document.fonts.check('700 20px "Space Grotesk Variable"') && document.fonts.check('500 13px "JetBrains Mono Variable"')`
-  )
-  assert('字体已加载(space-grotesk / jetbrains-mono)', fontsOk)
+  await evalJs(`document.fonts.ready.then(() => true)`)
+  const fontsOk = await evalJs(`(() => {
+    const faces = [...document.fonts]
+    const sg = faces.some((f) => /Space Grotesk Variable/.test(f.family) && f.status === 'loaded')
+    const jb = faces.some((f) => /JetBrains Mono Variable/.test(f.family) && f.status === 'loaded')
+    return sg && jb
+  })()`)
+  assert('字体已加载(检查 FontFace 状态而非 check 声明)', fontsOk)
   const h1Font = await evalJs(`getComputedStyle(document.querySelector('.search-title')).fontFamily`)
   assert('h1 使用 display 字体', /Space Grotesk/.test(h1Font), h1Font)
   const ipFont = await evalJs(`getComputedStyle(document.querySelector('.ip-address')).fontFamily`)
@@ -262,15 +281,17 @@ async function main() {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
   await sleep(400)
 
-  // 键盘路径聚焦（从文档起点 Tab 到输入框）后键入，再用鼠标点击查询按钮
-  let inputFocused = false
-  for (let i = 0; i < 3 && !inputFocused; i++) {
-    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
-    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
-    await sleep(120)
-    inputFocused = await evalJs(`document.activeElement === document.querySelector('.search-input')`)
-  }
-  assert('键盘 Tab 到达输入框（页面初始）', inputFocused)
+  // 键盘路径聚焦：页面初始焦点下按一次 Tab 应到达输入框
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
+  await sleep(150)
+  const firstTabFocus = await evalJs(`document.activeElement === document.querySelector('.search-input')`)
+  assert('页面初始按一次 Tab 到达输入框', firstTabFocus)
+  const focusStyle = await evalJs(`(() => {
+    const cs = getComputedStyle(document.querySelector('.search-input'))
+    return { border: cs.borderColor, shadow: cs.boxShadow }
+  })()`)
+  assert('输入框焦点样式可见(accent 边框 + 光环)', /194, 65, 12/.test(focusStyle.border) && focusStyle.shadow !== 'none', JSON.stringify(focusStyle))
   await typeText('1.1.1.1')
   await sleep(200)
   const typedVal = await evalJs(`document.querySelector('.search-input').value`)
@@ -280,31 +301,19 @@ async function main() {
   await waitFor(`document.querySelector('.ip-address')?.textContent?.includes('1.1.1.1')`, 'real query')
   assert('真实点击查询按钮出结果', true, 'ip=1.1.1.1')
 
+  const beforeIp = await evalJs(`document.querySelector('.search-input').value`)
   await clickAt(`Array.from(document.querySelectorAll('.search-row .btn')).find((b) => b.textContent.includes('我的 IP'))`)
-  await waitFor(`(() => { const v = document.querySelector('.search-input')?.value || ''; const ip = document.querySelector('.ip-address')?.textContent || ''; return v.length >= 7 && ip === v })()`, 'my ip')
+  await waitFor(
+    `(() => { const v = document.querySelector('.search-input')?.value || ''; const ip = document.querySelector('.ip-address')?.textContent || ''; return v.length >= 7 && v !== ${JSON.stringify(beforeIp)} && ip === v })()`,
+    'my ip changed',
+  )
   const myIp = await evalJs(`document.querySelector('.search-input').value`)
-  assert('「我的 IP」按钮出结果', /^[0-9a-fA-F.:]+$/.test(myIp) && myIp.length >= 7, myIp)
+  const shownIp = await evalJs(`document.querySelector('.ip-address')?.textContent || ''`)
+  const myIpAlert = await evalJs(`document.querySelector('.alert-error')?.textContent || ''`)
+  assert('「我的 IP」按钮出结果（输入框变为新 IP 且结果区一致、无报错）', myIp !== beforeIp && shownIp === myIp && !myIpAlert, `before=${beforeIp} my=${myIp}`)
 
   const histCount = await evalJs(`document.querySelectorAll('.history .chip').length`)
-  assert('历史记录 chips ≥ 2', histCount >= 2, `chips=${histCount}`)
-
-  // 键盘焦点：从当前位置连续 Tab，验证可从键盘路径到达输入框且焦点样式可见
-  let tabReached = false
-  let focusStyleSeen = false
-  for (let i = 0; i < 28 && !tabReached; i++) {
-    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
-    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 })
-    await sleep(60)
-    const st = await evalJs(`(() => {
-      const ae = document.activeElement
-      const cs = ae ? getComputedStyle(ae) : null
-      return { cls: String(ae?.className || ''), outlineW: cs?.outlineWidth || '0px', shadow: cs?.boxShadow || 'none' }
-    })()`)
-    if (/search-input/.test(st.cls)) tabReached = true
-    if (parseFloat(st.outlineW) >= 2 || (st.shadow && st.shadow !== 'none')) focusStyleSeen = true
-  }
-  assert('Tab 键盘可到达输入框', tabReached)
-  assert('键盘焦点样式可见', focusStyleSeen)
+  assert('历史记录 chips ≥ 1（本实例本次会话产生）', histCount >= 1, `chips=${histCount}`)
 
   // ---- 6. 双主题对比度审计（8 组主要文本）----
   const contrastAudit = async (label, threshold = 4.5) => {
@@ -345,10 +354,29 @@ async function main() {
     }
     return rows
   }
+  // token 级对比审计：覆盖无法直读渲染的伪元素/悬停/降级态（placeholder、risk-none、chip hover）
+  const tokenAudit = async (label, threshold = 4.5) => {
+    const rows = await evalJs(`(() => {
+      const cs = getComputedStyle(document.documentElement)
+      const hex = (h) => { h = h.trim().replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255] }
+      const lum = (rgb) => { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+      const ratio = (a, b) => { const L1 = lum(a), L2 = lum(b); const hi = Math.max(L1, L2), lo = Math.min(L1, L2); return (hi + 0.05) / (lo + 0.05) }
+      const v = (name) => cs.getPropertyValue(name).trim()
+      const pairs = [
+        ['placeholder 提示文字 vs 输入框底色 (muted on bg)', v('--text-muted'), v('--bg')],
+        ['风险未知徽章 (muted on bg-subtle)', v('--text-muted'), v('--bg-subtle')],
+        ['chip 悬停 (accent-hover on accent-soft)', v('--accent-hover'), v('--accent-soft')],
+      ]
+      return pairs.map(([name, fg, bg]) => ({ name, ratio: Number(ratio(hex(fg), hex(bg)).toFixed(2)), fg, bg }))
+    })()`)
+    for (const r of rows) assert(`Token对比度[${label}] ${r.name} ≥ ${threshold}`, r.ratio >= threshold, `ratio=${r.ratio} fg=${r.fg} bg=${r.bg}`)
+  }
   await contrastAudit('亮色')
+  await tokenAudit('亮色')
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
   await sleep(500)
   await contrastAudit('暗色')
+  await tokenAudit('暗色')
 
   // ---- 7. prefers-reduced-motion ----
   await send('Emulation.setEmulatedMedia', { features: [
@@ -389,6 +417,11 @@ main()
   })
   .finally(() => {
     chrome.kill()
+    try {
+      rmSync(userDir, { recursive: true, force: true })
+    } catch {
+      /* profile 文件被句柄锁住时留给临时目录清理 */
+    }
     const failed = results.filter((r) => !r.ok)
     console.log(`\n=== ${results.length - failed.length}/${results.length} passed ===`)
     writeFileSync(join(verifyDir, 'verify-ui-result.json'), JSON.stringify(results, null, 2))

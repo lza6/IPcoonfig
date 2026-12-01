@@ -97,7 +97,7 @@ onMounted(() => {
 })
 
 watch(
-  () => [props.lat, props.lng],
+  () => [props.lat, props.lng, props.ip, props.address],
   () => renderMarker(true),
 )
 

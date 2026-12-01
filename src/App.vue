@@ -15,6 +15,15 @@ const searchBar = ref<InstanceType<typeof SearchBar> | null>(null)
 async function doSearch(target: string) {
   if (loading.value) return
   loading.value = true
+  try {
+    await runQuery(target)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 执行查询主体：loading 守卫由入口函数负责，此处不再短路 */
+async function runQuery(target: string) {
   error.value = ''
   streetAddress.value = null
   syncUrl(target)
@@ -24,15 +33,15 @@ async function doSearch(target: string) {
     searchBar.value?.addHistory(target)
     if (result.lat !== undefined && result.lng !== undefined) {
       const { lat, lng } = result
+      const queriedIp = result.ip
       reverseGeocode(lat, lng).then((addr) => {
-        streetAddress.value = addr
+        // 反向地理编码是异步的，慢响应不得覆盖后一次查询的结果
+        if (info.value?.ip === queriedIp) streetAddress.value = addr
       })
     }
   } catch (e) {
     info.value = null
     error.value = (e as Error).message || '查询失败，请稍后重试'
-  } finally {
-    loading.value = false
   }
 }
 
@@ -43,7 +52,7 @@ async function queryMyIp() {
   try {
     const ip = await getMyIp()
     searchBar.value?.setTarget(ip)
-    await doSearch(ip)
+    await runQuery(ip)
   } catch (e) {
     error.value = (e as Error).message || '无法获取本机 IP'
   } finally {
@@ -97,7 +106,7 @@ onMounted(() => {
       <span>{{ error }}</span>
     </div>
 
-    <div class="result-grid">
+    <div class="result-grid" aria-live="polite">
       <div v-if="loading && !info" class="panel">
         <div class="panel-body">
           <div class="skeleton sk-line" style="width: 45%; height: 26px"></div>

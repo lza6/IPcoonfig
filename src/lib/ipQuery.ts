@@ -1,78 +1,97 @@
-import type { IpInfo, SecurityEntry } from './types'
+import type { IpInfo, SecurityEntry } from "./types";
 
-const ANTPING = 'https://antping.com/geek/network-tools-service'
-const TOKEN_KEY = 'ipcoonfig:mtoken'
+const ANTPING = "https://antping.com/geek/network-tools-service";
+const TOKEN_KEY = "ipcoonfig:mtoken";
 
 interface AntpingIpData {
-  ip: string
-  address: string
-  asn: string
-  asnOwner: string
-  lng: string
-  lat: string
-  risk: string
-  ipSecurity: SecurityEntry[]
+  ip: string;
+  address: string;
+  asn: string;
+  asnOwner: string;
+  lng: string;
+  lat: string;
+  risk: string;
+  ipSecurity: SecurityEntry[];
 }
 
 /** 解析 JWT payload（不校验签名，只读 exp） */
 function jwtExp(token: string): number {
   try {
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
-    return Number(payload.exp) || 0
+    const payload = JSON.parse(
+      atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+    );
+    return Number(payload.exp) || 0;
   } catch {
-    return 0
+    return 0;
   }
 }
 
-let tokenInflight: Promise<string> | null = null
+let tokenInflight: Promise<string> | null = null;
 
 /** antping 匿名 JWT：缓存到 localStorage，剩余 <300s 重取 */
 async function getAntpingToken(force = false): Promise<string> {
   if (!force) {
-    const cached = localStorage.getItem(TOKEN_KEY)
-    if (cached && jwtExp(cached) - 300 > Date.now() / 1000) return cached
+    const cached = localStorage.getItem(TOKEN_KEY);
+    if (cached && jwtExp(cached) - 300 > Date.now() / 1000) return cached;
   }
   if (!tokenInflight) {
     tokenInflight = (async () => {
-      const res = await fetch(`${ANTPING}/auth/publicKey`, { headers: { Accept: 'application/json' } })
-      if (!res.ok) throw new Error(`token 签发失败 HTTP ${res.status}`)
-      const body = await res.json()
-      if (body?.code !== 200 || typeof body.data !== 'string') throw new Error('token 签发响应异常')
-      localStorage.setItem(TOKEN_KEY, body.data)
-      return body.data as string
+      const res = await fetch(`${ANTPING}/auth/publicKey`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new Error(`token 签发失败 HTTP ${res.status}`);
+      const body = await res.json();
+      if (body?.code !== 200 || typeof body.data !== "string")
+        throw new Error("token 签发响应异常");
+      localStorage.setItem(TOKEN_KEY, body.data);
+      return body.data as string;
     })().finally(() => {
-      tokenInflight = null
-    })
+      tokenInflight = null;
+    });
   }
-  return tokenInflight
+  return tokenInflight;
 }
 
 async function fetchAntping(target: string): Promise<IpInfo> {
   const run = async (token: string) => {
-    const res = await fetch(`${ANTPING}/ping/getIpAddress?target=${encodeURIComponent(target)}`, {
-      headers: { Accept: 'application/json', 'M-Token': token, 'app-id': '2' },
-    })
-    if (!res.ok) throw new Error(`antping HTTP ${res.status}`)
-    const body = await res.json()
-    if (body?.code !== 200 || !body.data) throw new Error(`antping code ${body?.code ?? '?'}`)
-    return body.data as AntpingIpData
-  }
-  let data: AntpingIpData
+    const res = await fetch(
+      `${ANTPING}/ping/getIpAddress?target=${encodeURIComponent(target)}`,
+      {
+        headers: {
+          Accept: "application/json",
+          "M-Token": token,
+          "app-id": "2",
+        },
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+    if (!res.ok) throw new Error(`antping HTTP ${res.status}`);
+    const body = await res.json();
+    if (body?.code !== 200 || !body.data)
+      throw new Error(`antping code ${body?.code ?? "?"}`);
+    return body.data as AntpingIpData;
+  };
+  let data: AntpingIpData;
   try {
-    data = await run(await getAntpingToken())
+    data = await run(await getAntpingToken());
   } catch (err) {
     // token 过期/服务端拒答时强制换新 token 重试一次
-    data = await run(await getAntpingToken(true))
+    data = await run(await getAntpingToken(true));
   }
-  const [prov, city, district, ...rest] = String(data.address || '').split('/')
+  const [prov, city, district, ...rest] = String(data.address || "").split("/");
   return {
     ip: data.ip || target,
-    source: 'antping',
+    source: "antping",
     address: data.address,
-    country: '中国',
+    country: "中国",
     prov: prov || undefined,
     city: city || undefined,
-    isp: rest.length ? rest.join('/') : district && isMainlandIsp(district) ? district : undefined,
+    isp: rest.length
+      ? rest.join("/")
+      : district && isMainlandIsp(district)
+        ? district
+        : undefined,
     district: district && !isMainlandIsp(district) ? district : undefined,
     asn: data.asn,
     asnOwner: data.asnOwner,
@@ -81,25 +100,29 @@ async function fetchAntping(target: string): Promise<IpInfo> {
     riskScore: data.risk,
     security: Array.isArray(data.ipSecurity) ? data.ipSecurity : [],
     notes: [],
-  }
+  };
 }
 
 function isMainlandIsp(s: string): boolean {
-  return /电信|联通|移动|广电网|铁通|教育网/.test(s)
+  return /电信|联通|移动|广电网|铁通|教育网/.test(s);
 }
 
 function toNum(v: unknown): number | undefined {
-  const n = typeof v === 'string' ? parseFloat(v) : (v as number)
-  return Number.isFinite(n) ? n : undefined
+  const n = typeof v === "string" ? parseFloat(v) : (v as number);
+  return Number.isFinite(n) ? n : undefined;
 }
 
 async function fetchIpwho(target: string): Promise<IpInfo> {
-  const res = await fetch(`https://ipwho.is/${encodeURIComponent(target)}?lang=zh-CN`)
-  const body = await res.json()
-  if (!body?.success) throw new Error(`ipwho.is ${body?.message || '查询失败'}`)
+  const res = await fetch(
+    `https://ipwho.is/${encodeURIComponent(target)}?lang=zh-CN`,
+    { signal: AbortSignal.timeout(10_000) },
+  );
+  const body = await res.json();
+  if (!body?.success)
+    throw new Error(`ipwho.is ${body?.message || "查询失败"}`);
   return {
     ip: body.ip || target,
-    source: 'ipwho.is',
+    source: "ipwho.is",
     country: body.country,
     prov: body.region,
     city: body.city,
@@ -110,20 +133,23 @@ async function fetchIpwho(target: string): Promise<IpInfo> {
     lng: toNum(body.longitude),
     security: [],
     notes: [],
-  }
+  };
 }
 
 /** ip-api.com 仅 http 可用（免费版不支持 https）；https 页面自动跳过 */
 async function fetchIpApiCom(target: string): Promise<IpInfo> {
-  if (location.protocol !== 'http:') throw new Error('https 环境无法直连 ip-api.com')
+  if (location.protocol !== "http:")
+    throw new Error("https 环境无法直连 ip-api.com");
   const res = await fetch(
     `http://ip-api.com/json/${encodeURIComponent(target)}?lang=zh-CN&fields=status,message,country,regionName,city,district,lat,lon,isp,org,as,asname,proxy,hosting,mobile,query`,
-  )
-  const body = await res.json()
-  if (body?.status !== 'success') throw new Error(`ip-api ${body?.message || '查询失败'}`)
+    { signal: AbortSignal.timeout(10_000) },
+  );
+  const body = await res.json();
+  if (body?.status !== "success")
+    throw new Error(`ip-api ${body?.message || "查询失败"}`);
   return {
     ip: body.query || target,
-    source: 'ip-api',
+    source: "ip-api",
     country: body.country,
     prov: body.regionName,
     city: body.city,
@@ -134,74 +160,91 @@ async function fetchIpApiCom(target: string): Promise<IpInfo> {
     lng: toNum(body.lon),
     security: [
       {
-        source: 'ip-api',
+        source: "ip-api",
         isProxy: !!body.proxy,
         isServer: !!body.hosting,
-        ipType: body.hosting ? '托管IP' : body.mobile ? '移动网络' : '商业IP',
+        ipType: body.hosting ? "托管IP" : body.mobile ? "移动网络" : "商业IP",
       },
     ],
     notes: [],
-  }
+  };
 }
 
 /** 主查询：antping 优先，失败自动兜底 ipwho.is / ip-api.com 并合并有效字段 */
 export async function queryIp(target: string): Promise<IpInfo> {
   try {
-    return await fetchAntping(target)
+    return await fetchAntping(target);
   } catch (primaryErr) {
-    const errors: string[] = [`antping: ${(primaryErr as Error).message}`]
-    const results = await Promise.allSettled([fetchIpwho(target), fetchIpApiCom(target)])
-    const ok = results.filter((r): r is PromiseFulfilledResult<IpInfo> => r.status === 'fulfilled').map((r) => r.value)
+    const errors: string[] = [`antping: ${(primaryErr as Error).message}`];
+    const results = await Promise.allSettled([
+      fetchIpwho(target),
+      fetchIpApiCom(target),
+    ]);
+    const ok = results
+      .filter(
+        (r): r is PromiseFulfilledResult<IpInfo> => r.status === "fulfilled",
+      )
+      .map((r) => r.value);
     results.forEach((r) => {
-      if (r.status === 'rejected') errors.push((r.reason as Error)?.message || String(r.reason))
-    })
-    if (!ok.length) throw new Error(`全部数据源查询失败（${errors.join('；')}）`)
-    const [first, second] = ok
+      if (r.status === "rejected")
+        errors.push((r.reason as Error)?.message || String(r.reason));
+    });
+    if (!ok.length)
+      throw new Error(`全部数据源查询失败（${errors.join("；")}）`);
+    const [first, second] = ok;
     const merged: IpInfo = {
       ...first,
-      source: ok.length > 1 ? 'mixed' : first.source,
+      source: ok.length > 1 ? "mixed" : first.source,
       security: ok.flatMap((r) => r.security),
       notes: [`antping 主接口不可用，已切换兜底数据源（${errors[0]}）`],
-    }
+    };
     if (second) {
-      merged.prov ||= second.prov
-      merged.city ||= second.city
-      merged.isp ||= second.isp
-      merged.asn ||= second.asn
-      merged.asnOwner ||= second.asnOwner
-      merged.lat ??= second.lat
-      merged.lng ??= second.lng
+      merged.prov ||= second.prov;
+      merged.city ||= second.city;
+      merged.isp ||= second.isp;
+      merged.asn ||= second.asn;
+      merged.asnOwner ||= second.asnOwner;
+      merged.lat ??= second.lat;
+      merged.lng ??= second.lng;
     }
-    return merged
+    return merged;
   }
 }
 
 /** 本机出口 IP */
 export async function getMyIp(): Promise<string> {
   try {
-    const res = await fetch('https://ipv4.antping.com/', { headers: { Accept: 'application/json' } })
-    const body = await res.json()
-    if (body?.code === 200 && body.data?.ip) return body.data.ip
-    throw new Error('格式异常')
+    const res = await fetch("https://ipv4.antping.com/", {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = await res.json();
+    if (body?.code === 200 && body.data?.ip) return body.data.ip;
+    throw new Error("格式异常");
   } catch {
-    const res = await fetch('https://ipwho.is/?lang=zh-CN')
-    const body = await res.json()
-    if (body?.success && body.ip) return body.ip
-    throw new Error('无法获取本机 IP')
+    const res = await fetch("https://ipwho.is/?lang=zh-CN", {
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = await res.json();
+    if (body?.success && body.ip) return body.ip;
+    throw new Error("无法获取本机 IP");
   }
 }
 
 /** OSM 街道/村庄级地址增强（尽力而为，失败静默） */
-export async function reverseGeocode(lat: number, lng: number): Promise<string | null> {
+export async function reverseGeocode(
+  lat: number,
+  lng: number,
+): Promise<string | null> {
   try {
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&accept-language=zh-CN`,
-      { headers: { 'User-Agent': 'IPcoonfig/1.0' } },
-    )
-    if (!res.ok) return null
-    const body = await res.json()
-    return body?.display_name || null
+      { signal: AbortSignal.timeout(10_000) },
+    );
+    if (!res.ok) return null;
+    const body = await res.json();
+    return body?.display_name || null;
   } catch {
-    return null
+    return null;
   }
 }

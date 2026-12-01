@@ -19,12 +19,11 @@
   --tick: rgba(28, 30, 26, 0.28);
   --text: #1c1e1a;
   --text-secondary: #4e544c;
-  --text-muted: #6b7268;
+  --text-muted: #5f665d;
   --accent: #c2410c;
   --accent-hover: #9a3412;
   --accent-soft: #f3e0d2;
   --accent-contrast: #fff8f2;
-  --accent-glow: rgba(194, 65, 12, 0.45);
   --glow-color: rgba(194, 65, 12, 0.06);
   --good: #166534;
   --good-soft: #dbf1e1;
@@ -55,12 +54,11 @@
     --tick: rgba(221, 229, 221, 0.2);
     --text: #dde5dd;
     --text-secondary: #a3b0a4;
-    --text-muted: #7d8d83;
+    --text-muted: #82928a;
     --accent: #ff8a3d;
     --accent-hover: #ffa06a;
     --accent-soft: #3a2517;
     --accent-contrast: #1a120b;
-    --accent-glow: rgba(255, 138, 61, 0.5);
     --glow-color: rgba(255, 138, 61, 0.05);
     --good: #57cc8a;
     --good-soft: #14301f;
@@ -407,7 +405,7 @@ input:focus-visible {
 
 .chip:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-hover);
   background: var(--accent-soft);
 }
 
@@ -599,14 +597,11 @@ input:focus-visible {
   padding: 9px 0;
   border-bottom: 1px solid var(--border);
   font-size: 14px;
+  animation: rise var(--dur-med) var(--ease) both;
 }
 
 .info-row:last-child {
   border-bottom: none;
-}
-
-.info-row {
-  animation: rise var(--dur-med) var(--ease) both;
 }
 
 .info-row:nth-child(1) { animation-delay: 0ms; }
@@ -889,10 +884,6 @@ input:focus-visible {
 
 .empty-state svg {
   opacity: 0.5;
-}
-
-.empty-state .eyebrow {
-  margin-bottom: 2px;
 }
 
 /* ---------- 页脚 ---------- */

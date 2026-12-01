@@ -59,12 +59,3 @@ export function wgs84ToGcj02(lng: number, lat: number): [number, number] {
   dLng = (dLng * 180.0) / ((A / sqrtMagic) * Math.cos(radLat) * PI);
   return [lng + dLng, lat + dLat];
 }
-
-export function isProbablyIp(target: string): boolean {
-  const t = target.trim();
-  const v4 =
-    /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
-  if (v4.test(t)) return true;
-  // IPv6 宽松匹配
-  return t.includes(":") && /^[0-9a-fA-F:.\[\]]+$/.test(t);
-}

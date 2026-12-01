@@ -12,7 +12,8 @@ const history = ref<string[]>([])
 
 onMounted(() => {
   try {
-    history.value = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]')
+    const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]')
+    history.value = Array.isArray(raw) ? raw.filter((h): h is string => typeof h === 'string') : []
   } catch {
     history.value = []
   }
@@ -22,7 +23,11 @@ function addHistory(value: string) {
   const v = value.trim()
   if (!v) return
   history.value = [v, ...history.value.filter((h) => h !== v)].slice(0, MAX_HISTORY)
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.value))
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.value))
+  } catch {
+    /* 存储不可用（隐私模式等）时仅内存保留，不影响查询 */
+  }
 }
 
 function submit() {
