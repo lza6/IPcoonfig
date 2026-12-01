@@ -76,7 +76,8 @@ async function fetchAntping(target: string): Promise<IpInfo> {
   try {
     data = await run(await getAntpingToken());
   } catch (err) {
-    // token 过期/服务端拒答时强制换新 token 重试一次
+    // 超时/网络错误直接降级到兜底源；仅服务端拒答（token 失效等）才强刷 token 重试一次
+    if ((err as Error)?.name === "TimeoutError") throw err;
     data = await run(await getAntpingToken(true));
   }
   const [prov, city, district, ...rest] = String(data.address || "").split("/");

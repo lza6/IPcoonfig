@@ -30,7 +30,6 @@ const chrome = spawn(CHROME, [
 ], { stdio: 'ignore' })
 chrome.on('error', (e) => {
   console.error('chrome spawn error:', e.message)
-  process.exit(2)
 })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -415,12 +414,18 @@ main()
   .catch((e) => {
     assert('脚本执行', false, e.message)
   })
-  .finally(() => {
+  .finally(async () => {
     chrome.kill()
+    // 等子进程真正退出、profile 句柄释放后再清理，Windows 上 kill 是异步的
+    await new Promise((resolve) => {
+      if (chrome.exitCode !== null) return resolve()
+      chrome.once('exit', resolve)
+      setTimeout(resolve, 3000)
+    })
     try {
-      rmSync(userDir, { recursive: true, force: true })
+      rmSync(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     } catch {
-      /* profile 文件被句柄锁住时留给临时目录清理 */
+      /* profile 目录最终由系统临时目录清理 */
     }
     const failed = results.filter((r) => !r.ok)
     console.log(`\n=== ${results.length - failed.length}/${results.length} passed ===`)

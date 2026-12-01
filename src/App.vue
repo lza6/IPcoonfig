@@ -23,20 +23,21 @@ async function doSearch(target: string) {
 }
 
 /** 执行查询主体：loading 守卫由入口函数负责，此处不再短路 */
+let querySeq = 0
 async function runQuery(target: string) {
   error.value = ''
   streetAddress.value = null
   syncUrl(target)
+  const seq = ++querySeq
   try {
     const result = await queryIp(target)
     info.value = result
     searchBar.value?.addHistory(target)
     if (result.lat !== undefined && result.lng !== undefined) {
       const { lat, lng } = result
-      const queriedIp = result.ip
       reverseGeocode(lat, lng).then((addr) => {
-        // 反向地理编码是异步的，慢响应不得覆盖后一次查询的结果
-        if (info.value?.ip === queriedIp) streetAddress.value = addr
+        // 反向地理编码是异步的，只有仍是最后一次查询时才写入
+        if (seq === querySeq) streetAddress.value = addr
       })
     }
   } catch (e) {

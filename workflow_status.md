@@ -66,9 +66,15 @@
 
 未采纳项（记录在案）：clipboard 非安全上下文静默、syncUrl 查询前改写、上游响应 any 类型断言、README“纯本地运行无留存”措辞与 localStorage 持久化的出入。
 
-### 第 2 轮
+### 第 2 轮（完整复验 + 定向复验，Verdict: Approve ×2）
 
-（复验中）
+完整复验（reviewer 同人，只读 + 命令复核）：2 个 P0 全部确认修复；runQuery 拆分未引入并发问题（两入口在首个 await 前同步抢占 loading）；端口归属闭环（无 9333 引用、无遗留 ipcoonfig Chrome）；独立复算 9 组对比度与审计一致；类型检查与构建绿。无阻塞问题。另提 2 个非阻塞 Required 与若干建议。
+
+定向复验（独立复验员）：8 个修复点逐条 pass（含 `npx vue-tsc -b --force` exit 0、E2E 52/52 实测复跑）。
+
+二轮 Required 处置（均已完成）：反向地理编码守卫改为单调序号比对（覆盖「A 完成→查 B→A 回调」窄窗口）；两个验收脚本 profile 清理改为 kill 后等 exit 事件 + `rmSync maxRetries`（Windows 句柄释放延迟），并清理了历史遗留的 20 个临时 profile。建议采纳：CHANGELOG 数字对齐 52 项/22 组/4.71/4.82；MapView 同坐标新查询不再重置用户平移/缩放；antping 超时不再强刷 token 重试（直接降级兜底源，最坏等待从 ~30s 降到 ~20s）。记录不改：clipboard 静默、syncUrl 时机、响应 any 硬化、验收截图直写 docs。
+
+**最终 Verdict：Approve（两路复验一致，无阻塞问题）**
 
 ## 阻塞与待决
 

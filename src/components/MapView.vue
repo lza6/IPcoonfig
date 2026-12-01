@@ -98,7 +98,8 @@ onMounted(() => {
 
 watch(
   () => [props.lat, props.lng, props.ip, props.address],
-  () => renderMarker(true),
+  // 仅坐标变化时才重新聚焦视野；同坐标的新查询只更新 popup，不打断用户平移/缩放
+  (next, prev) => renderMarker(next[0] !== prev[0] || next[1] !== prev[1]),
 )
 
 onBeforeUnmount(() => {
