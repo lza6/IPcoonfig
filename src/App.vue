@@ -139,6 +139,6 @@ onMounted(() => {
 
   <footer class="footer">
     <span>数据来源：<a href="https://antping.com" target="_blank" rel="noopener">antping</a>（主）· <a href="https://ipwho.is" target="_blank" rel="noopener">ipwho.is</a> · <a href="https://ip-api.com" target="_blank" rel="noopener">ip-api</a> · 地址增强 <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a></span>
-    <span>IP 定位为区县级精度，不代表设备真实位置 · 本工具纯本地运行，无后端、无留存</span>
+    <span>IP 定位为区县级精度，不代表设备真实位置 · 无后端，查询直连数据源，历史记录仅保存在本机浏览器</span>
   </footer>
 </template>

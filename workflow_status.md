@@ -48,11 +48,32 @@
 
 ## 审查发现
 
-（待 reviewer 返回后追加）
+### 第 1 轮（reviewer 子代理，Verdict: Request Changes）
+
+| 级别 | 问题 | 处置 |
+|---|---|---|
+| P0 | 「我的 IP」被 queryMyIp 自身 loading 守卫短路，功能自 v1 起从未执行查询；E2E 断言假阳性 | 已修：拆分 runQuery（无守卫主体）+ 入口管理 loading；断言改为新值比对。实测 before=1.1.1.1 → my=112.47.195.73 |
+| P0 | 验收脚本固定 9333 端口，实际附着到其他项目遗留 Chrome，证据归属不可信 | 已修：--remote-debugging-port=0 + DevToolsActivePort 读端口，只连自己 spawn 的实例，临时 profile 清理 |
+| P1 | MapView watch 仅跟 lat/lng，同坐标不同 IP popup 不更新 | 已修：watch 加入 ip/address |
+| P1 | reverseGeocode 无归属校验，慢响应覆盖后一次查询 | 已修：回调比对 queriedIp |
+| P1 | history 非数组 JSON / 存储禁用会丢弃整次查询结果 | 已修：Array.isArray + setItem 独立 try/catch |
+| P1 | 全部 fetch 无超时，loading 永久卡死 | 已修：7 处 fetch 统一 10s AbortSignal.timeout |
+| P1 | 验收断言 4 处假阳性（我的IP/表行/字体/Tab） | 已修 |
+| P1 | 亮色三组对比度不足（placeholder 4.28 / chip hover 4.05 / risk-none 3.94） | 已修：muted #5f665d、chip:hover --accent-hover、暗色 muted #82928a；新增 token 级审计 |
+| P2 | 死代码/死令牌（--accent-glow、isProbablyIp、.empty-state .eyebrow、重复 .info-row） | 已清理 |
+| P2 | scope=col / aria-live / User-Agent header 违规 | 已修 |
+| P3 | clipboard 静默失败、syncUrl 时机、响应 any 边界、README「无留存」措辞 | 记录，不阻塞（见下） |
+
+未采纳项（记录在案）：clipboard 非安全上下文静默、syncUrl 查询前改写、上游响应 any 类型断言、README“纯本地运行无留存”措辞与 localStorage 持久化的出入。
+
+### 第 2 轮
+
+（复验中）
 
 ## 阻塞与待决
 
 | 项 | 状态 |
 |---|---|
-| 无部署目标 | 已定路径：启用 GitHub Pages + Actions 工作流（用户已授权部署） |
+| 无部署目标 | 已解决：GitHub Pages + Actions 工作流，https://lza6.github.io/IPcoonfig/ 已上线并线上验证 7/7 |
 | 高德瓦片 headless 防盗链 | 已绕行 OSM 验证路径；真实浏览器不受影响（记录为环境限制） |
+| 生产复核 9333 端口外部占用 | 已不影响：验收脚本改随机端口自持实例；外部实例属他项目资产，未清理 |

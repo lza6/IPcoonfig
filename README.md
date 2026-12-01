@@ -36,6 +36,8 @@ npm run dev        # http://localhost:5173
 npm run build      # 产物在 dist/，可托管到任意静态服务器
 ```
 
+在线地址：<https://lza6.github.io/IPcoonfig/>（GitHub Pages，push main 自动构建部署）
+
 无需任何 API Key，无需后端。
 
 ## 技术栈
