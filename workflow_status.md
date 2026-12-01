@@ -76,6 +76,17 @@
 
 **最终 Verdict：Approve（两路复验一致，无阻塞问题）**
 
+## 挂机收菜轮（2026-12-01 晚）：资产沉淀
+
+| 项 | 交付物 | 状态 |
+|---|---|---|
+| 记忆体系 7 件 | .agent/memory/{audit-history, verified-scope, known-issues, optimization-log, change-index, decisions, tested-scope}.md | Done |
+| 技能库 8 件 | .agent/skills/{add-new-api, add-new-feature, release-checklist, incident-rollback, verification-matrix, code-review-checklist, project-audit-sop, high-concurrency-checklist}.md | Done |
+| 规则文件 | .agent/rules.md | Done |
+| HTML 变更报告 + 测验 | reports/change-report-2026-12-01.html（8 题自测 8/8，通过标准 ≥80%） | Done |
+| 实践搜索 explorer | 后台子代理，返回后评估 backlog | Running |
+| 快速验证 | 无源码变更（仅 .agent/reports/md），按 verification-matrix 无需重跑 E2E；build+E2E 最近一次 52/52 仍有效 | Done |
+
 ## 阻塞与待决
 
 | 项 | 状态 |

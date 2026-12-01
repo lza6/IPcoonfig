@@ -1,0 +1,38 @@
+# change-index.md — 变更索引（v2.0.0）
+
+> 2026-12-01。基线提交 042fe26（v1.0.0）→ 发布 3f17396（v2.0.0）。
+
+## 源码
+
+| 文件 | 变更 |
+|---|---|
+| src/style.css | 整体重写：航位报告/制图台双主题令牌、eyebrow、角标、网格、扫描线、声呐 pin、对比度修正（good #166534、muted 亮 #5f665d / 暗 #82928a、chip hover #9a3412） |
+| src/main.ts | 引入 @fontsource-variable 字体（latin） |
+| src/App.vue | runQuery 拆分（修复我的 IP 短路）、查询序号守卫、aria-live、页脚措辞 |
+| src/components/SearchBar.vue | eyebrow、is-loading 类、历史 localStorage 加固 |
+| src/components/ResultPanel.vue | eyebrow（TARGET / SECURITY MATRIX）、内联样式收敛 |
+| src/components/MapView.vue | eyebrow、watch 全依赖（ip/address）、fit 与内容更新分离 |
+| src/components/SecurityTable.vue | scope="col" |
+| src/lib/ipQuery.ts | 7 处 fetch 10s 超时、antping 超时不强刷 token、删违规 UA header |
+| src/lib/geo.ts | 删除未使用的 isProbablyIp |
+| vite.config.ts | Pages 子路径 base（GITHUB_ACTIONS 条件） |
+
+## 工程
+
+| 文件 | 说明 |
+|---|---|
+| .github/workflows/deploy.yml | Pages 自动部署（push main 触发） |
+| .verify/verify-ui.mjs | 52 断言 E2E（随机调试端口 + DevToolsActivePort + profile 清理） |
+| .verify/online-check.mjs | 线上 7 断言 |
+| .verify/load-probe.mjs | 本地压测 |
+| policy.md / workflow_status.md / test_ledger.md / evidence/ | 工程门禁与台账 |
+| CHANGELOG.md / docs/release-notes-v2.0.0.md | 发布文档 |
+| .agent/memory/ · .agent/skills/ · .agent/rules.md | 记忆、技能、规则沉淀 |
+| 计划书/IPcoonfig-界面重构计划指南.md | 已按用户指示对账后删除 |
+
+## 发布
+
+- main: 042fe26 → 3f17396（8 个提交，含合并）
+- tag: v2.0.0；release: github.com/lza6/IPcoonfig/releases/tag/v2.0.0
+- 线上: https://lza6.github.io/IPcoonfig/
+- 回滚点: 042fe26（v1）
