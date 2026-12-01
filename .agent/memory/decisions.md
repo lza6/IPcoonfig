@@ -23,3 +23,9 @@
 | D19 | 主题用 `data-theme` + 首屏内联脚本，不保留媒体查询 token 块 | 三态（自动/亮/暗）需要手动覆盖；内联脚本在 CSS 前设值防闪烁；对比度矩阵全过 | 两套媒体查询（无法暗系统强制亮） |
 | D20 | 批量查询顺序 + 500ms + 50 上限 + 3 连败停 | 免费上游礼仪；不做并发/后台任务；CSV 导出满足运维 | 并发批量（封禁风险）；持久化历史（超范围） |
 | D21 | CI E2E 用 preview + CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu runner 自带 Chrome；截图外迁不污染 docs；本地 Windows 仍权威 | 仅本地 E2E（回归晚发现） |
+| D22 | 3D 倾斜用 `PointerEvent.pointerType === 'mouse'` 判定，不用 `(hover:hover)+(pointer:fine)` 媒体查询 | Linux headless/CI 的媒体查询与真实桌面不一致，导致 E2E 假失败；事件属性在鼠标/触摸/触控笔间语义准确 | 保留媒体查询（CI 恒假阴性）；仅加测试 shim（掩盖环境差异） |
+| D23 | 批量执行循环抽成 `lib/batch.runBatch`，注入 query/onResult/isCancelled/sleep | 间隔、连续失败停止、取消此前只有 E2E 行数断言，功能坏掉仍可全绿；纯函数化后可确定性单测 | 保留在组件内（无法单测）；只改 policy 措辞（覆盖仍然缺失） |
+| D24 | GitHub Pages 实测支持 Range 206，但 v3.1 不做 qqwry 分段加载 | 需 async range reader + 块缓存 + 206/416/回退全量测试；离线兜底命中率未度量，收益不确定 | 立即改造（复杂度高，回归面大） |
+| D25 | production environment 不配置 Required reviewers，文档按「自动部署、审批为可选」陈述 | 当前发布节奏 push 即上线，强加审批会改变已授权流程；文档不得写不存在的门 | 配置审批门（流程变更，用户未要求） |
+| D26 | CSV 下载 `revokeObjectURL` 延迟 1s | 立即 revoke 在 Safari/Firefox 可能抢在下载启动前；延迟 1s 成本近零 | 立即 revoke（现状，兼容性风险）；不 revoke（内存泄漏） |
+| D27 | v3.1.1 补丁发布（44 单测 + 批量语义测试 + 文档修正） | v3.1.0 已发布且 tag 固定 40 单测；新增测试与修正属于新增变更，按语义化版本走补丁号，历史 release 不被改写 | 复用 v3.1.0 / 强推 tag（禁止改写已发布版本） |

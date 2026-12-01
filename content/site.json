@@ -30,7 +30,7 @@
     },
     {
       "q": "查询历史会上传到服务器吗？",
-      "a": "不会。站点没有后端；查询历史与 antping 匿名令牌只保存在本机浏览器 localStorage。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api 与 OpenStreetMap 等数据源；离线库在本机浏览器内完成查询，不产生任何网络请求。"
+      "a": "不会。站点没有后端；查询历史与 antping 匿名令牌只保存在本机浏览器 localStorage。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api 与 OpenStreetMap 等数据源；纯真离线库随站点同源加载，命中查询在本机浏览器内完成，不会把目标 IP 发送给第三方。"
     },
     {
       "q": "为什么 ip-api 兜底有时不可用？",

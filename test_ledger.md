@@ -10,7 +10,7 @@
 | 坐标 → 地图 | App.vue | MapView + lib/geo | WGS84 输入；高德层用 GCJ-02 转换；watch(lat,lng,ip,address)；fit 仅坐标变化 | 2026-12-01 | locked | verify-ui（底图切换 attribution + marker 断言） |
 | 历史存储 | SearchBar | localStorage | JSON string[]；损坏/禁用容错；MAX 8 | 2026-12-01 | locked | verify-ui（chips 断言） |
 | 状态 → URL | App.vue | history API | ?ip= 深链可恢复查询 | 2026-12-01 | locked | verify-ui（深链断言） |
-| 站点 → 第三方源 | lib/ipQuery | antping / ip.net.coffee / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；双主源并行合并安全矩阵；主源全挂后兜底 + notes | 2026-12-02 | locked | 本地 E2E 68/68 + 线上 online-check ×3 |
+| 站点 → 第三方源 | lib/ipQuery | antping / ip.net.coffee / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；双主源并行合并安全矩阵；主源全挂后兜底 + notes | 2026-12-02 | locked | 本地 E2E 81/81 + 线上 online-check 7/7 |
 | 离线库 → 数据层 | lib/ipQuery（fetchQqwryLocal） | lib/qqwry + public/qqwry.dat | 同源 27.5MB fetch、懒加载单飞；二分 + endIP 校验 + GBK 解码；仅 IPv4；命中附来源标注 | 2026-12-02 | locked | 真实 Chrome CDP 验证 5 IP 全对 + vitest qqwry.test 7 项 |
 | 仓库 → CDN | GitHub Actions | GitHub Pages | base=/IPcoonfig/ 子路径；push main 自动构建部署 | 2026-12-01 | locked | gh run success ×6；online-check 资产 200 |
 
@@ -57,7 +57,7 @@
 | 30 | Esc 快捷键清空输入（isComposing 防护） | 交互 | pass |
 | 31 | `/` 快捷键从非输入焦点聚焦输入框 | 交互 | pass |
 
-套件当前共 68 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条）。
+套件当前共 81 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条；v3.1.0：新增双主源/输入校验/重试/主题/分享/批量等）。
 
 ## 对比度实测明细（最终值）
 
@@ -122,7 +122,7 @@
 |---|---|---|---|---|---|
 | 双主源合并 | ipQuery.fetchAntping / fetchNetcoffee | mergePrimary | antping 字段优先、netcoffee 补缺 + 安全矩阵；失败明示来源 | 2026-12-02 | locked |
 | 离线兜底 | ipQuery.fetchQqwryLocal | qqwry.parseQqwry | 在线源全挂时同源加载 27.5MB 库；IPv4 二分；IPv6 返回 null | 2026-12-02 | locked |
-| 批量查询 | BatchPanel | batch.parseBatchTargets / queryIp | ≤50、顺序、500ms、连续 3 失败停；CSV BOM/引号转义 | 2026-12-02 | locked |
+| 批量查询 | BatchPanel | batch.parseBatchTargets / runBatch / queryIp | ≤50、顺序、500ms、连续 3 失败停；CSV BOM/引号转义 | 2026-12-02 | locked | runBatch 单测（间隔/3 连败停/重置/取消）+ E2E 真实 2 条查询与 CSV 可用 |
 | 手动主题 | App themeMode | CSS `:root[data-theme]` + index 内联脚本 | 三态持久化；首屏防闪烁；对比度矩阵全过 | 2026-12-02 | locked |
 | CI E2E | ci.yml e2e job | verify-ui.mjs CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu + preview + 自持 Chrome；截图 artifact | 2026-12-02 | locked | run 46728891136：e2e job success，81/81 |
 
@@ -132,8 +132,8 @@
 |---|---|---|
 | E2E | 81/81 | `.verify/verify-ui-result.json`；CI run 46728891136 同样 81/81（Ubuntu preview） |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
-| 单元/夹具测试 | 40/40 | `npm run test:coverage` |
-| 覆盖率 | lines 96.8% / functions 95.65% / branches 80.14% | v8 coverage |
+| 单元/夹具测试 | 44/44 | `npm run test:coverage` |
+| 覆盖率 | lines 96.55% / functions 91.83% / branches 80.57% | v8 coverage |
 | 构建体积 | 初始 JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
 | Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s | 本地 preview |
 | 压测 | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err | 20 并发 ×8s |
@@ -146,5 +146,5 @@
 |---|---|
 | antping 真实浏览器 CORS 全链路 | headless 已验证查询链路；CORS 为服务端行为，稳定后无回归风险 |
 | 高德瓦片内容渲染 | headless 下防盗链占位图；真实浏览器不受影响 |
-| 单元测试覆盖率 | 项目无测试框架；纯函数（geo.ts）由 E2E 间接覆盖 + 构建类型检查 |
+| 单元测试覆盖率 | 由 `npm run test:coverage` 覆盖 `src/lib/**`；组件渲染与 DOM 交互仍由 E2E 覆盖 |
 | 压测 QPS 绝对值 | 静态本地环境数值仅作相对参考，不代表生产 CDN 能力 |

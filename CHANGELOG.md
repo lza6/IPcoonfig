@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.1.1] - 2026-12-02
+
+### 修复与测试
+
+- 批量执行循环抽成 `lib/batch.runBatch`，新增 4 项单测：500ms 间隔、连续 3 失败停止、成功重置计数、取消后不再发起下一目标（此前仅 E2E 行数断言，失败项也会产出行）
+- CSV 下载 `revokeObjectURL` 延迟 1s，兼容 Safari / Firefox 下载启动时序
+- 隐私文案纠正：离线库为同源 fetch，不再声称「不产生任何网络请求」；统一为「随站点同源加载，不向第三方发送目标 IP」
+- `package.json` 描述补齐双主源与离线兜底
+
+### 文档与记忆
+
+- AGENTS.md / CLAUDE.md 基线更新至 v3.1（44 单测、81 E2E、CI 五 job）
+- test_ledger：去掉「项目无测试框架」与 68 项旧断言数，补批量执行语义证据
+- docs/ci-cd：按实际状态改写 production 审批门，CI 图补 e2e，分支模型注明仓库仅 main
+- `.agent/memory/` 7 文件与 release/verification/review 技能同步 v3.1.x
+- 新增 `reports/change-report-2026-12-02-v3.1.1.html`（含测验）
+
+### 工程
+
+- Vitest 44 项；覆盖率 lines 96.55% / functions 91.83% / branches 80.57%（阈值 90/90/80）
+- 版本 3.1.1
+
 ## [3.1.0] - 2026-12-02
 
 ### 数据源与容错

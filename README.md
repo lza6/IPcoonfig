@@ -130,6 +130,7 @@ node .verify/verify-ui.mjs    # 真实浏览器 E2E（81 项；需 dev server 51
 - SEO 验收：Lighthouse 本地 preview（Performance 90 / Accessibility 100 / SEO 100）+ `.verify/seo-check.mjs`
 - 压测：`node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s）
 - 工程门禁与验证记录：[policy.md](policy.md) / [test_ledger.md](test_ledger.md) / [workflow_status.md](workflow_status.md) / `evidence/`
+- CI：`.github/workflows/ci.yml`（quality / build / test / security / e2e）；PR 与非 main 分支 push 自动触发，main 可用 `gh workflow run ci.yml --ref main` 手动留档；详见 [docs/ci-cd.md](docs/ci-cd.md)
 
 ## 已知限制
 
@@ -145,7 +146,7 @@ node .verify/verify-ui.mjs    # 真实浏览器 E2E（81 项；需 dev server 51
 
 ## 隐私与数据去向
 
-无后端。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api 与 OpenStreetMap 等上表数据源；纯真离线库在浏览器内查询、不产生额外网络请求；查询历史、主题与 antping 匿名令牌仅保存在本机浏览器 localStorage。
+无后端。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api 与 OpenStreetMap 等上表数据源；纯真离线库随站点同源加载，命中查询在浏览器内完成，不向第三方发送目标 IP；查询历史、主题与 antping 匿名令牌仅保存在本机浏览器 localStorage。
 
 ## 许可证
 

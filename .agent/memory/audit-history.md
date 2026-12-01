@@ -23,3 +23,27 @@
 1. **绿灯必须能证伪**：断言在"必然通过"的状态上（旧值相等、外部实例残留状态、不会失败的 check API）等于没测。每条断言要能回答"如果功能坏了，它怎么失败"。
 2. **测试基建也是被测对象**：端口/环境/实例归属先于断言可信度。
 3. **功能存在 ≠ 功能工作**：README 写了的功能也要逐条真实点击验证。
+
+## 2026-12-02 · v3.0.0 / v3.1.0 终局审计与发布
+
+**范围**：全站（src 约 1.5k 行 + style.css + .verify 81 断言）+ 发布链（CI / Pages / release）+ 文档与记忆层。
+**方式**：独立 reviewer 只读审查（Approve，2 个 P2 已修复）；本地 lint/typecheck/test 40/coverage/build；E2E 81/81（dev、preview）；CI run 46728891136（quality/build/test/security/e2e 5/5，Ubuntu preview E2E 81/81）；Pages 部署 run 46728861651 / 46730075631；线上 online-check 7/7；Lighthouse 90/100/100；本地压测 0 err。
+**结论**：v3.0.0、v3.1.0 相继发布（tag v3.1.0 = b2e08b1），无 P0/P1。
+
+### 关键发现（已全部修复）
+
+| 级别 | 发现 | 根因 / 修复 |
+|---|---|---|
+| P1 | CI Ubuntu headless 下 3D 倾斜 E2E 假失败 | `(hover:hover)+(pointer:fine)` 在 Linux headless 判定不可靠；改用 `PointerEvent.pointerType === 'mouse'`，E2E 先 `scrollIntoView` 再轮询 spring |
+| P2 | 批量面板关闭后循环仍在跑 | `onBeforeUnmount` 置 `cancelled` |
+| P2 | 文档测试数 35 与实测 40 不一致 | CHANGELOG / release notes / ledger / evidence / change-index 全部对齐 40 |
+| P2 | 隐私文案称离线库「不产生任何网络请求」 | 库文件实际同源 fetch；改为「随站点同源加载，不向第三方发送目标 IP」（FAQ / README / qqwry 文档） |
+| P2 | AGENTS.md / CLAUDE.md 停留在 v2 基线（54 E2E、无测试框架、工程批未合入） | 按 v3.1.0 重写并与 CLAUDE.md 同步 |
+| P2 | test_ledger「已知不覆盖」仍写「项目无测试框架」 | 更新为 Vitest 覆盖 `src/lib/**` |
+| P2 | docs/ci-cd 称 main「人工审批后部署」，实际 production 环境无保护规则 | `gh api .../environments` 核实后按实际改写（审批为可选配置） |
+
+### 教训
+
+1. 设备能力探测不要用媒体查询跨平台判定，用事件自身属性（pointerType）；E2E 的 3D/spring 断言必须滚动就位并轮询，固定 sleep 在慢 runner 上会假阴性。
+2. 发布后要单独审计「文档 / 台账 / 记忆」这一层：代码不变，它们也会过时。
+3. `ci.yml` 若 `branches-ignore: [main]`，默认分支必须 `gh workflow run ci.yml --ref main` 实跑一次才算留档。

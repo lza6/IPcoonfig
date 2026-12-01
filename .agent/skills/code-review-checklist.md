@@ -20,7 +20,7 @@
 - 字体/元素存在性断言用不会恒真的 API。
 
 ### 4. 网络
-- 所有 fetch 带 `AbortSignal.timeout(10_000)`（grep 计数：fetch( 出现次数 == AbortSignal.timeout 次数）；
+- 所有 fetch 带超时（第三方 10s；qqwry.dat 27.5MB 用 120s），`grep fetch(` 与 `AbortSignal.timeout` 数量对得上；
 - 不得设置 User-Agent（Fetch 规范禁止，静默丢弃）；
 - 重试策略：超时类错误直接降级，不无条件重试。
 

@@ -5,6 +5,7 @@ import {
   BATCH_MAX,
   batchCsv,
   parseBatchTargets,
+  runBatch,
   type BatchResult,
 } from "../lib/batch";
 
@@ -27,22 +28,14 @@ async function run() {
   cancelled = false;
   results.value = [];
   progress.value = 0;
-  let consecutiveErrors = 0;
-  for (const target of targets.value) {
-    if (cancelled) break;
-    try {
-      const info = await queryIp(target);
-      results.value.push({ target, info });
-      consecutiveErrors = 0;
-    } catch (e) {
-      results.value.push({ target, error: (e as Error).message });
-      consecutiveErrors++;
-      if (consecutiveErrors >= 3) break;
-    }
-    progress.value++;
-    if (progress.value < targets.value.length && !cancelled)
-      await new Promise((r) => setTimeout(r, 500));
-  }
+  await runBatch(targets.value, {
+    query: queryIp,
+    onResult: (result) => {
+      results.value.push(result);
+      progress.value = results.value.length;
+    },
+    isCancelled: () => cancelled,
+  });
   running.value = false;
 }
 
@@ -59,7 +52,7 @@ function exportCsv() {
   a.href = url;
   a.download = "ipcoonfig-batch.csv";
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function region(r: BatchResult): string {

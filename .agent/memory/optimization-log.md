@@ -30,3 +30,38 @@
 
 - 地图组件懒加载（当前 Leaflet 在首包内，~150KB 源码级；如需进一步压缩首屏可动态 import）
 - grid 背景与 glow 合并为单层伪元素（微优化，收益 < 1ms）
+
+## 2026-12-02 · v3.0.0 / v3.1.0 基线
+
+### 本地压测（vite preview，dist 产物，20 并发 × 8s）
+
+| 目标 | 请求数 | QPS | P50 | P95 | P99 | 错误率 |
+|---|---|---|---|---|---|---|
+| index.html（v3.0） | — | 2,016.7 | — | 18.55ms | — | 0% |
+| bundle（v3.0） | — | 582.9 | — | 56.66ms | — | 0% |
+| index.html（v3.1） | — | 1,487.5 | — | 21.38ms | — | 0% |
+| bundle（v3.1） | — | 524.1 | — | 44.33ms | — | 0% |
+
+命令：`node .verify/load-probe.mjs`（需先 `npx vite preview --port 4173`）。
+边界：本地静态服务相对参考值；未压任何第三方接口（antping 等为匿名免费服务，policy.md 禁止）。
+
+### 产物体积
+
+| 资产 | v3.0.0 | v3.1.0 |
+|---|---|---|
+| 初始 JS | 95.99 kB gzip（MapView 拆分后 94.54） | 98.75 kB gzip |
+| CSS | 14.01 kB gzip | 14.26 kB gzip |
+| MapView chunk | 45.77 kB | 45.77 kB |
+| cobe chunk | 5.95 kB gzip | 5.95 kB gzip |
+
+### Lighthouse（本地 preview）
+
+v3.0：Performance 93 / Accessibility 100 / SEO 100；CLS 0；LCP 3.06s。
+v3.1：Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s（新增交互与数据源逻辑，仍在门禁内）。
+
+### 已实施的性能相关决策
+
+- MapView 异步 chunk + 同高占位（CLS 0.159 → 0）
+- motion-v `LazyMotion` 控制包体；cobe 桌面懒加载；字体 latin-only + `font-display: swap`
+- antping/ipwho/Nominatim 全部 10s 超时；qqwry 懒加载单飞（120s）
+- 批量查询顺序 500ms + 连续 3 失败停，避免免费接口压力

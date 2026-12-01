@@ -1,29 +1,43 @@
 # verified-scope.md — 已验证范围（附命令与结果）
 
-> 时间戳：2026-12-01。重复验证前先读此文件；代码变更后相关行失效需重跑。
+> 时间戳：2026-12-02（v3.1.0 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
 
 | 验证项 | 命令 | 结果 |
 |---|---|---|
-| 类型检查 + 构建 | `npm run build`（vue-tsc -b && vite build） | 绿，1.18s，CSS 36.44kB / JS 270.42kB |
-| 全量 E2E（52 断言） | `node .verify/verify-ui.mjs` | 52/52，exit 0（干净自持 Chrome 实例） |
-| 线上 E2E（7 断言） | `node .verify/online-check.mjs` | 7/7（https://lza6.github.io/IPcoonfig/） |
-| 依据 | 本文件仅记录真实运行过的命令 | 未运行项不得写入 |
+| Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
+| 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
+| 单元/夹具 | `npm run test:coverage` | 40/40；lines 96.8% / functions 95.65% / branches 80.14%（阈值 90/90/80） |
+| 构建 | `npm run build` | 绿；初始 JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
+| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 81/81，exit 0 |
+| E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（模拟 CI 路径） |
+| E2E（GitHub Actions） | run 46728891136 e2e job | success；81/81（Ubuntu + `vite preview` + 预装 Chrome） |
+| SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
+| Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s |
+| 压测 | `node .verify/load-probe.mjs` | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err（20 并发 ×8s） |
+| 线上 E2E | `node .verify/online-check.mjs` | 7/7（https://lza6.github.io/IPcoonfig/） |
+| 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
+| Pages 部署 | `gh run view 46728861651` / `46730075631` | success |
+| Release | `gh release view v3.1.0` | tag v3.1.0 = b2e08b1；release 可访问 |
 
-## E2E 覆盖分组（52 项）
+## E2E 覆盖分组（81 项）
 
-- 功能 21：深链查询、信息行、安全表（.tag 单元格）、marker、瓦片、双底图切换（attribution 硬断言）、错误态、移动端
-- 交互 7：键盘 Tab 聚焦（页面初始一次）、键入、鼠标点击查询、「我的 IP」新值比对、历史 chips、焦点样式、移动端点击
-- 对比度 22：渲染级 8×2 主题 + token 级 3×2 主题（placeholder / risk-none / chip hover）
-- 动效 2：reduced-motion 过渡与动画时长
+- 功能：深链查询、信息行、安全表、marker、瓦片、双底图切换（attribution 硬断言）、错误态、我的 IP 新值比对
+- 数据源：双主源合并、antping 失败降级 note、离线库来源标注、输入校验/URL 提取、重试
+- 交互：键盘 Tab/`/`/`Esc`、真实鼠标点击、历史 chips、清空、主题三态、Web Share 能力分支
+- 批量：2 条真实查询、CSV 可用、取消按钮存在
+- 视觉/动效：对比度渲染级 8×2 + token 级 3×2、reduced-motion、3D 倾斜（真实鼠标）、轨道板、地球/回退
+- SEO：静态壳清除、FAQ、JSON-LD（WebApplication/FAQPage）、canonical/OG/Twitter/robots、sitemap/og 200
+- 布局：390px / 1440px 无横向滚动
 
 ## 已验证但不纳入常规回归
 
 - antping 匿名 JWT 签发/续签：线上与本地均实测（查询主链路可用即覆盖）
-- Actions 部署链：push main → build → deploy-pages → 线上 200，当日 5 次全部 success
-- 压测：见 optimization-log.md（本地 vite preview）
+- Actions 部署链：push main → build → deploy-pages → 线上 200
+- 压测：本地 vite preview，见 optimization-log.md
 
 ## 明确未验证（边界）
 
 - 真实移动设备触摸（仅 390px 视口模拟）
-- 高德瓦片在真实浏览器中的渲染（headless 防盗链占位图；v1 时代截图可证真实浏览器正常）
+- 高德瓦片在真实浏览器中的渲染（headless 防盗链占位图；真实浏览器不受影响）
 - Nominatim 限流行为
+- Safari / Firefox 的 CSV 下载与 Web Share 真机表现（代码按能力分支与延迟 revoke 处理，未真机复测）

@@ -21,8 +21,45 @@ export function parseBatchTargets(input: string, max = BATCH_MAX): string[] {
   return out;
 }
 
-/** CSV 导出（带 BOM，Excel 直接识别 UTF-8） */
-export function batchCsv(rows: BatchResult[]): string {
+export interface BatchRunOptions {
+  query: (target: string) => Promise<IpInfo>;
+  onResult: (result: BatchResult) => void;
+  isCancelled: () => boolean;
+  sleep?: (ms: number) => Promise<void>;
+  intervalMs?: number;
+  maxConsecutiveErrors?: number;
+}
+
+/** 顺序执行批量查询：条间隔、连续失败停止、取消在下一个目标前生效 */
+export async function runBatch(
+  targets: string[],
+  {
+    query,
+    onResult,
+    isCancelled,
+    sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    intervalMs = 500,
+    maxConsecutiveErrors = 3,
+  }: BatchRunOptions,
+): Promise<void> {
+  let consecutiveErrors = 0;
+  for (let i = 0; i < targets.length; i++) {
+    if (isCancelled()) return;
+    try {
+      onResult({ target: targets[i], info: await query(targets[i]) });
+      consecutiveErrors = 0;
+    } catch (e) {
+      onResult({ target: targets[i], error: (e as Error).message });
+      consecutiveErrors++;
+      if (consecutiveErrors >= maxConsecutiveErrors) return;
+    }
+    if (i < targets.length - 1 && !isCancelled()) await sleep(intervalMs);
+  }
+}
+
+/** CSV 导出（带 BOM，Excel 直接识别 UTF-8） */ export function batchCsv(
+  rows: BatchResult[],
+): string {
   const header = [
     "IP/域名",
     "归属",

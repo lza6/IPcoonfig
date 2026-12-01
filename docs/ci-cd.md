@@ -1,6 +1,6 @@
 # CI/CD 流水线
 
-GitHub Actions 实现的完整流水线：PR 质量门禁 → develop 自动部署 staging → main 人工审批后部署生产（GitHub Pages）。
+GitHub Actions 实现的完整流水线：PR 质量门禁（含 E2E）→ develop 自动部署 staging（默认关闭）→ main 部署生产（GitHub Pages；`production` environment 当前未配置审批，push 即自动发布）。
 
 ## 流水线总览
 
@@ -20,6 +20,7 @@ GitHub Actions 实现的完整流水线：PR 质量门禁 → develop 自动部�
 │                       │  notify (仅失败)  │◄─────────────────┘          │
 │                       │  Slack webhook   │                             │
 │                       └──────────────────┘                             │
+│  另含 e2e job：vite preview + 自持 headless Chrome + 截图 artifact      │
 └────────────────────────────────────────────────────────────────────────┘
           │ PR 合并到 develop                      │ PR 合并到 main
           ▼                                        ▼
@@ -88,7 +89,7 @@ SAST：TypeScript/Vue 项目的类型系统（strict 模式 + `vue-tsc`）本身
 
 **staging**（`deploy-staging.yml`）：push develop 自动触发。默认关闭（`vars.STAGING_ENABLED` 非 `'true'` 时 job 跳过），启用后经 secrets 配置的 SSH 私钥 rsync 发布 `dist/` 到目标主机，`--delete` 保证陈旧文件清理。换 Cloudflare Pages / Vercel 只需替换"rsync 发布"一步。
 
-**production**（`deploy.yml`）：push main 触发，`environment: production` 上配置 Required reviewers 后即人工审批门（Settings → Environments → production → Required reviewers）。审批通过后 `deploy-pages@v4` 发布。
+**production**（`deploy.yml`）：push main 触发，build 后 `deploy-pages@v4` 直接发布。当前 `production` environment 未配置 Required reviewers（2026-12-02 以 `gh api repos/lza6/IPcoonfig/environments` 核实，保护规则为空）；需要人工审批时在 Settings → Environments → production 添加 Required reviewers，此后部署会等待审批。
 
 **回滚**：三种路径，按操作成本排序：
 
@@ -113,6 +114,8 @@ SAST：TypeScript/Vue 项目的类型系统（strict 模式 + `vue-tsc`）本身
 GitHub Pages 无需额外 secret：`permissions: pages: write` + `id-token: write` 走 OIDC。
 
 ## 分支模型
+
+> 当前仓库实际只使用 `main`（另有早期历史分支 `tooling-init`，未参与流水线）。下面的 `develop` / staging 是可选模板：`STAGING_ENABLED` 默认未开启，未配置时 staging job 直接跳过。
 
 ```
 feature/*  ──PR──►  ci.yml 全绿 ──squash──►  develop  ──push──►  Deploy Staging（自动）
