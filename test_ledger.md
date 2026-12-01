@@ -2,6 +2,19 @@
 
 > 2026-12-01。全部断言由 `.verify/verify-ui.mjs`（零依赖 Node CDP headless）真实执行；未实际运行的不登记。
 
+## Seam Registry（接缝登记）
+
+| 接缝 | 模块 A | 模块 B | 契约描述 | 最后验证 | 状态 | 关联证据 |
+|---|---|---|---|---|---|---|
+| 查询入口 → 数据层 | App.vue（doSearch/queryMyIp/runQuery） | lib/ipQuery.queryIp | IpInfo v1（types.ts）；loading 守卫在入口、主体无守卫 | 2026-12-01 | locked | verify-ui-result.json（我的 IP 新值比对断言） |
+| 坐标 → 地图 | App.vue | MapView + lib/geo | WGS84 输入；高德层用 GCJ-02 转换；watch(lat,lng,ip,address)；fit 仅坐标变化 | 2026-12-01 | locked | verify-ui（底图切换 attribution + marker 断言） |
+| 历史存储 | SearchBar | localStorage | JSON string[]；损坏/禁用容错；MAX 8 | 2026-12-01 | locked | verify-ui（chips 断言） |
+| 状态 → URL | App.vue | history API | ?ip= 深链可恢复查询 | 2026-12-01 | locked | verify-ui（深链断言） |
+| 站点 → 第三方源 | lib/ipQuery | antping / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；主源失败合并兜底 + notes | 2026-12-01 | locked | 本地 E2E + 线上 online-check ×3 |
+| 仓库 → CDN | GitHub Actions | GitHub Pages | base=/IPcoonfig/ 子路径；push main 自动构建部署 | 2026-12-01 | locked | gh run success ×6；online-check 资产 200 |
+
+规则：任何改动触达上述模块 → 接缝标记待复测，重跑对应断言后才恢复 locked；单元级（若未来引入）通过不能替代接缝验证。
+
 ## 功能断言（E2E-UI）
 
 | # | 断言 | 类型 | 状态（最近一次） |
