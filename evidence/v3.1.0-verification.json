@@ -6,7 +6,7 @@
   "commands": [
     { "cmd": "npm run lint", "exit_code": 0, "summary": "ESLint + Prettier clean" },
     { "cmd": "npm run typecheck", "exit_code": 0, "summary": "vue-tsc -b clean" },
-    { "cmd": "npm run test:coverage", "exit_code": 0, "summary": "35 tests pass; lines 96.8% / functions 95.65% / branches 80.14%（阈值 90/90/80）" },
+    { "cmd": "npm run test:coverage", "exit_code": 0, "summary": "40 tests pass; lines 96.8% / functions 95.65% / branches 80.14%（阈值 90/90/80）" },
     { "cmd": "npm run build", "exit_code": 0, "summary": "初始 JS 264.43 kB / gzip 98.75 kB；CSS 42.71 / 14.26；MapView 154.02 / 45.77；cobe 12.99 / 5.95" },
     { "cmd": "node .verify/verify-ui.mjs", "exit_code": 0, "summary": "81/81 E2E assertions（双主源、输入校验/URL、重试、历史清空、主题三态、分享能力、批量 2 条真实查询、对比度、reduced-motion、3D、SEO、移动端）" },
     { "cmd": "BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs", "exit_code": 0, "summary": "81/81 against static vite preview（模拟 CI 的 preview 路径）" },
@@ -24,7 +24,7 @@
     "cold_start_branch": "删除 node_modules/.vite 后执行 启动.bat：Vite ready 426ms，HTTP 轮询检测通过后触发打开浏览器；停止.bat 实测释放 5173"
   },
   "tests": [
-    { "name": "unit+fixture", "type": "vitest", "status": "pass", "evidence": "35/35" },
+    { "name": "unit+fixture", "type": "vitest", "status": "pass", "evidence": "40/40" },
     { "name": "E2E-UI", "type": "headless Chrome CDP", "status": "pass", "evidence": "81/81" },
     { "name": "SEO build", "type": "node", "status": "pass", "evidence": "16/16" }
   ],

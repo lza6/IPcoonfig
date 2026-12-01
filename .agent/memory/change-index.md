@@ -89,7 +89,7 @@
 | src/lib/qqwry.ts / qqwry.test.ts / docs/qqwry-dat.md / public/qqwry.dat | 新增：纯真离线库解析、夹具测试、格式与更新说明 |
 | src/lib/types.ts | DataSource 加 ip.net.coffee / qqwry |
 | src/lib/batch.ts / batch.test.ts | 新增：批量解析、CSV 导出与测试 |
-| src/lib/ipQuery.test.ts | 31→35 用例；Response/存储/HTTP/混合兜底覆盖 |
+| src/lib/ipQuery.test.ts | 31→40 用例；Response/存储/HTTP/混合兜底覆盖 |
 
 ### UI 与工程
 

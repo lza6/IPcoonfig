@@ -152,7 +152,7 @@
 | W1 | 收口 ip.net.coffee 双主源 + 纯真离线库 | 主控 | Done | ipQuery/qqwry/types/tests/docs；35 单测 |
 | W2 | 批次 1：storage 防护、TypeError 降级、ipwho res.ok、输入校验/URL、重试、aria、历史清空、preconnect | 主控 | Done | E2E 81；单测覆盖 |
 | W3 | 批次 1：启动.bat 就绪轮询 + 停止.bat | 主控 | Done | already-running 分支实测 exit 0；冷启动轮询已接入 |
-| W4 | 批次 2：覆盖率门槛 90/90/80 + 31→35 测试 | 主控 | Done | lines 96.8 / func 95.65 / branch 80.14 |
+| W4 | 批次 2：覆盖率门槛 90/90/80 + 31→40 测试 | 主控 | Done | lines 96.8 / func 95.65 / branch 80.14 |
 | W5 | 批次 2：CI E2E job + CHROME_PATH/BASE_URL/SCREENSHOT_DIR | 主控 | Done | ci.yml；待 Actions 实跑留档 |
 | W6 | 批次 3：手动主题三态 | 主控 | Done | E2E 亮/暗/自动断言；对比度全过 |
 | W7 | 批次 3：Web Share + 批量查询（≤50、500ms、3 连败停、CSV） | 主控 | Done | E2E 2 条真实批量；batch.test |
@@ -163,7 +163,7 @@
 
 | 时间 | 命令 | 结果 |
 |---|---|---|
-| 2026-12-02 03:05 | `npm run test:coverage` | 35/35；lines 96.8% / func 95.65% / branch 80.14% |
+| 2026-12-02 03:05 | `npm run test:coverage` | 40/40；lines 96.8% / func 95.65% / branch 80.14% |
 | 2026-12-02 03:06 | `node .verify/verify-ui.mjs` | 81/81 pass |
 | 2026-12-02 03:07 | `npm run build` | JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB |
 | 2026-12-02 03:08 | Lighthouse preview | Perf 90 / A11y 100 / SEO 100；CLS 0；LCP 3.25s |

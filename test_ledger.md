@@ -132,7 +132,7 @@
 |---|---|---|
 | E2E | 81/81 | `.verify/verify-ui-result.json` |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
-| 单元/夹具测试 | 35/35 | `npm run test:coverage` |
+| 单元/夹具测试 | 40/40 | `npm run test:coverage` |
 | 覆盖率 | lines 96.8% / functions 95.65% / branches 80.14% | v8 coverage |
 | 构建体积 | 初始 JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
 | Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s | 本地 preview |

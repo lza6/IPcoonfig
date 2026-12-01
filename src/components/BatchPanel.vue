@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { queryIp } from "../lib/ipQuery";
 import {
   BATCH_MAX,
@@ -16,6 +16,10 @@ const progress = ref(0);
 const results = ref<BatchResult[]>([]);
 const targets = computed(() => parseBatchTargets(input.value));
 let cancelled = false;
+
+onBeforeUnmount(() => {
+  cancelled = true;
+});
 
 async function run() {
   if (!targets.value.length || running.value) return;

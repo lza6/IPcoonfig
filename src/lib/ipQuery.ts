@@ -422,7 +422,8 @@ export async function getMyIp(): Promise<string> {
 }
 
 /** OSM 街道/村庄级地址增强（尽力而为，失败静默）。
- * Nominatim 公共实例限速 1 req/s：按坐标(4 位小数)缓存 + 同 key 单飞，避免重复查询触发滥用封禁。 */
+ * Nominatim 公共实例限速 1 req/s：成功结果按坐标(4 位小数)缓存 + 同 key 单飞；
+ * 失败不缓存以便重试，单飞仍限制并发放大。 */
 const geocodeCache = new Map<string, string | null>();
 const geocodeInflight = new Map<string, Promise<string | null>>();
 

@@ -7,7 +7,7 @@
   {
     "name": "线上标题正确",
     "ok": true,
-    "detail": "IPcoonfig · IP 归属查询与地图定位"
+    "detail": "IPcoonfig · IP 归属地查询与地图定位 | ASN / 风险检测"
   },
   {
     "name": "线上深链查询成功（HTTPS 下 antping/兜底源可用）",

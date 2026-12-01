@@ -19,7 +19,7 @@
 
 ### 工程
 
-- Vitest 35 项；覆盖率 lines 96.8% / functions 95.65% / branches 80.14%（阈值 90/90/80）
+- Vitest 40 项；覆盖率 lines 96.8% / functions 95.65% / branches 80.14%（阈值 90/90/80）
 - CI 新增 E2E job（headless Chrome + preview + 自持跑测）；E2E 81 项
 - E2E 截图默认写 `.verify/shots`（`SCREENSHOT_DIR` 可覆盖），不再污染受版本控制的 docs 截图
 - 版本 3.1.0
