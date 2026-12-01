@@ -207,6 +207,7 @@
 | test_ledger / tested-scope / verified-scope / workflow_status / policy / README / skills / decisions(D34) / known-issues | 74 单测、90 E2E 与覆盖率同步；批次 3 审计表；explorer backlog 登记 |
 
 - 修复：独立审查第 2 轮 R1（E2E 降级路径无锁）/R2（abuse 递归零覆盖）/R3（多源对照误报）+ S1-S4 断言加强
+- 发布：commit abc8a7d（eef18ba 发布证据）；CI run 46773852236 5/5（Ubuntu e2e 90/90）；Deploy run 46773750079 success；线上 7/7；tag/release v3.2.1 = abc8a7d
 - 回滚点：v3.2.0（3fe3d53）；`git revert <bad-sha> && git push origin main`
 - tag/release: v3.1.2（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.2）
 - CI：run 46744729033（4c4fb7c）、46747988770（e31530b）均 5/5 success；e2e 81/81

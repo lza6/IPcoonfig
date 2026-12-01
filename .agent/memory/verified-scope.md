@@ -10,7 +10,7 @@
 | 构建 | `npm run build` | 绿；初始 JS gzip 100.88 kB；CSS 14.28 kB |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 90/90，exit 0（v3.2.1：新增注册源被全部拦截时的降级静默 2 条 PASS，rows=6） |
 | E2E（本地 dev） | `node .verify/verify-ui.mjs` | 88/88（v3.2.0 记录 ×2；v3.2.1 走 preview 路径） |
-| E2E（GitHub Actions） | run 46753170354 / 46758097645 / 46761794129 / 46768349166 e2e job | success；83/83（46753170354）；85/85（46758097645、46761794129）；88/88（46768349166，v3.2.0，含注册信息/多源对照真实网络断言，Ubuntu + `vite preview`） |
+| E2E（GitHub Actions） | run 46753170354 / 46758097645 / 46761794129 / 46768349166 / 46773852236 e2e job | success；83/83（46753170354）；85/85（46758097645、46761794129）；88/88（46768349166，v3.2.0）；90/90（46773852236，v3.2.1，含降级静默断言，Ubuntu + `vite preview`） |
 | E2E 截图目录 | 连跑两次 + `git status` | 截图写 `.verify/shots/`（gitignored，SCREENSHOT_DIR 可覆盖）；git 无截图类 diff |
 | IPv6 实测 | 真实查询 `2400:3200::1` | antping 主源直持 IPv6；浙江/杭州/阿里云计算有限公司 AS45102；坐标 120.15,30.29；安全表 4 源（ipapi/ip-api/scamalytics/ip.net.coffee）；无降级 |
 | 域名实测 | 真实查询 `example.com` | antping 主源；解析 172.66.147.243；美国 Cloudflare ASN13335；坐标与 4 源安全表齐全；无降级 |
@@ -21,8 +21,8 @@
 | 压测 | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err（20 并发 ×8s；v3.1.1 记录 2596.6/706.6，随机器负载波动，仅相对参考） |
 | 线上 E2E | `node .verify/online-check.mjs` | 7/7（https://lza6.github.io/IPcoonfig/） |
 | 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
-| Pages 部署 | `gh run view 46728861651` / `46736132739` / `46761792437` / `46768347946` | 均 success |
-| Release | `gh release view v3.2.0` | tag v3.2.0 = 50904d2；release 可访问 |
+| Pages 部署 | `gh run view 46728861651` / `46736132739` / `46761792437` / `46768347946` / `46773750079` | 均 success |
+| Release | `gh release view v3.2.1` | tag v3.2.1 = abc8a7d；release 可访问 |
 
 ## E2E 覆盖分组（90 项）
 

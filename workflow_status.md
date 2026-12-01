@@ -397,6 +397,16 @@
 
 验证：74/74 单测（registry 14 / ipQuery 38 / geo 7 / qqwry 7 / batch 8），lines 98.40% / func 97.14% / branch 83.94%；E2E 90/90（本地 preview）；lint / typecheck / build 全绿；SEO 16/16。
 
+### 发布（v3.2.1）
+
+| 项 | 记录 |
+|---|---|
+| 提交 | abc8a7d（修复+台账）；eef18ba（发布证据预填） |
+| CI run 46773852236（abc8a7d） | 5/5 success（quality/build/test/security/e2e；Ubuntu e2e 90/90） |
+| Deploy run 46773750079（abc8a7d） | success |
+| 线上 | online-check 7/7 |
+| tag/release | v3.2.1 = abc8a7d（https://github.com/lza6/IPcoonfig/releases/tag/v3.2.1） |
+
 ## 批次 3（v3.0.0 性能体验批）审计核对（2026-12-02）
 
 > 种子：旧批次卡 C1-C6（基线为首包 92.17 kB 的 v2.x 时代）。逐卡核对当前 HEAD，全部已被 v3.0.0–v3.1.1 覆盖，无重复实现。

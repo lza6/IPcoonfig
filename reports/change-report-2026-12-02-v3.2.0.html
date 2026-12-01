@@ -117,7 +117,7 @@
     <li>批次 4（源表化/五态状态机/全局超时预算/源健康可见化）未执行，已在 workflow_status 登记细化方案，按 D33 单独发布。</li>
   </ul>
 
-  <h2>9. 测验（自测记录 10/10，通过标准 ≥8/10）</h2>
+  <h2>9. 测验（自测记录 13/13，通过标准 ≥80%）</h2>
   <div class="quiz-q">Q1（选择）为什么注册信息查询要独立于主查询链路、失败静默？</div>
   <p class="quiz-a">A. 注册信息是增强项：RDAP/RIPEstat 任一失败都不应影响归属查询结果。独立异步触发 + <code>seq===querySeq</code> 守卫保证旧响应不覆盖新查询；全失败返回 null，面板直接不渲染该块。</p>
 
@@ -148,7 +148,16 @@
   <div class="quiz-q">Q10（简答）发布顺序与回滚点？</div>
   <p class="quiz-a">A. 提交 50904d2（功能+台账）→ CI 46768349166 5/5 → 部署 46768347946 → 线上 7/7 → tag v3.2.0 + release → 回填 f1d4580（部署 46768815402）。回滚点 <code>d9d8379</code>（v3.1.4）。</p>
 
-  <p style="margin-top:18px"><b>自测记录</b>：10 题全对（10/10）。关键边界（增强查询静默语义、bigint 最长前缀、断言证伪力、视口外点击、发布纪律）均能复述并对应到代码行与运行证据。</p>
+  <div class="quiz-q">Q11（简答）多源归属对照为什么不能按国名字符串判差异？</div>
+  <p class="quiz-a">A. antping 的 country 恒为中文「中国」，ip.net.coffee 返回英文（"China" / "United States"）——同一国家两种语言被判为「标注冲突」，国内任意 IP 都会出现无意义对照行。修复：sources 记录国家代码（antping 恒 <code>CN</code>，netcoffee 取响应 <code>countryCode</code> 归一为大写比较），判定只看 code；缺 code 时保守不显示（无法证明差异）。8.8.8.8 的 CN vs US 是真实差异，对照行保留。</p>
+
+  <div class="quiz-q">Q12（简答）注册信息「全失败静默」的产品契约在 E2E 层如何锁定？</div>
+  <p class="quiz-a">A. CDP <code>Network.setBlockedURLs</code> 屏蔽 IANA bootstrap / 五大 RIR RDAP / RIPEstat 共 7 个域名，再发起一次真实查询（1.1.1.1）：断言主结果信息行 ≥3（查询链路不受伤）且 <code>.registry-block</code> 不存在（增强块静默消失）。与前面的成功路径断言组合，契约两端都被真实网络行为锁定；断言失败只会发生在产品真的渲染了空注册块或主结果缺行时。</p>
+
+  <div class="quiz-q">Q13（判断）ARIN 真实响应里 abuse 联系人在顶层，所以「递归提取」用现有 fixture 就能覆盖。</div>
+  <p class="quiz-a">A. 错。这正是 R2 的内容：顶层 fixture 永远走不到 <code>ent.entities</code> 递归分支，删掉递归代码 11 项测试仍全绿。真实 RIPE/APNIC 的 abuse 常嵌在 registrant 的 entities 下；修复补了嵌套 fixture，并顺带覆盖「vcard 有 fn 但无 email 时继续递归找下一个」的分支。</p>
+
+  <p style="margin-top:18px"><b>自测记录</b>：13 题全对（13/13）。关键边界（增强查询静默语义、bigint 最长前缀、断言证伪力、视口外点击、国家代码归一判定、CDP 域名拦截、发布纪律）均能复述并对应到代码行与运行证据。</p>
 </main>
 </body>
 </html>
