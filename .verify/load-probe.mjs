@@ -2,9 +2,17 @@
 // Scope per policy.md: concurrency <= 50, duration <= 30s, third-party APIs excluded.
 const CONCURRENCY = 20
 const DURATION_MS = 8000
+
+// 从 preview 的 index.html 动态解析当前构建的 bundle 文件名，避免 hash 变更后 404
+const html = await (await fetch('http://localhost:4173/')).text()
+const bundlePath = html.match(/\/assets\/index-[^"']+\.js/)?.[0]
+if (!bundlePath) {
+  console.error('bundle not found in index.html')
+  process.exit(1)
+}
 const targets = [
   ['index.html', 'http://localhost:4173/'],
-  ['bundle.js', 'http://localhost:4173/assets/index-CeMag4k0.js'],
+  ['bundle.js', `http://localhost:4173${bundlePath}`],
 ]
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

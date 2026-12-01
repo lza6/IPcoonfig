@@ -59,8 +59,8 @@
 <body>
 <main>
   <p class="eyebrow">Change Report · 2026-12-01</p>
-  <h1>IPcoonfig v2.0.0 — 航位报告 / 制图台</h1>
-  <p class="sub">界面重构 + 全流程闭环（真实 E2E、双独立审查、Pages 部署、发行版）。线上：<a href="https://lza6.github.io/IPcoonfig/">lza6.github.io/IPcoonfig</a></p>
+  <h1>IPcoonfig v2.1.0 — 航位报告 / 制图台 + 实践改进批</h1>
+  <p class="sub">界面重构 + 全流程闭环（真实 E2E、双独立审查、Pages 部署、发行版）+ 改进批（快捷键/OG/隐私披露/Nominatim 合规缓存）。线上：<a href="https://lza6.github.io/IPcoonfig/">lza6.github.io/IPcoonfig</a></p>
 
   <h2>1. 为什么做</h2>
   <p>v1.0.0 功能完整但视觉是通用蓝色圆角卡片模板，无记忆点；且「我的 IP」功能自 v1 起因 loading 守卫短路从未真正查询，验收断言用旧状态假阳性放行。本次以「航位报告」美学重构界面，并把验收、审查、部署、发布全部做成可复现的闭环。</p>
@@ -83,7 +83,9 @@
     <h3>工程</h3>
     <p>E2E 扩展至 52 断言（干净自持实例）；online-check 7 断言；load-probe 压测；GitHub Actions 部署工作流（base 子路径适配）；policy / workflow_status / test_ledger / evidence 台账；.agent 记忆 7 件 + 技能 8 件 + 规则文件。</p>
     <h3>发布</h3>
-    <p>main 042fe26 → 3f17396（含合并），tag v2.0.0，GitHub Release 附带验证数据与回滚命令。</p>
+    <p>main 042fe26 → 3f17396（v2.0.0）→ fb08ac9（v2.1.0 改进批），GitHub Release 附带验证数据与回滚命令。</p>
+    <h3>改进批（v2.1.0，explorer 实践搜索 6 项落地）</h3>
+    <p>键盘快捷键（<code>/</code> 聚焦、<code>Esc</code> 清空，isComposing 防打断中文输入法）；clipboard 失败显示「复制失败」；深链 URL 改为查询成功后改写；Nominatim 按坐标缓存 + 同 key 单飞（公共实例 1 req/s 合规）；OG 基础标签；页脚隐私披露 + ip-api「仅 http」文案修正。冷置 backlog：GoatCounter、Leaflet 懒加载、PWA、CSP、分享按钮。</p>
   </div>
 
   <h2>4. 链路图</h2>
@@ -100,11 +102,11 @@ git push main → GitHub Actions(build: vue-tsc+vite) → upload-pages-artifact
   <table>
     <tr><th>项</th><th>结果</th><th>证据</th></tr>
     <tr><td>构建</td><td class="num">绿 1.18s</td><td>vue-tsc -b && vite build；CSS 36.44kB / JS 270.42kB</td></tr>
-    <tr><td>本地 E2E</td><td class="num">52/52</td><td>node .verify/verify-ui.mjs（exit 0）</td></tr>
-    <tr><td>线上 E2E</td><td class="num">7/7 ×3 轮</td><td>node .verify/online-check.mjs</td></tr>
+    <tr><td>本地 E2E</td><td class="num">54/54</td><td>node .verify/verify-ui.mjs（exit 0，含快捷键 2 断言）</td></tr>
+    <tr><td>线上 E2E</td><td class="num">7/7 ×4 轮</td><td>node .verify/online-check.mjs</td></tr>
     <tr><td>对比度</td><td class="num">最低 4.71 / 4.82</td><td>渲染级 8×2 + token 级 3×2，全部实测</td></tr>
     <tr><td>独立审查</td><td class="num">Approve ×2</td><td>完整两轮 + 定向复验 8 点</td></tr>
-    <tr><td>压测</td><td class="num">2584 / 532 QPS</td><td>index.html P95 10.97ms；bundle P95 47.37ms；0 错误</td></tr>
+    <tr><td>压测</td><td class="num">2402 / 594 QPS</td><td>v2.1.0：index P95 13.16ms；bundle P95 47.39ms；0 错误</td></tr>
     <tr><td>「我的 IP」</td><td class="num">1.1.1.1 → 112.47.195.73</td><td>新值比对断言，输入框与结果区一致</td></tr>
   </table>
 
@@ -150,9 +152,17 @@ git push main → GitHub Actions(build: vue-tsc+vite) → upload-pages-artifact
     <div class="ans">答案：纯静态零后端，流量由 GitHub Pages CDN 承载；无自有服务端可埋点。对应能力由「第三方源超时降级链 + 客户端错误 alert + 线上冒烟 E2E」替代，记录在 skills/high-concurrency-checklist.md 的不适用项中。</div>
   </div>
 
+  <div class="quiz-q"><b>Q9（选择）快捷键处理为什么必须判断 e.isComposing？</b>
+    A. 性能优化　B. 防止中文输入法选词时按 Esc// 被当快捷键，打断正在进行的拼音输入　C. 兼容旧浏览器　D. 无关紧要
+    <div class="ans">答案：B。isComposing 为真表示输入法组词中，此时跳过自定义快捷键。</div>
+  </div>
+  <div class="quiz-q"><b>Q10（简答）Nominatim 反向地理编码为什么必须加缓存与单飞？</b>
+    <div class="ans">答案：OSMF 公共 Nominatim 政策写明全站合计限速 1 req/s，重复相同查询可能被判滥用并封禁——这是合规约束而非性能优化。实现：以坐标（4 位小数）为 key 缓存到内存（上限 50 条），同一 key 的并发请求共享同一个 in-flight Promise。</div>
+  </div>
+
   <div class="panel">
     <h3>自测记录</h3>
-    <p>主控自测：8/8（100%，Q1-Q8 全部依据当次真实修复与命令输出作答）。通过标准：≥80%（7/8），低于则回读第 2、6、7 节补课后重测。</p>
+    <p>主控自测：10/10（100%，Q1-Q10 全部依据当次真实修复与命令输出作答）。通过标准：≥80%（8/10），低于则回读第 2、6、7 节补课后重测。</p>
   </div>
 
   <footer>生成于 2026-12-01 · 数据来源：当次命令输出（verify-ui-result.json、online-check-result.json、gh run view、evidence/）· 本报告为仓库资产，非营销物料。</footer>
