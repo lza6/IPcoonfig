@@ -255,7 +255,7 @@
 | Y1 | TimeoutError 降级用例 + 突变验证（删短路条件→用例变红，恢复→绿） | Done | ipQuery.test.ts；突变实测 1 failed → 恢复 23/23 |
 | Y2 | P1 / P1-4 / P2 复核（八项均为 v3.1.0 已实现） | Done | 上两节复核表；verified-scope 补 IPv6/域名/截图目录记录 |
 | Y3 | 独立 reviewer 只读复核 | Done | Approve；2 P2 + 1 P3 已处置（policy 豁免同步、release notes 悬空引用消除、DOMException message 对齐运行时） |
-| Y4 | 发布 v3.1.2 + 部署 + 线上验证 | 回填 | CI run（回填）；Deploy run（回填）；online-check（回填）；tag/release（回填） |
+| Y4 | 发布 v3.1.2 + 部署 + 线上验证 | Done | CI run 46747988770 5/5（e2e 81/81）；Deploy run 46747953250 success；online-check 7/7；tag/release v3.1.2 = e31530b |
 
 ### 验证日志（实测）
 
@@ -265,3 +265,7 @@
 | `npm run lint` / `npm run typecheck` | 绿 |
 | `node .verify/verify-ui.mjs` ×2（本地 dev） | 81/81 ×2；截图落 `.verify/shots/`，git 无截图类 diff |
 | CI run 46744729033（4c4fb7c，Ubuntu） | quality / build / test / security / e2e 5/5；e2e 81/81 |
+| CI run 46747988770（e31530b，Ubuntu） | 5/5 success；e2e 81/81 |
+| Deploy run 46747953250（e31530b） | success |
+| `node .verify/online-check.mjs` | 7/7 |
+| Release | tag v3.1.2 = e31530b；https://github.com/lza6/IPcoonfig/releases/tag/v3.1.2 |

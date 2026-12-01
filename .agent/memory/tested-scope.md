@@ -4,6 +4,11 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 05:15 | E2E 81 项 ×2（dev，截图目录验收） | `node .verify/verify-ui.mjs` ×2 | 81/81 ×2；截图落 `.verify/shots`，git 无截图类 diff |
+| 2026-12-02 05:21 | CI（e31530b，v3.1.2） | `gh run watch 46747988770` | 5/5 success（e2e 81/81） |
+| 2026-12-02 05:22 | Pages 部署（e31530b） | `gh run view 46747953250` | success |
+| 2026-12-02 05:23 | 线上 7 项 | `node .verify/online-check.mjs` | 7/7 |
+| 2026-12-02 05:23 | Release | `gh release view v3.1.2` | tag v3.1.2 = e31530b |
 | 2026-12-02 05:05 | 单元/夹具 45 项（+antping 超时降级用例） | `npm run test:coverage` | 45/45；lines 96.55% / functions 91.83% / branches 80.57% |
 | 2026-12-02 05:05 | lint + typecheck | `npm run lint` / `npm run typecheck` | 绿 |
 | 2026-12-02 04:08 | 单元/夹具 44 项 + 覆盖率 | `npm run test:coverage` | 44/44；lines 96.55% / functions 91.83% / branches 80.57% |

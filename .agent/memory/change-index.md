@@ -170,3 +170,11 @@
 
 - 背景：两项 P1（localStorage 防护、超时/网络错误降级）实际已在 `9930efd` 修复并有验收用例，本次仅补超时分支用例并复核台账。
 - 同批 P1-4 + P2 七项复核：截图目录（`.verify/shots` + `SCREENSHOT_DIR`）、输入宽松规范化、两处 ipwho `res.ok`、启动.bat HTTP 探测、复制 `aria-live`、错误条重试、6 条 preconnect、IPv6 实测（antping 支持）——全部已在 `9930efd` 实现；本轮补 verified-scope 记录与 E2E 双跑证据。
+
+### 发布
+
+- 提交：4c4fb7c（超时用例）→ e31530b（v3.1.2 发布：版本号、CHANGELOG、release notes、policy 豁免、复核台账）
+- tag/release: v3.1.2（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.2）
+- CI：run 46744729033（4c4fb7c）、46747988770（e31530b）均 5/5 success；e2e 81/81
+- 部署：Pages run 46747953250 success；线上 online-check 7/7
+- 无运行时变更，dist 与 v3.1.1 逐字节一致；回滚点 56593da（v3.1.1）
