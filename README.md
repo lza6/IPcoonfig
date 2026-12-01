@@ -31,6 +31,10 @@
 
 ## 快速开始
 
+Windows 一键启动：双击根目录 `启动.bat`（自动检测 Node、首次自动装依赖、自动打开浏览器；端口已被占用时直接开浏览器）。
+
+或手动执行：
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173
