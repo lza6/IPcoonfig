@@ -7,7 +7,7 @@
 | Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
 | 单元/夹具 | `npm run test:coverage` | 45/45；lines 96.55% / functions 91.83% / branches 80.57%（阈值 90/90/80） |
-| 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
+| 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB（index-BaEwGhTu.js，与 v3.1.1 同 hash）；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
 | E2E（本地 dev） | `node .verify/verify-ui.mjs` | 81/81，exit 0（v3.1.2 连跑两次均绿） |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（模拟 CI 路径） |
 | E2E（GitHub Actions） | run 46736167346 / 46744729033 e2e job | success；81/81（Ubuntu + `vite preview` + 预装 Chrome） |
@@ -15,8 +15,8 @@
 | IPv6 实测 | 真实查询 `2400:3200::1` | antping 返回 浙江/杭州/阿里云 AS45102 |
 | 域名实测 | 真实查询 `example.com` | antping 解析 172.66.147.243，Cloudflare ASN13335 |
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
-| Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s |
-| 压测 | `node .verify/load-probe.mjs` | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err（20 并发 ×8s） |
+| Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 84（v3.1.2 实测；v3.1.1 记录 92；产物相同，随本机负载波动，无硬门禁）；Accessibility 100 / SEO 100；CLS 0；LCP 3.4s |
+| 压测 | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err（20 并发 ×8s；v3.1.1 记录 2596.6/706.6，随机器负载波动，仅相对参考） |
 | 线上 E2E | `node .verify/online-check.mjs` | 7/7（https://lza6.github.io/IPcoonfig/） |
 | 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
 | Pages 部署 | `gh run view 46728861651` / `46730075631` / `46736132739` / `46744676872` | 均 success |

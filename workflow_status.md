@@ -269,3 +269,7 @@
 | Deploy run 46747953250（e31530b） | success |
 | `node .verify/online-check.mjs` | 7/7 |
 | Release | tag v3.1.2 = e31530b；https://github.com/lza6/IPcoonfig/releases/tag/v3.1.2 |
+| 2026-12-02 05:27 | `npm run build`（v3.1.2 dist） | 绿 1.81s；index-BaEwGhTu.js 264.62 / gzip 98.87；与 v3.1.1 同 hash 同体积 |
+| 2026-12-02 05:29 | `node .verify/seo-check.mjs` | 16/16 |
+| 2026-12-02 05:30 | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err（低于 v3.1.1 记录值，产物相同，随机器负载波动） |
+| 2026-12-02 05:34 | Lighthouse（preview，两次） | 79（压测刚结束）/ 84（空闲重测）；A11y 100 / SEO 100；CLS 0；LCP 3.4s（Perf 仅记录实测值，无硬门禁） |

@@ -4,6 +4,10 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 05:27 | 构建（v3.1.2 dist） | `npm run build` | 绿 1.81s；与 v3.1.1 同 hash（index-BaEwGhTu.js），gzip 98.87 kB |
+| 2026-12-02 05:29 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
+| 2026-12-02 05:30 | 压测（vite preview） | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err |
+| 2026-12-02 05:34 | Lighthouse（preview） | `npx lighthouse ...` | Perf 84（首测 79 系压测尾负载）/ A11y 100 / SEO 100；CLS 0；LCP 3.4s |
 | 2026-12-02 05:15 | E2E 81 项 ×2（dev，截图目录验收） | `node .verify/verify-ui.mjs` ×2 | 81/81 ×2；截图落 `.verify/shots`，git 无截图类 diff |
 | 2026-12-02 05:21 | CI（e31530b，v3.1.2） | `gh run watch 46747988770` | 5/5 success（e2e 81/81） |
 | 2026-12-02 05:22 | Pages 部署（e31530b） | `gh run view 46747953250` | success |
