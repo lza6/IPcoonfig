@@ -1,12 +1,12 @@
 # verified-scope.md — 已验证范围（附命令与结果）
 
-> 时间戳：2026-12-02（v3.1.2 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
+> 时间戳：2026-12-02（v3.1.4 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
 
 | 验证项 | 命令 | 结果 |
 |---|---|---|
 | Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
-| 单元/夹具 | `npm run test:coverage` | 45/45；lines 96.55% / functions 91.83% / branches 80.57%（阈值 90/90/80） |
+| 单元/夹具 | `npm run test:coverage` | 51/51；lines 97.31% / functions 93.87% / branches 82.01%（阈值 90/90/80） |
 | 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB（index-BaEwGhTu.js，与 v3.1.1 同 hash）；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
 | E2E（本地 dev） | `node .verify/verify-ui.mjs` | 85/85，exit 0（含断网→重试整链、theme-color meta 手动/自动同步） |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（v3.1.2 记录；v3.1.3 未重跑 preview 路径） |
@@ -37,7 +37,7 @@
 
 ## 已验证但不纳入常规回归
 
-- antping 匿名 JWT 签发/续签：线上与本地均实测（查询主链路可用即覆盖）
+- antping 匿名 JWT 签发/续签：单测覆盖单飞、<300s 续签与强刷重试；线上主链路实测
 - Actions 部署链：push main → build → deploy-pages → 线上 200
 - 压测：本地 vite preview，见 optimization-log.md
 

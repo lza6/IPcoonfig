@@ -134,8 +134,8 @@
 |---|---|---|
 | E2E | 85/85 | `.verify/verify-ui-result.json`；CI run 46758097645 同样 85/85（Ubuntu preview）；本地 85/85 且无截图 diff |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
-| 单元/夹具测试 | 45/45 | `npm run test:coverage` |
-| 覆盖率 | lines 96.55% / functions 91.83% / branches 80.57% | v8 coverage |
+| 单元/夹具测试 | 51/51（v3.1.4 批次 2 补测 +6） | `npm run test:coverage` |
+| 覆盖率 | lines 97.31% / functions 93.87% / branches 82.01% | v8 coverage |
 | 构建体积 | 初始 JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
 | Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s | 本地 preview |
 | 压测 | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err | 20 并发 ×8s |

@@ -317,3 +317,24 @@
 | `npm run build`（复审轮） | 绿 2.47s；index-BaEwGhTu.js 与 v3.1.2 同 hash |
 | CI 复审轮 run 46758097645 | 5/5 success；e2e 85/85（Ubuntu） |
 | Deploy（8e816ce） | run 46758096573 success |
+
+## 批次 2 收口（2026-12-02）：B1-B4 卡核对
+
+> 复核对象：批次 2 四卡的「剩余缺口」。卡片描述的是 v3.1.0 前旧基线（branch 64.86% / E2E 54 项 / CI 无 e2e job / verify-ui 硬编码 Chrome 路径），逐项核对后大部分已由 v3.1.0-v3.1.3 覆盖；真实缺口为 6 条单测 + 1 条断言。
+
+| 卡 | 现状核对 | 本轮动作 |
+|---|---|---|
+| B1 单测补回归锁 | 覆盖率门禁 90/90/80 已在 vitest.config.ts；45 项全绿；localStorage 抛错、TypeError/TimeoutError 降级、mixed 合并、geocode 单飞/失败静默已覆盖 | 补 6 用例：token 单飞、<300s 续签、HTTP 500 强刷重试成功、重试仍失败兜底、geocode 失败可重试、第 51 条驱逐；mixed 补「首源优先、次源只补空」断言。45→51；branches 80.57%→82.01% |
+| B2 lint + gitignore | lint 已在 CI quality job；`.gitignore` 已含 `coverage/` 与 `.verify/shots/` | 复跑 lint 绿；无改动 |
+| B3 CI e2e job | e2e job 已在 ci.yml（Ubuntu preview + CHROME_PATH/BASE_URL/SCREENSHOT_DIR，`--no-sandbox` 已加）；run 46753170354 83/83、46758097645 85/85 实跑留档 | 无改动；未出现环境性 flaky，不需要 continue-on-error |
+| B4 台账同步 | policy 双层门禁（Vitest 90/90/80 + E2E 85）已更新；decisions D17/D21/D27 覆盖卡内主题（双主源/CI E2E/测试增量的补丁发布）；verified-scope 命令清单已在 | CHANGELOG [3.1.4] + test_ledger / tested-scope / verified-scope 数值同步 |
+
+### 验证日志（v3.1.4，实测）
+
+| 命令 | 结果 |
+|---|---|
+| `npm run test:coverage` | 51/51；lines 97.31% / func 93.87% / branch 82.01% |
+| `npm run lint` | 绿（ESLint + Prettier） |
+| `npm run build` | 绿 2.73s；index-BaEwGhTu.js 264.62kB / gzip 98.87（与 v3.1.3 同 hash，测试文件不入产物） |
+| `node .verify/verify-ui.mjs` | 85/85（dev；含断网重试整链与 theme-color 同步） |
+| `node .verify/seo-check.mjs` | 16/16 |

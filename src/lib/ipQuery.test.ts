@@ -203,6 +203,43 @@ describe("reverseGeocode", () => {
     stubFetch(() => new Response("err", { status: 503 }));
     await expect(reverseGeocode(50.12, 8.69)).resolves.toBeNull();
   });
+
+  it("失败不写缓存：同坐标重试会重新请求", async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        calls++;
+        if (calls === 1) throw new Error("offline");
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ display_name: "上海市黄浦区" }),
+        };
+      }),
+    );
+    await expect(reverseGeocode(41.001, 101.001)).resolves.toBeNull();
+    await expect(reverseGeocode(41.001, 101.001)).resolves.toBe("上海市黄浦区");
+    expect(calls).toBe(2);
+  });
+
+  it("写入第 51 个坐标时驱逐最旧条目，重查最旧坐标重新请求", async () => {
+    vi.resetModules();
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ display_name: "addr" }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const fresh = await import("./ipQuery");
+    for (let i = 0; i < 51; i++)
+      await fresh.reverseGeocode(10 + i * 0.01, 20 + i * 0.01);
+    expect(fetchMock).toHaveBeenCalledTimes(51);
+    await fresh.reverseGeocode(10.5, 20.5); // 最近写入，仍在缓存
+    expect(fetchMock).toHaveBeenCalledTimes(51);
+    await fresh.reverseGeocode(10, 20); // 最旧，被第 51 条挤出
+    expect(fetchMock).toHaveBeenCalledTimes(52);
+  });
 });
 
 describe("queryIp 边界", () => {
@@ -274,6 +311,9 @@ describe("queryIp 边界", () => {
     expect(info.source).toBe("mixed");
     expect(info.security.some((s) => s.source === "ip-api")).toBe(true);
     expect(info.notes[0]).toContain("主源不可用");
+    // 首源已有字段保留，第二源只补空（region"黑森"不被 regionName"黑森州"覆盖）
+    expect(info.prov).toBe("黑森");
+    expect(info.isp).toBe("Hetzner");
   });
 
   it("getMyIp 两源失败时抛出可读错误", async () => {
@@ -506,5 +546,119 @@ describe("queryIp 多主源", () => {
     await expect(fresh.queryIp("1.2.3.4")).rejects.toThrow(
       /ipwho\.is HTTP 500/,
     );
+  });
+
+  it("并发查询时 token 单飞：签发端点只被调用一次", async () => {
+    vi.resetModules();
+    let tokenCalls = 0;
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) {
+        tokenCalls++;
+        return { code: 200, data: "tok" };
+      }
+      if (url.includes("/ping/getIpAddress"))
+        return {
+          code: 200,
+          data: {
+            ip: "1.1.1.1",
+            address: "上海市/上海市/电信",
+            ipSecurity: [],
+          },
+        };
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    const [a, b] = await Promise.all([
+      fresh.queryIp("1.1.1.1"),
+      fresh.queryIp("2.2.2.2"),
+    ]);
+    expect(a.source).toBe("antping");
+    expect(b.source).toBe("antping");
+    expect(tokenCalls).toBe(1);
+  });
+
+  it("缓存 token 剩余不足 300s 时重新签发", async () => {
+    vi.resetModules();
+    let tokenCalls = 0;
+    const almostExpired = `h.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 100 }))}.s`;
+    vi.stubGlobal("localStorage", {
+      getItem: () => almostExpired,
+      setItem: () => {},
+    });
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) {
+        tokenCalls++;
+        return { code: 200, data: "fresh-token" };
+      }
+      if (url.includes("/ping/getIpAddress"))
+        return {
+          code: 200,
+          data: {
+            ip: "1.2.3.4",
+            address: "上海市/上海市/电信",
+            ipSecurity: [],
+          },
+        };
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    const info = await fresh.queryIp("1.2.3.4");
+    expect(info.source).toBe("antping");
+    expect(tokenCalls).toBe(1);
+  });
+
+  it("antping 服务端拒答时强刷 token 重试一次成功", async () => {
+    vi.resetModules();
+    let tokenCalls = 0;
+    let pingCalls = 0;
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) {
+        tokenCalls++;
+        return { code: 200, data: `tok-${tokenCalls}` };
+      }
+      if (url.includes("/ping/getIpAddress")) {
+        pingCalls++;
+        if (pingCalls === 1) return new Response("err", { status: 500 });
+        return {
+          code: 200,
+          data: {
+            ip: "1.2.3.4",
+            address: "上海市/上海市/电信",
+            ipSecurity: [],
+          },
+        };
+      }
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    const info = await fresh.queryIp("1.2.3.4");
+    expect(info.source).toBe("antping");
+    expect(pingCalls).toBe(2);
+    expect(tokenCalls).toBe(2); // 首签 + 强刷一次
+  });
+
+  it("强刷 token 重试仍失败时兜底且不无限重试", async () => {
+    vi.resetModules();
+    let tokenCalls = 0;
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) {
+        tokenCalls++;
+        return { code: 200, data: "tok" };
+      }
+      if (url.includes("/ping/getIpAddress"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      if (url.includes("ipwho.is"))
+        return { success: true, ip: "1.2.3.4", country: "中国" };
+      if (url.includes("ip-api.com")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    const info = await fresh.queryIp("1.2.3.4");
+    expect(info.source).toBe("ipwho.is");
+    expect(tokenCalls).toBe(2); // 首签 + 强刷一次后停止
   });
 });
