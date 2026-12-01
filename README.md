@@ -26,6 +26,8 @@ IPcoonfig 是一个纯前端的 IP / 域名归属查询工具：在浏览器里�
 - **地图定位**：Leaflet 双底图（高德 GCJ-02 / OSM WGS-84），选用高德底图时自动完成 WGS84 → GCJ-02 坐标转换，打点精确到 IP 库坐标
 - **街道级地址增强**：OpenStreetMap 反向地理编码补充村 / 路级参考地址，失败静默、不影响主结果
 - **多源兜底**：antping 与 ip.net.coffee 双主源并行查询并合并安全矩阵；主源全部失败时自动切换 ipwho.is / ip-api.com 兜底，仍失败则回落到随站点分发的纯真 IP 离线库，结果中标注实际来源与降级原因
+- **注册信息**：RDAP（IANA bootstrap 定位五大 RIR）+ RIPEstat BGP 起源，展示登记名 / 网段 / 滥用联系人 / 登记状态 / origin ASN；增强查询失败时静默隐藏，不影响主结果
+- **多源归属对照**：主源与 ip.net.coffee 的国家标注不一致时，面板并列展示两源归属并保留校正说明
 - **查本机 IP**：一键获取当前出口 IP 并直接查询
 - **深链与历史**：`?ip=8.8.8.8` 打开即出结果，可分享、可收藏；localStorage 保存最近 8 条查询，可一键清空
 - **键盘快捷键**：`/` 聚焦搜索框，`Esc` 清空输入（isComposing 防护，不打断中文输入法）
@@ -71,7 +73,7 @@ npm run preview    # 本地预览构建产物
 | Node.js | `^18.0.0 \|\| ^20.0.0 \|\| >=22.0.0` | 必需（开发 / 构建） | Vite 6 的 engines 约束；GitHub Actions 工作流使用 Node 22 |
 | npm | 随 Node.js 附带 | 必需（开发 / 构建） | 仓库含 `package-lock.json`，CI 使用 `npm ci` |
 | 现代浏览器 | 支持 ES2022 与现代 Web API 的近期版本 | 必需（运行） | Chrome / Edge / Firefox / Safari 均可；具体最低版本未逐一实测 |
-| 可直连数据源的网络 | — | 必需（运行） | 无后端，浏览器直接请求 antping.com、ip.net.coffee、ipwho.is、ip-api.com、OSM / 高德瓦片与 nominatim.openstreetmap.org；ip-api.com 仅 http 页面可用；纯真离线库随站点同源分发，无需联网（加载时除外） |
+| 可直连数据源的网络 | — | 必需（运行） | 无后端，浏览器直接请求 antping.com、ip.net.coffee、ipwho.is、ip-api.com、data.iana.org / 各 RIR RDAP / stat.ripe.net（注册信息增强）、OSM / 高德瓦片与 nominatim.openstreetmap.org；ip-api.com 仅 http 页面可用；纯真离线库随站点同源分发，无需联网（加载时除外） |
 | Chrome（Windows） | 默认路径或 `CHROME_PATH` 环境变量 | 可选 | 仅 `.verify/verify-ui.mjs` 验收脚本使用 |
 | Node.js ≥ 22 | — | 可选 | 仅验收脚本需要（依赖 Node 22+ 内置 WebSocket）；应用本身不受此限制 |
 
@@ -85,6 +87,8 @@ npm run preview    # 本地预览构建产物
 | 兜底 2 | ip-api.com | 同左（仅 http 页面可用，https 下自动跳过） | `*` |
 | 离线兜底 | 纯真 IP 库 `public/qqwry.dat` | 国内省/市/运营商（无坐标与风险数据；在线源全挂时启用，懒加载） | 同源分发，无跨域 |
 | 地址增强 | Nominatim (OpenStreetMap) | 村/路级参考地址 | `*` |
+| 注册信息 | IANA bootstrap（`data.iana.org/rdap`）+ 五大 RIR RDAP | 登记名 / 网段 / 状态 / abuse 联系人（RFC 9083；CI 实测 ARIN / APNIC ACAO `*`） | 放行（`*`） |
+| BGP 起源 | RIPEstat `prefix-overview` | origin ASN 与 holder | `*` |
 
 antping 接口使用匿名 JWT（`auth/publicKey` 签发，绑定访客 IP，有效期 1 小时，自动续签），详见 [docs/antping-api.md](docs/antping-api.md)。
 纯真离线库的数据格式、解析原理与更新方法见 [docs/qqwry-dat.md](docs/qqwry-dat.md)。
@@ -94,6 +98,7 @@ antping 接口使用匿名 JWT（`auth/publicKey` 签发，绑定访客 IP，有
 ```
 src/
   lib/ipQuery.ts     # 数据层：token 管理、双主源并行合并、兜底链、地址增强
+  lib/registry.ts    # 注册信息：IANA bootstrap → RIR RDAP + RIPEstat BGP 起源（失败静默）
   lib/qqwry.ts       # 纯真 IP 库解析（二分 + GBK 解码 + 懒加载）
   lib/batch.ts       # 批量输入解析与 CSV 生成
   lib/geo.ts         # WGS84 → GCJ-02 坐标转换、IP 格式判断
@@ -123,10 +128,10 @@ npm run typecheck   # vue-tsc -b
 npm run test:coverage # Vitest + 覆盖率（阈值 90/90/80）
 npm run build       # 类型检查 + 构建，产物在 dist/
 node .verify/seo-check.mjs    # 构建产物 SEO 断言（16 项）
-node .verify/verify-ui.mjs    # 真实浏览器 E2E（85 项；需 dev server 5173 + Chrome + Node ≥ 22）
+node .verify/verify-ui.mjs    # 真实浏览器 E2E（88 项；需 dev server 5173 + Chrome + Node ≥ 22）
 ```
 
-- UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，85 项断言：查询链路、双主源/兜底、输入校验、重试（含断网恢复整链）、主题三态与 theme-color 同步、批量、分享、对比度、reduced-motion、3D/地球、SEO、移动端）
+- UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，88 项断言：查询链路、双主源/兜底、注册信息（RDAP 实时）、多源归属对照、输入校验、重试（含断网恢复整链）、主题三态与 theme-color 同步、批量、分享、对比度、reduced-motion、3D/地球、SEO、移动端）
 - SEO 验收：Lighthouse 本地 preview（Performance 90 / Accessibility 100 / SEO 100）+ `.verify/seo-check.mjs`
 - 压测：`node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s）
 - 工程门禁与验证记录：[policy.md](policy.md) / [test_ledger.md](test_ledger.md) / [workflow_status.md](workflow_status.md) / `evidence/`
@@ -146,7 +151,7 @@ node .verify/verify-ui.mjs    # 真实浏览器 E2E（85 项；需 dev server 51
 
 ## 隐私与数据去向
 
-无后端。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api 与 OpenStreetMap 等上表数据源；纯真离线库随站点同源加载，命中查询在浏览器内完成，不向第三方发送目标 IP；查询历史、主题与 antping 匿名令牌仅保存在本机浏览器 localStorage。
+无后端。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api、注册信息（IANA / RIR RDAP / RIPEstat）与 OpenStreetMap 等上表数据源；纯真离线库随站点同源加载，命中查询在浏览器内完成，不向第三方发送目标 IP；查询历史、主题与 antping 匿名令牌仅保存在本机浏览器 localStorage。
 
 ## 许可证
 

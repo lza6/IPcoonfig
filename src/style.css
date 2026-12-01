@@ -653,6 +653,15 @@ input:focus-visible {
   flex-direction: column;
 }
 
+/* 面板内分区小标题（地理/网络/注册） */
+.section-label {
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
 .info-row {
   display: flex;
   align-items: baseline;
@@ -733,6 +742,11 @@ input:focus-visible {
 
 /* ---------- 安全分析块 ---------- */
 .security-block {
+  margin-top: 16px;
+}
+
+/* ---------- RDAP 注册信息块 ---------- */
+.registry-block {
   margin-top: 16px;
 }
 

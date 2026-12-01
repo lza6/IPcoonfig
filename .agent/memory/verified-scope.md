@@ -1,20 +1,21 @@
 # verified-scope.md — 已验证范围（附命令与结果）
 
-> 时间戳：2026-12-02（v3.1.4 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
+> 时间戳：2026-12-02（v3.2.0 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
 
 | 验证项 | 命令 | 结果 |
 |---|---|---|
 | Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
-| 单元/夹具 | `npm run test:coverage` | 51/51；lines 97.31% / functions 93.87% / branches 82.01%（阈值 90/90/80） |
-| 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB（index-BaEwGhTu.js，与 v3.1.1 同 hash）；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
-| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 85/85，exit 0（含断网→重试整链、theme-color meta 手动/自动同步） |
+| 单元/夹具 | `npm run test:coverage` | 67/67；lines 98.38% / functions 97.01% / branches 83.25%（阈值 90/90/80） |
+| 构建 | `npm run build` | 绿；初始 JS gzip 100.9 kB（registry 模块约 +2 kB）；CSS 14.28 kB |
+| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 88/88，exit 0（新增注册信息块 + ARIN 内容 + 多源归属对照 3 条真实网络断言） |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（v3.1.2 记录；v3.1.3 未重跑 preview 路径） |
 | E2E（GitHub Actions） | run 46736167346 / 46744729033 / 46753170354 / 46758097645 / 46761794129 e2e job | success；81/81（前两次，v3.1.x）；83/83（46753170354，v3.1.3）；85/85（46758097645 复审轮、46761794129 v3.1.4，Ubuntu + `vite preview`） |
 | E2E 截图目录 | 连跑两次 + `git status` | 截图写 `.verify/shots/`（gitignored，SCREENSHOT_DIR 可覆盖）；git 无截图类 diff |
 | IPv6 实测 | 真实查询 `2400:3200::1` | antping 主源直持 IPv6；浙江/杭州/阿里云计算有限公司 AS45102；坐标 120.15,30.29；安全表 4 源（ipapi/ip-api/scamalytics/ip.net.coffee）；无降级 |
 | 域名实测 | 真实查询 `example.com` | antping 主源；解析 172.66.147.243；美国 Cloudflare ASN13335；坐标与 4 源安全表齐全；无降级 |
-| 常规 IP 实测 | 真实查询 `8.8.8.8` | antping 主源；美国/谷歌 ASN15169；坐标与 4 源安全表齐全；无降级 |
+| 常规 IP 实测 | 真实查询 `8.8.8.8` | antping 主源；美国/谷歌 ASN15169；坐标与 4 源安全表齐全；注册信息 ARIN：GOGL · NET-8-8-8-0-2 · 8.8.8.0–8.8.8.255 · abuse network-abuse@google.com · BGP AS15169 GOOGLE - Google LLC；多源归属 antping 中国 / ip.net.coffee United States |
+| 注册信息数据源 CORS | `curl -H "Origin: https://lza6.github.io"` ×4 | IANA bootstrap ipv4/ipv6 200 + ACAO `*`；ARIN RDAP 200 + `*`；APNIC RDAP 200 + `*`；RIPEstat prefix-overview 200 + `*`（2026-12-02 实测） |
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
 | Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 84（v3.1.2 实测；v3.1.1 记录 92；产物相同，随本机负载波动，无硬门禁）；Accessibility 100 / SEO 100；CLS 0；LCP 3.4s |
 | 压测 | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err（20 并发 ×8s；v3.1.1 记录 2596.6/706.6，随机器负载波动，仅相对参考） |
@@ -23,9 +24,10 @@
 | Pages 部署 | `gh run view 46728861651` / `46730075631` / `46736132739` / `46747953250` / `46753168652` / `46758096573` / `46761792437` | 均 success |
 | Release | `gh release view v3.1.4` | tag v3.1.4 = d9d8379；release 可访问 |
 
-## E2E 覆盖分组（85 项）
+## E2E 覆盖分组（88 项）
 
 - 功能：深链查询、信息行、安全表、marker、瓦片、双底图切换（attribution 硬断言）、错误态、我的 IP 新值比对
+- 注册信息：RDAP 实时加载、ARIN 内容与网段、多源归属对照（antping vs ip.net.coffee 国家标注）
 - 数据源：双主源合并、antping 失败降级 note、离线库来源标注、输入校验/URL 提取、重试
 - 重试整链：CDP 断网 → 错误态 + 重试按钮可见 → 恢复网络 → 点击重试成功出结果
 - 主题同步：手动亮/暗与「自动 + 系统偏好」切换时 data-theme 与 theme-color meta 一致

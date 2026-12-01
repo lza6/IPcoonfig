@@ -4,6 +4,10 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 07:0x | E2E 88 项（dev，v3.2.0 批次 2/3） | `node .verify/verify-ui.mjs` | 88/88（注册信息/多源对照 3 条真实网络断言 PASS） |
+| 2026-12-02 07:0x | 单元/夹具 67 项（v3.2.0） | `npm run test:coverage` | 67/67；lines 98.38% / func 97.01% / branch 83.25% |
+| 2026-12-02 07:0x | lint / typecheck / build（v3.2.0） | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；初始 JS gzip 100.9 kB |
+| 2026-12-02 06:56 | 注册信息三源 CORS 实测 | `curl -H "Origin: …"` ×4 | IANA/ARIN/APNIC/RIPEstat 均 200 + ACAO `*` |
 | 2026-12-02 06:37 | SEO 构建产物（v3.1.4） | `node .verify/seo-check.mjs` | 16/16 |
 | 2026-12-02 06:36 | E2E 85 项（dev，v3.1.4） | `node .verify/verify-ui.mjs` | 85/85 |
 | 2026-12-02 06:31 | 构建（v3.1.4） | `npm run build` | 绿 2.73s；index-BaEwGhTu.js 与 v3.1.3 同 hash（测试文件不入产物） |

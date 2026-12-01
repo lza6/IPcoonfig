@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.2.0] - 2026-12-02
+
+### 新功能（参考计划 Phase B 批次 2/3）
+
+- **注册信息块**：IANA bootstrap 定位五大 RIR → RDAP（RFC 9083）解析登记名 / 网段 / 状态 / abuse 联系人，RIPEstat prefix-overview 补充 BGP 起源 ASN 与 holder；增强查询失败静默隐藏，不阻塞主结果
+- **结果面板分区化**：地理信息 / 网络信息 / 注册信息 / 安全矩阵 / 降级说明分组呈现，替代单卡片平铺
+- **多源归属对照**：antping 与 ip.net.coffee 国家标注不一致时并列展示（8.8.8.8 → antping 中国 / ip.net.coffee United States）
+- **ipwho.is 剩余字段**：兜底路径消费所在洲 / 旗帜 emoji / IANA 时区
+
+### 测试
+
+- 新增 `registry.test.ts` 11 项：bootstrap 最长前缀匹配、IPv6 bootstrap6、RDAP 解析、abuse 递归、RIPEstat 失败静默、缓存与失败重试、AFRINIC/LACNIC 识别
+- `ipQuery.test.ts` 按 v3.1.4 独立审查意见补强：mixed 补空方向、inflight 单飞、业务码非 200 强刷、token 异常不写坏 token、geo 精度排序、驱逐上下限、非 2xx 不缓存
+- 单测 51→67；E2E 85→88（注册信息块、ARIN 内容、多源归属对照 3 条真实网络断言）
+- 覆盖率 branches 82.01%→83.25%，lines 98.38%；初始 JS gzip 100.9 kB（registry 模块约 +2 kB）
+
+### 工程与文档
+
+- README 数据源表/环境要求/隐私披露补注册信息三源（IANA / RIR RDAP / RIPEstat）；页脚外发披露同步
+- test_ledger 新增注册信息接缝；verified-scope 记录三源 CORS 实测与 E2E 实时断言
+
 ## [3.1.4] - 2026-12-02
 
 ### 测试

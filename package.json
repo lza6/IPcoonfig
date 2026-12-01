@@ -1,7 +1,7 @@
 {
   "name": "ipcoonfig",
   "private": true,
-  "version": "3.1.4",
+  "version": "3.2.0",
   "type": "module",
   "description": "IP 归属查询与地图定位工具，数据源 antping + ip.net.coffee（双主源）、ipwho.is / ip-api.com（兜底）、纯真离线库（离线兜底）",
   "scripts": {

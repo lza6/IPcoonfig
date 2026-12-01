@@ -156,6 +156,9 @@ async function fetchIpwho(target: string): Promise<IpInfo> {
     asnOwner: body.connection?.org,
     lat: toNum(body.latitude),
     lng: toNum(body.longitude),
+    continent: body.continent || undefined,
+    flag: body.flag?.emoji || undefined,
+    timezone: body.timezone?.id || undefined,
     security: [],
     notes: [],
   };
@@ -299,6 +302,10 @@ function mergePrimary(a: IpInfo, n: IpInfo | null): IpInfo {
   // antping 的 country 恒为「中国」，海外 IP 以 ip.net.coffee 为准
   if (a.country === "中国" && n.country && n.country !== "中国")
     merged.country = n.country;
+  merged.sources = [
+    { source: "antping", country: a.country },
+    ...(n.country ? [{ source: "ip.net.coffee", country: n.country }] : []),
+  ];
   return merged;
 }
 

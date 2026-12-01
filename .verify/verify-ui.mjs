@@ -193,6 +193,21 @@ async function main() {
   const eyebrowText = await evalJs(`document.querySelector('.eyebrow')?.textContent`)
   assert('eyebrow 设备标签存在', eyebrowText && eyebrowText.length > 0, eyebrowText)
 
+  // 注册信息（RDAP + RIPEstat）：主查询成功后异步加载，失败静默不影响主结果
+  let registryOk = true
+  try { await waitFor(`!!document.querySelector('.registry-block')`, 'registry block', 90) } catch { registryOk = false }
+  assert('注册信息块加载成功（RDAP 实时查询）', registryOk)
+  const registryText = await evalJs(`document.querySelector('.registry-block')?.textContent || ''`)
+  assert('注册信息含 RIR 与网段', /ARIN/.test(registryText) && /8\.8\.8\./.test(registryText), registryText.slice(0, 120))
+
+  // 多源归属对照：antping「中国」与 ip.net.coffee「United States」并列展示
+  const diversity = await evalJs(`(() => {
+    const rows = [...document.querySelectorAll('.info-row')]
+    const row = rows.find((r) => r.textContent.includes('多源归属'))
+    return row ? row.textContent.replace(/\\s+/g, ' ') : ''
+  })()`)
+  assert('多源归属对照行显示两源国家标注', /antping/.test(diversity) && /ip\.net\.coffee/.test(diversity), diversity.slice(0, 110))
+
   // ---- 1b. v3 动效 / 3D / SEO ----
   const shellGone = await evalJs(`!document.querySelector('.seo-shell')`)
   assert('静态 SEO 壳在 Vue 挂载后消失（无重复渲染）', shellGone)
@@ -313,6 +328,9 @@ async function main() {
 
   // ---- 5. 真实交互路径（键盘输入 + 鼠标点击）----
   const clickAt = async (expr) => {
+    // 先滚动到视口中央：面板高度随异步块（注册信息等）变化，不滚动时视口外元素点不中
+    await evalJs(`(() => { const el = (${expr}); if (el) el.scrollIntoView({ block: 'center' }) })()`)
+    await sleep(80)
     const pos = await evalJs(`(() => { const el = (${expr}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
     if (!pos) throw new Error('element not found: ' + expr)
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pos.x, y: pos.y })
@@ -392,10 +410,14 @@ async function main() {
   const histCount = await evalJs(`document.querySelectorAll('.history .chip').length`)
   assert('历史记录 chips ≥ 1（本实例本次会话产生）', histCount >= 1, `chips=${histCount}`)
 
-  // 复制反馈 aria-live
+  // 复制反馈 aria-live（轮询等待 clipboard Promise 完成与重渲染）
   await clickAt(`document.querySelector('.info-row .copy-btn')`)
-  await sleep(250)
-  const copyStatus = await evalJs(`document.querySelector('.sr-only[role="status"]')?.textContent?.trim() || ''`)
+  let copyStatus = ''
+  for (let i = 0; i < 20; i++) {
+    copyStatus = await evalJs(`document.querySelector('.sr-only[role="status"]')?.textContent?.trim() || ''`)
+    if (/复制/.test(copyStatus)) break
+    await sleep(150)
+  }
   assert('复制反馈通过 aria-live 播报', /复制/.test(copyStatus), copyStatus)
 
   // 非法输入拦截：不发请求，显示内联错误

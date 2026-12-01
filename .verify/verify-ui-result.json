@@ -12,7 +12,7 @@
   {
     "name": "信息行数量 >= 3",
     "ok": true,
-    "detail": "rows=4"
+    "detail": "rows=6"
   },
   {
     "name": "安全表有真实数据行(标签单元格)",
@@ -58,6 +58,21 @@
     "name": "eyebrow 设备标签存在",
     "ok": true,
     "detail": "Position Report"
+  },
+  {
+    "name": "注册信息块加载成功（RDAP 实时查询）",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "注册信息含 RIR 与网段",
+    "ok": true,
+    "detail": "RegistryARIN登记GOGL · NET-8-8-8-0-2网段8.8.8.0 – 8.8.8.255BGP 起源AS15169 GOOGLE - Google LLC滥用联系network-abuse@google.com登记状态"
+  },
+  {
+    "name": "多源归属对照行显示两源国家标注",
+    "ok": true,
+    "detail": "多源归属antping：中国 / ip.net.coffee：United States"
   },
   {
     "name": "静态 SEO 壳在 Vue 挂载后消失（无重复渲染）",
@@ -112,7 +127,7 @@
   {
     "name": "面板 3D 倾斜生效（真实鼠标移动）",
     "ok": true,
-    "detail": "matrix3d(0.999926, 0.00014786, -0.0121589, 1.01324e-05, 0, 0.999926, 0"
+    "detail": "matrix3d(0.999919, 0.00016158, -0.0127104, 1.0592e-05, 0, 0.999919, 0."
   },
   {
     "name": "sitemap.xml 可访问",

@@ -26,7 +26,27 @@ export interface IpInfo {
   lng?: number;
   /** Scamalytics 0-100，越高风险越大 */
   riskScore?: string;
+  /** ipwho.is 兜底源可用：所在洲、旗帜 emoji、IANA 时区 */
+  continent?: string;
+  flag?: string;
+  timezone?: string;
+  /** 多源归属对照（主源合并时记录各源的国家标注） */
+  sources?: { source: string; country?: string }[];
   security: SecurityEntry[];
   /** 降级、兜底或精度说明 */
   notes: string[];
+}
+
+/** RDAP 注册信息 + RIPEstat BGP 起源（独立增强查询，失败时整体为 null） */
+export interface RegistryInfo {
+  /** RIR 名称：ARIN / APNIC / RIPE NCC / AFRINIC / LACNIC */
+  rir: string;
+  handle?: string;
+  name?: string;
+  /** 网段起止，如 8.8.8.0 – 8.8.8.255 */
+  range?: string;
+  /** RDAP status，如 active */
+  status?: string;
+  abuseEmail?: string;
+  originAsns?: { asn: number; holder: string }[];
 }

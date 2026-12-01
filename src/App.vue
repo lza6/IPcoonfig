@@ -21,7 +21,8 @@ import ResultPanel from "./components/ResultPanel.vue";
 import FaqSection from "./components/FaqSection.vue";
 import BatchPanel from "./components/BatchPanel.vue";
 import { getMyIp, queryIp, reverseGeocode } from "./lib/ipQuery";
-import type { IpInfo } from "./lib/types";
+import { queryRegistry } from "./lib/registry";
+import type { IpInfo, RegistryInfo } from "./lib/types";
 
 /** Leaflet 与地图组件按需加载，避免阻塞首屏（SEO/Core Web Vitals） */
 const MapPlaceholder = defineComponent({
@@ -57,6 +58,7 @@ const loading = ref(false);
 const error = ref("");
 const info = ref<IpInfo | null>(null);
 const streetAddress = ref<string | null>(null);
+const registry = ref<RegistryInfo | null>(null);
 const searchBar = ref<InstanceType<typeof SearchBar> | null>(null);
 const lastTarget = ref("");
 const showBatch = ref(false);
@@ -134,6 +136,7 @@ let querySeq = 0;
 async function runQuery(target: string) {
   error.value = "";
   streetAddress.value = null;
+  registry.value = null;
   lastTarget.value = target;
   const seq = ++querySeq;
   try {
@@ -142,6 +145,10 @@ async function runQuery(target: string) {
     // 查询成功后才改写 URL，失败不留下指向无效目标的深链
     syncUrl(target);
     searchBar.value?.addHistory(target);
+    // 注册信息是增强查询，异步加载且不阻塞主结果
+    queryRegistry(result.ip).then((r) => {
+      if (seq === querySeq) registry.value = r;
+    });
     if (result.lat !== undefined && result.lng !== undefined) {
       const { lat, lng } = result;
       reverseGeocode(lat, lng).then((addr) => {
@@ -302,6 +309,7 @@ onBeforeUnmount(() => {
             :key="info.ip"
             :info="info"
             :street-address="streetAddress"
+            :registry="registry"
           />
 
           <m.div v-else key="empty" class="panel" v-bind="enter(0.08)">
@@ -364,7 +372,7 @@ onBeforeUnmount(() => {
         >
         <span
           >IP 定位为区县级精度，不代表设备真实位置 · 无后端；查询目标会发送至
-          antping / ip.net.coffee / ipwho.is /
+          antping / ip.net.coffee / ipwho.is / 注册信息（RDAP / RIPEstat）/
           OpenStreetMap，离线库在本机浏览器内查询，
           查询历史与匿名令牌仅保存在本机浏览器</span
         >

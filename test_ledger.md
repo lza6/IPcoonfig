@@ -12,6 +12,7 @@
 | 状态 → URL | App.vue | history API | ?ip= 深链可恢复查询 | 2026-12-01 | locked | verify-ui（深链断言） |
 | 站点 → 第三方源 | lib/ipQuery | antping / ip.net.coffee / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；双主源并行合并安全矩阵；主源全挂后兜底 + notes | 2026-12-02 | locked | 本地 E2E 85/85 + 线上 online-check 7/7 |
 | 离线库 → 数据层 | lib/ipQuery（fetchQqwryLocal） | lib/qqwry + public/qqwry.dat | 同源 27.5MB fetch、懒加载单飞；二分 + endIP 校验 + GBK 解码；仅 IPv4；命中附来源标注 | 2026-12-02 | locked | 真实 Chrome CDP 验证 5 IP 全对 + vitest qqwry.test 7 项 |
+| 注册信息 | App.vue runQuery → lib/registry.queryRegistry | IANA bootstrap / RIR RDAP / RIPEstat | bootstrap 进程内缓存 + 最长前缀匹配；RDAP（RFC 9083）与 RIPEstat 并行；全失败返回 null 静默；seq 守卫防旧结果覆盖 | 2026-12-02 | locked | E2E 88/88（注册信息块 + ARIN 内容实时断言）+ registry.test 11 项 |
 | 仓库 → CDN | GitHub Actions | GitHub Pages | base=/IPcoonfig/ 子路径；push main 自动构建部署 | 2026-12-01 | locked | gh run success ×6；online-check 资产 200 |
 
 规则：任何改动触达上述模块 → 接缝标记待复测，重跑对应断言后才恢复 locked；单元级（若未来引入）通过不能替代接缝验证。
@@ -57,7 +58,7 @@
 | 30 | Esc 快捷键清空输入（isComposing 防护） | 交互 | pass |
 | 31 | `/` 快捷键从非输入焦点聚焦输入框 | 交互 | pass |
 
-套件当前共 85 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条；v3.1.0：新增双主源/输入校验/重试/主题/分享/批量等；v3.1.3 及复审补强：断网→错误态→恢复→重试出结果整链 2 条、theme-color meta 手动/自动同步 2 条）。
+套件当前共 88 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条；v3.1.0：新增双主源/输入校验/重试/主题/分享/批量等；v3.1.3 及复审补强：断网→错误态→恢复→重试出结果整链 2 条、theme-color meta 手动/自动同步 2 条；v3.2.0：注册信息块加载、ARIN 内容、多源归属对照 3 条）。
 
 ## 对比度实测明细（最终值）
 
@@ -132,11 +133,11 @@
 
 | 项 | 结果 | 证据 |
 |---|---|---|
-| E2E | 85/85 | `.verify/verify-ui-result.json`；CI run 46758097645 同样 85/85（Ubuntu preview）；本地 85/85 且无截图 diff |
+| E2E | 88/88 | `.verify/verify-ui-result.json`；v3.2.0 本地 dev 实跑（注册信息/多源对照 3 条为真实网络断言）；CI 见发布记录 |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
-| 单元/夹具测试 | 51/51（v3.1.4 批次 2 补测 +6） | `npm run test:coverage` |
-| 覆盖率 | lines 97.31% / functions 93.87% / branches 82.01% | v8 coverage |
-| 构建体积 | 初始 JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
+| 单元/夹具测试 | 67/67（v3.2.0：+registry 11、+审查补强 5） | `npm run test:coverage` |
+| 覆盖率 | lines 98.38% / functions 97.01% / branches 83.25% | v8 coverage |
+| 构建体积 | 初始 JS gzip 100.9 kB；CSS 14.28 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
 | Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s | 本地 preview |
 | 压测 | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err | 20 并发 ×8s |
 | IPv6 | `2400:3200::1` → antping，浙江/杭州/阿里云 AS45102 | headless DOM 实测 |

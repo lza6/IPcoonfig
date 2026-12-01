@@ -347,3 +347,37 @@
 | Deploy run 46761792437（d9d8379） | success |
 | 线上 online-check | 7/7 |
 | tag/release | v3.1.4 = d9d8379（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.4） |
+
+## Phase B 批次 2/3（2026-12-02）：注册信息 + 面板分区（v3.2.0）
+
+> 依据：根目录参考计划《Implementation Batches》批次 2（RDAP + RIPEstat 增强）与批次 3（六段式面板 + ipwho 剩余字段 + 多源对照）。批次 1（Net.Coffee 风险画像）已在 v3.1.0 交付；批次 4（源表化/五态状态机）按计划自身建议在 2/3 稳定后另行发布，避免两次重构。
+
+| ID | 目标 | 状态 | 证据 |
+|---|---|---|---|
+| PB-2 | 注册信息块：IANA bootstrap → RIR RDAP（RFC 9083）+ RIPEstat origin ASN | Done | `src/lib/registry.ts` + 11 单测；E2E 实时断言（ARIN GOGL/NET-8-8-8-0-2/AS15169/abuse 邮箱） |
+| PB-3a | 面板分区：地理 / 网络 / 注册 / 安全矩阵 / 降级说明 | Done | ResultPanel 分区 + `.section-label`；E2E 88/88 |
+| PB-3b | ipwho 剩余字段（所在洲 / 旗帜 / 时区） | Done | fetchIpwho 映射 + 单测断言 |
+| PB-3c | 多源归属对照（antping vs ip.net.coffee） | Done | mergePrimary `sources` + E2E「antping：中国 / ip.net.coffee：United States」 |
+
+### 验证日志（实测）
+
+| 命令 | 结果 |
+|---|---|
+| 注册信息三源 CORS 实测 | IANA bootstrap / ARIN / APNIC / RIPEstat 均 200 + ACAO `*` |
+| `npm run test:coverage` | 67/67；lines 98.38% / func 97.01% / branch 83.25% |
+| `npm run lint` / `npm run typecheck` | 绿 |
+| `npm run build` | 绿 2.72s；初始 JS gzip 100.9 kB（registry 约 +2 kB） |
+| `node .verify/verify-ui.mjs` | 88/88（注册信息块、ARIN 内容、多源对照 3 条真实网络断言 PASS） |
+
+### v3.1.4 独立审查闭环（reviewer Request Changes → 修复）
+
+| 项 | 处置 |
+|---|---|
+| R1 mixed `isp` 断言恒真（两源同值） | ip-api mock 改 `Hetzner-API` 锁「不被覆盖」；补「首源缺 isp 由次源补空」用例 |
+| R2 <300s 续签用例 exp=now+100 未锁阈值边界 | 改 exp=now+250：阈值误改 ≤250 即红 |
+| S1 驱逐只锁上限侧 | 50 条后先断言最旧命中，再写第 51 条 |
+| S2 非 2xx 不写缓存未锁 | 503 用例改为两次查询断言重新请求 |
+| S3 inflight 单飞未覆盖 | 补同坐标并发只发一次请求用例 |
+| S4 业务码非 200 未覆盖 | 补 HTTP 200 + code 500 强刷重试用例 |
+| S5 geo 多源精度排序未覆盖 | 补 accuracy_km 5 vs 50 取精确者用例 |
+| S6 token 签发异常分支 | 补 429 → 整体降级且不写坏 token 用例 |

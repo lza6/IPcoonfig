@@ -2,10 +2,14 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { m, useReducedMotion, useSpring } from "motion-v";
 import type { MotionValue } from "motion-v";
-import type { IpInfo } from "../lib/types";
+import type { IpInfo, RegistryInfo } from "../lib/types";
 import SecurityTable from "./SecurityTable.vue";
 
-const props = defineProps<{ info: IpInfo; streetAddress: string | null }>();
+const props = defineProps<{
+  info: IpInfo;
+  streetAddress: string | null;
+  registry: RegistryInfo | null;
+}>();
 
 const reduced = useReducedMotion();
 const copied = ref("");
@@ -87,6 +91,14 @@ const coords = computed(() => {
   const { lat, lng } = props.info;
   if (lat === undefined || lng === undefined) return null;
   return `${lng}, ${lat}`;
+});
+
+/** 多源归属对照：仅当各源国家标注存在差异时展示 */
+const diverseSources = computed(() => {
+  const s = props.info.sources;
+  if (!s || s.length < 2) return null;
+  const uniq = new Set(s.map((x) => x.country).filter(Boolean));
+  return uniq.size >= 2 ? s : null;
 });
 
 const sourceLabel = computed(() => {
@@ -225,22 +237,17 @@ function copyAll() {
         <span class="risk-badge" :class="risk.cls">{{ risk.text }}</span>
       </div>
 
+      <div class="section-label">地理信息</div>
       <div class="info-list">
         <m.div class="info-row" v-bind="row(0.02)">
           <span class="info-label">归属地</span>
           <span class="info-value">{{ region }}</span>
         </m.div>
-        <m.div v-if="info.asn" class="info-row" v-bind="row(0.04)">
-          <span class="info-label">ASN</span>
-          <span class="info-value mono">{{ info.asn }}</span>
-        </m.div>
-        <m.div
-          v-if="info.asnOwner || info.isp"
-          class="info-row"
-          v-bind="row(0.06)"
-        >
-          <span class="info-label">运营商</span>
-          <span class="info-value">{{ info.asnOwner || info.isp }}</span>
+        <m.div v-if="info.continent" class="info-row" v-bind="row(0.03)">
+          <span class="info-label">所在洲</span>
+          <span class="info-value"
+            >{{ info.flag ? info.flag + " " : "" }}{{ info.continent }}</span
+          >
         </m.div>
         <m.div v-if="coords" class="info-row" v-bind="row(0.08)">
           <span class="info-label">经纬度</span>
@@ -266,6 +273,75 @@ function copyAll() {
             }}<span class="value-dim">（OSM 反向地理编码）</span></span
           >
         </m.div>
+        <m.div v-if="info.timezone" class="info-row" v-bind="row(0.11)">
+          <span class="info-label">时区</span>
+          <span class="info-value mono">{{ info.timezone }}</span>
+        </m.div>
+      </div>
+
+      <div class="section-label">网络信息</div>
+      <div class="info-list">
+        <m.div v-if="info.asn" class="info-row" v-bind="row(0.04)">
+          <span class="info-label">ASN</span>
+          <span class="info-value mono">{{ info.asn }}</span>
+        </m.div>
+        <m.div
+          v-if="info.asnOwner || info.isp"
+          class="info-row"
+          v-bind="row(0.06)"
+        >
+          <span class="info-label">运营商</span>
+          <span class="info-value">{{ info.asnOwner || info.isp }}</span>
+        </m.div>
+        <m.div v-if="diverseSources" class="info-row" v-bind="row(0.07)">
+          <span class="info-label">多源归属</span>
+          <span class="info-value">{{
+            diverseSources.map((s) => `${s.source}：${s.country}`).join(" / ")
+          }}</span>
+        </m.div>
+      </div>
+
+      <div v-if="registry" class="registry-block">
+        <div class="security-head">
+          <span class="eyebrow">Registry</span>
+          <span class="source-chip">{{ registry.rir }}</span>
+        </div>
+        <div class="info-list">
+          <m.div
+            v-if="registry.name || registry.handle"
+            class="info-row"
+            v-bind="row(0.12)"
+          >
+            <span class="info-label">登记</span>
+            <span class="info-value">{{
+              [registry.name, registry.handle].filter(Boolean).join(" · ")
+            }}</span>
+          </m.div>
+          <m.div v-if="registry.range" class="info-row" v-bind="row(0.13)">
+            <span class="info-label">网段</span>
+            <span class="info-value mono">{{ registry.range }}</span>
+          </m.div>
+          <m.div
+            v-if="registry.originAsns?.length"
+            class="info-row"
+            v-bind="row(0.14)"
+          >
+            <span class="info-label">BGP 起源</span>
+            <span class="info-value mono">{{
+              registry.originAsns
+                .map((a) => `AS${a.asn}${a.holder ? ` ${a.holder}` : ""}`)
+                .join(" / ")
+            }}</span>
+          </m.div>
+          <m.div v-if="registry.abuseEmail" class="info-row" v-bind="row(0.15)">
+            <span class="info-label">滥用联系</span>
+            <span class="info-value mono">{{ registry.abuseEmail }}</span>
+          </m.div>
+          <m.div v-if="registry.status" class="info-row" v-bind="row(0.16)">
+            <span class="info-label">登记状态</span>
+            <span class="info-value">{{ registry.status }}</span>
+          </m.div>
+        </div>
       </div>
 
       <div class="notes">
