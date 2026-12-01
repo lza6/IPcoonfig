@@ -169,3 +169,4 @@
 | test_ledger.md / .agent/memory/tested-scope.md / workflow_status.md / AGENTS.md / CLAUDE.md | 断言数 44→45；仅改 `*.test.ts` 的验证规则细化 |
 
 - 背景：两项 P1（localStorage 防护、超时/网络错误降级）实际已在 `9930efd` 修复并有验收用例，本次仅补超时分支用例并复核台账。
+- 同批 P1-4 + P2 七项复核：截图目录（`.verify/shots` + `SCREENSHOT_DIR`）、输入宽松规范化、两处 ipwho `res.ok`、启动.bat HTTP 探测、复制 `aria-live`、错误条重试、6 条 preconnect、IPv6 实测（antping 支持）——全部已在 `9930efd` 实现；本轮补 verified-scope 记录与 E2E 双跑证据。

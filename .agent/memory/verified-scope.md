@@ -1,23 +1,26 @@
 # verified-scope.md — 已验证范围（附命令与结果）
 
-> 时间戳：2026-12-02（v3.1.0 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
+> 时间戳：2026-12-02（v3.1.2 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
 
 | 验证项 | 命令 | 结果 |
 |---|---|---|
 | Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
-| 单元/夹具 | `npm run test:coverage` | 40/40；lines 96.8% / functions 95.65% / branches 80.14%（阈值 90/90/80） |
-| 构建 | `npm run build` | 绿；初始 JS gzip 98.75 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
-| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 81/81，exit 0 |
+| 单元/夹具 | `npm run test:coverage` | 45/45；lines 96.55% / functions 91.83% / branches 80.57%（阈值 90/90/80） |
+| 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
+| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 81/81，exit 0（v3.1.2 连跑两次均绿） |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（模拟 CI 路径） |
-| E2E（GitHub Actions） | run 46728891136 e2e job | success；81/81（Ubuntu + `vite preview` + 预装 Chrome） |
+| E2E（GitHub Actions） | run 46736167346 / 46744729033 e2e job | success；81/81（Ubuntu + `vite preview` + 预装 Chrome） |
+| E2E 截图目录 | 连跑两次 + `git status` | 截图写 `.verify/shots/`（gitignored，SCREENSHOT_DIR 可覆盖）；git 无截图类 diff |
+| IPv6 实测 | 真实查询 `2400:3200::1` | antping 返回 浙江/杭州/阿里云 AS45102 |
+| 域名实测 | 真实查询 `example.com` | antping 解析 172.66.147.243，Cloudflare ASN13335 |
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
 | Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s |
 | 压测 | `node .verify/load-probe.mjs` | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err（20 并发 ×8s） |
 | 线上 E2E | `node .verify/online-check.mjs` | 7/7（https://lza6.github.io/IPcoonfig/） |
 | 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
-| Pages 部署 | `gh run view 46728861651` / `46730075631` | success |
-| Release | `gh release view v3.1.0` | tag v3.1.0 = b2e08b1；release 可访问 |
+| Pages 部署 | `gh run view 46728861651` / `46730075631` / `46736132739` / `46744676872` | 均 success |
+| Release | `gh release view v3.1.1` | tag v3.1.1 = 56593da；release 可访问 |
 
 ## E2E 覆盖分组（81 项）
 

@@ -230,3 +230,38 @@
 | P1-1 safeStorage 内存镜像 | 已闭环（9930efd） | ipQuery.ts `readCachedToken`/`writeCachedToken`（try/catch + memToken）；用例「localStorage 抛错时仍能从内存 token 完成 antping 查询」 |
 | P1-2 超时/网络错误直接降级 | 已闭环（9930efd）；本次补齐超时用例 | ipQuery.ts `TimeoutError \|\| TypeError` 短路；用例「网络 TypeError 直接降级」「超时直接降级」（本次 +1） |
 | 验证 | 45/45；lint/typecheck 绿 | `npm run test:coverage`（lines 96.55 / func 91.83 / branch 80.57）；仅测试文件变更不改 dist，E2E 沿用 80d7931 的 81/81 |
+
+## P1-4 / P2 复核对账（2026-12-02）
+
+> 复核对象：P1-4（E2E 截图直写 docs）+ P2 七项。逐项核对现状，全部已在 `9930efd`（v3.1.0）实现；唯一缺口是 verified-scope 缺 IPv6 实测记录，已补。
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| P1-4 截图目录 | 已闭环（9930efd） | verify-ui.mjs:11 默认 `.verify/shots`、`SCREENSHOT_DIR` 可覆盖；`.gitignore` 含 `.verify/shots/`；连跑两次 E2E 后 git 无截图类 diff |
+| P2-1 输入校验 | 已闭环 | SearchBar.vue:89-95 宽松规范化（URL→hostname，拒空白/路径/超长） |
+| P2-2 res.ok | 已闭环 | ipQuery.ts:144 / :417 两处 ipwho 分支均带状态码抛错 |
+| P2-3 启动探测 | 已闭环 | 启动.bat:28-29 已去除 netstat，统一 HTTP 200 探测 |
+| P2-4 复制 aria | 已闭环 | ResultPanel.vue:220 `role="status" aria-live="polite"`；style.css:1085 `.sr-only` |
+| P2-5 重试入口 | 已闭环 | App.vue:61 `lastTarget`、:173 `retry()`、:264 错误条按钮（无 target 隐藏） |
+| P2-6 preconnect | 已闭环 | index.html 6 条（antping / ipv4.antping / ip.net.coffee / ipwho.is / nominatim / tile） |
+| P2-7 IPv6 | 已闭环；本次补记录 | 实测 `2400:3200::1` → antping 浙江/杭州/阿里云 AS45102；`example.com` → Cloudflare ASN13335；已写入 verified-scope.md |
+
+## v3.1.2（2026-12-02）：超时降级用例与复核台账
+
+> 无运行时变更：tag v3.1.1 后仅 `*.test.ts` 与文档变更，dist 逐字节一致（`git diff 56593da..HEAD -- src content index.html vite.config.ts public package.json package-lock.json` 仅 `ipQuery.test.ts`）。
+
+| ID | 目标 | 状态 | 证据 |
+|---|---|---|---|
+| Y1 | TimeoutError 降级用例 + 突变验证（删短路条件→用例变红，恢复→绿） | Done | ipQuery.test.ts；突变实测 1 failed → 恢复 23/23 |
+| Y2 | P1 / P1-4 / P2 复核（八项均为 v3.1.0 已实现） | Done | 上两节复核表；verified-scope 补 IPv6/域名/截图目录记录 |
+| Y3 | 独立 reviewer 只读复核 | Done | Approve；2 P2 + 1 P3 已处置（policy 豁免同步、release notes 悬空引用消除、DOMException message 对齐运行时） |
+| Y4 | 发布 v3.1.2 + 部署 + 线上验证 | 回填 | CI run（回填）；Deploy run（回填）；online-check（回填）；tag/release（回填） |
+
+### 验证日志（实测）
+
+| 命令 | 结果 |
+|---|---|
+| `npm run test:coverage` | 45/45；lines 96.55% / functions 91.83% / branches 80.57% |
+| `npm run lint` / `npm run typecheck` | 绿 |
+| `node .verify/verify-ui.mjs` ×2（本地 dev） | 81/81 ×2；截图落 `.verify/shots/`，git 无截图类 diff |
+| CI run 46744729033（4c4fb7c，Ubuntu） | quality / build / test / security / e2e 5/5；e2e 81/81 |

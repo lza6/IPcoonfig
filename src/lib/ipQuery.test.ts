@@ -475,7 +475,10 @@ describe("queryIp 多主源", () => {
         return { code: 200, data: "tok" };
       }
       if (url.includes("/ping/getIpAddress"))
-        throw new DOMException("The operation timed out.", "TimeoutError");
+        throw new DOMException(
+          "The operation was aborted due to timeout.",
+          "TimeoutError",
+        );
       if (url.includes("ip.net.coffee")) throw new Error("down");
       if (url.includes("ipwho.is"))
         return { success: true, ip: "1.2.3.4", country: "中国" };

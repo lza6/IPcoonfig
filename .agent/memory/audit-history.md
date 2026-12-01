@@ -69,3 +69,4 @@
 - 用户提交的 P1-1/P1-2 审计基于 v3.0.0 代码；核对确认 `9930efd`（v3.1.0 批次 1）已实现 safeStorage 内存镜像与 `TimeoutError || TypeError` 短路，对应验收用例已在 `ipQuery.test.ts` 且通过。
 - 真实缺口：`TimeoutError` 分支无测试钉住（全仓库仅源码引用）→ 补 1 项（DOMException TimeoutError → 不重试 token，直接降级 ipwho.is）；45/45，覆盖率不变。
 - 仅测试文件变更：lint、typecheck、test:coverage 实跑；dist 不变未重跑 build/E2E（沿用同 HEAD 前次 81/81）。
+- 同日 P1-4 / P2 批复核（截图目录、输入校验、res.ok、启动探测、复制 aria、重试、preconnect、IPv6）：八项均为 `9930efd` 已实现；E2E 连跑两次 git 无截图 diff；补 verified-scope 的 IPv6 / 域名 / 截图目录记录。

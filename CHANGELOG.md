@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.1.2] - 2026-12-02
+
+### 测试
+
+- 补 antping `TimeoutError` 降级用例：超时不强刷 token、直接降级兜底源（此前仅 TypeError 分支有用例）；Vitest 44→45
+- 突变验证：删除 `ipQuery.ts` 的 TimeoutError 短路条件后该用例失败，断言可证伪
+
+### 文档与台账
+
+- test_ledger / workflow_status / tested-scope / audit-history / change-index / AGENTS.md / CLAUDE.md 断言数同步 44→45
+- tested-scope 失效条件细化：仅改 `*.test.ts` 时跑 test + lint + typecheck（测试文件不进入构建产物）
+- P1-4 / P2 八项复核：均为 v3.1.0 已实现（截图目录 `.verify/shots` + `SCREENSHOT_DIR`、输入宽松规范化、ipwho `res.ok`、启动 HTTP 探测、复制 `aria-live`、错误条重试、preconnect、IPv6 实测）；补 verified-scope 的 IPv6 / 域名 / 截图目录记录
+
 ## [3.1.1] - 2026-12-02
 
 ### 修复与测试
