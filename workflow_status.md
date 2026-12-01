@@ -220,3 +220,13 @@
 - 归档目录：`docs/archive/plans/20261202/`；manifest 含逐组任务台账、删除清单、哈希核对与回滚命令。
 - 删除前置条件全部满足；原文件已 `git rm`，归档副本与原文 SHA-256 一致。
 - 长期维护项（Search Console 季度复核、依赖升级窗口）已先转移到 `.agent/memory/known-issues.md`，不随计划文档丢失。
+
+## P1 复核（2026-12-02 05:05）
+
+> 复核对象：用户提交的 P1-1（localStorage 无防护）与 P1-2（降级语义不完整）。两项审计描述的是 v3.0.0 代码；`9930efd`（v3.1.0 批次 1）已实现修复，对应验收用例已在 `src/lib/ipQuery.test.ts`。
+
+| 项 | 结论 | 证据 |
+|---|---|---|
+| P1-1 safeStorage 内存镜像 | 已闭环（9930efd） | ipQuery.ts `readCachedToken`/`writeCachedToken`（try/catch + memToken）；用例「localStorage 抛错时仍能从内存 token 完成 antping 查询」 |
+| P1-2 超时/网络错误直接降级 | 已闭环（9930efd）；本次补齐超时用例 | ipQuery.ts `TimeoutError \|\| TypeError` 短路；用例「网络 TypeError 直接降级」「超时直接降级」（本次 +1） |
+| 验证 | 45/45；lint/typecheck 绿 | `npm run test:coverage`（lines 96.55 / func 91.83 / branch 80.57）；仅测试文件变更不改 dist，E2E 沿用 80d7931 的 81/81 |

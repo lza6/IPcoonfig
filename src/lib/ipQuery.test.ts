@@ -466,6 +466,28 @@ describe("queryIp 多主源", () => {
     expect(tokenCalls).toBe(1);
   });
 
+  it("antping 超时直接降级，不重试 token", async () => {
+    vi.resetModules();
+    let tokenCalls = 0;
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) {
+        tokenCalls++;
+        return { code: 200, data: "tok" };
+      }
+      if (url.includes("/ping/getIpAddress"))
+        throw new DOMException("The operation timed out.", "TimeoutError");
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      if (url.includes("ipwho.is"))
+        return { success: true, ip: "1.2.3.4", country: "中国" };
+      if (url.includes("ip-api.com")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const fresh = await import("./ipQuery");
+    const info = await fresh.queryIp("1.2.3.4");
+    expect(info.source).toBe("ipwho.is");
+    expect(tokenCalls).toBe(1);
+  });
+
   it("ipwho.is HTTP 500 返回可读错误", async () => {
     vi.resetModules();
     stubFetch((url) => {

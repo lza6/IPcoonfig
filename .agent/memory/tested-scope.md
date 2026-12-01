@@ -4,6 +4,8 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 05:05 | 单元/夹具 45 项（+antping 超时降级用例） | `npm run test:coverage` | 45/45；lines 96.55% / functions 91.83% / branches 80.57% |
+| 2026-12-02 05:05 | lint + typecheck | `npm run lint` / `npm run typecheck` | 绿 |
 | 2026-12-02 04:08 | 单元/夹具 44 项 + 覆盖率 | `npm run test:coverage` | 44/44；lines 96.55% / functions 91.83% / branches 80.57% |
 | 2026-12-02 04:10 | 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB |
 | 2026-12-02 04:12 | E2E 81 项（vite preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81，exit 0 |
@@ -29,7 +31,7 @@
 
 ## 失效条件（重跑触发）
 
-- 修改 `src/` 任何文件 → lint + typecheck + test + build + 全量 E2E
+- 修改 `src/` 非测试文件 → lint + typecheck + test + build + 全量 E2E；仅改 `*.test.ts` → test + lint + typecheck
 - 修改 `.verify/*.mjs` → 重跑对应脚本（E2E 脚本自身连跑两次防 flaky）
 - 修改 `vite.config` / workflow → build，push 后看 Actions；CI 在 main 需手动 dispatch
 - 修改 `content/site.json` → build + seo-check + E2E FAQ/JSON-LD 断言

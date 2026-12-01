@@ -160,3 +160,12 @@
 | 参考的结果计划指南.md | 保留：Phase A 参考分析 A4-A7 未闭环，未跟踪，用户参考材料 |
 | .agent/memory/known-issues.md | 承接 Search Console 季度复核与依赖升级窗口两项长期维护 |
 | .agent/skills/plan-doc-audit.md | 补充 2026-12-02 实战记录 |
+
+## P1 复核（2026-12-02）
+
+| 文件 | 变更 |
+|---|---|
+| src/lib/ipQuery.test.ts | +1 超时降级用例（DOMException TimeoutError，token 只取 1 次，降级 ipwho.is）→ 45 单测 |
+| test_ledger.md / .agent/memory/tested-scope.md / workflow_status.md / AGENTS.md / CLAUDE.md | 断言数 44→45；仅改 `*.test.ts` 的验证规则细化 |
+
+- 背景：两项 P1（localStorage 防护、超时/网络错误降级）实际已在 `9930efd` 修复并有验收用例，本次仅补超时分支用例并复核台账。

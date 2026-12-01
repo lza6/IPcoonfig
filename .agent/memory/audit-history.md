@@ -63,3 +63,9 @@
 - 长期维护项（Search Console 季度复核、依赖升级窗口）先转入 known-issues 再删计划。
 - 2026-12-02 用户点名要求恢复 v3 计划：从归档原样放回 `计划书/`，文件头标注「已实施、当前基线 v3.1.1、非待执行任务卡」；归档副本保留，`下一步改进指南.md` 仍在归档目录。
 - 2026-12-02 用户确认全部完成后要求删除：v3 计划已再次 `git rm`，`计划书/` 清空，归档副本（3916E557…）保留。
+
+### 2026-12-02 · P1 复核（localStorage 防护 / 降级语义）
+
+- 用户提交的 P1-1/P1-2 审计基于 v3.0.0 代码；核对确认 `9930efd`（v3.1.0 批次 1）已实现 safeStorage 内存镜像与 `TimeoutError || TypeError` 短路，对应验收用例已在 `ipQuery.test.ts` 且通过。
+- 真实缺口：`TimeoutError` 分支无测试钉住（全仓库仅源码引用）→ 补 1 项（DOMException TimeoutError → 不重试 token，直接降级 ipwho.is）；45/45，覆盖率不变。
+- 仅测试文件变更：lint、typecheck、test:coverage 实跑；dist 不变未重跑 build/E2E（沿用同 HEAD 前次 81/81）。
