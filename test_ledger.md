@@ -114,7 +114,9 @@
 - GitHub Pages 项目页无法控制域名根 robots.txt；子路径 robots.txt 仅服务审计与子路径。
 - 本地 Lighthouse/压测不代表 GitHub Pages CDN 与真机 GPU 表现。
 
-## v3.1.0 验证记录（2026-12-02）
+## v3.1.x 验证记录（2026-12-02；当前基线 v3.1.1）
+
+> v3.1.0 发布时单测为 40/40（lines 96.8 / func 95.65 / branch 80.14）；v3.1.1 新增 `runBatch` 4 项后为下表数值。
 
 ### 新增接缝
 

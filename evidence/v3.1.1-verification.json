@@ -18,6 +18,7 @@
   "deploy": {
     "commit": "56593da",
     "pages_run": "https://github.com/lza6/IPcoonfig/actions/runs/46736132739",
+    "pages_docs_run": "https://github.com/lza6/IPcoonfig/actions/runs/46737874348",
     "ci_run": "https://github.com/lza6/IPcoonfig/actions/runs/46736167346",
     "release": "https://github.com/lza6/IPcoonfig/releases/tag/v3.1.1",
     "url": "https://lza6.github.io/IPcoonfig/"

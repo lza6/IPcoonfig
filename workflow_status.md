@@ -203,3 +203,4 @@
 | 2026-12-02 04:17 | Pages 部署 | run 46736132739 success |
 | 2026-12-02 04:18 | `node .verify/online-check.mjs` | 线上 7/7；静态资产均 200 |
 | 2026-12-02 04:20 | tag + release | v3.1.1（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.1） |
+| 2026-12-02 04:24 | 文档回填部署 | run 46737874348 success（dist 与 56593da 相同） |
