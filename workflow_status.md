@@ -1,7 +1,7 @@
 # workflow_status.md — IPcoonfig 交付看板
 
-> 更新：2026-12-01 · 任务：界面重构 v2 全流程闭环（E2E 验收 + 审查 + 发布部署）
-> 状态复核：2026-12-01 晚 · T3/T6/T7/T9 按实际完成闭环（证据见各行）
+> 更新：2026-12-02 · 最新：v3.1.1 终局审计补丁已发布（历史任务保留在下文）
+> 状态复核：2026-12-02 · v3.0/v3.1/v3.1.1 均按证据闭环
 
 ## 任务契约
 
@@ -173,3 +173,33 @@
 | 2026-12-02 03:40 | GitHub Actions CI（main, b2e08b1） | run 46728891136：quality/build/test/security/e2e 5/5 success（E2E 81/81，Ubuntu preview） |
 | 2026-12-02 03:41 | `git push origin v3.1.0` + `gh release create` | tag/release v3.1.0 发布 |
 | 2026-12-02 03:42 | `node .verify/online-check.mjs` | 线上 7/7；sitemap 242B / robots 78B / og.png 291,059B / qqwry.dat 27,579,273B 均 200 |
+
+## v3.1.1（2026-12-02）：终局审计补丁
+
+> 触发：v3.1.0 发布后主控终局审计；reviewer 第 1 轮 Request Changes（5 项 Required，无 P0/P1 运行故障）。
+
+| ID | 目标 | 角色 | 状态 | 证据 |
+|---|---|---|---|---|
+| X1 | 事实基线与文档审计（AGENTS/CLAUDE、README、policy、ci-cd、隐私文案） | 主控 | Done | 56593da；audit-history |
+| X2 | 批量语义可证伪：runBatch + 4 单测 | 主控 | Done | batch.ts / batch.test.ts；44/44 |
+| X3 | CSV 下载时序（Safari/Firefox） | 主控 | Done | BatchPanel revoke 延迟 1s |
+| X4 | 台账校正（68→81、无测试框架、待提交、截图路径） | 主控 | Done | test_ledger / change-index / known-issues |
+| X5 | 记忆 7 文件 + 技能 3 件同步 | 主控 | Done | .agent/memory / .agent/skills / tested-scope |
+| X6 | 三轮独立审查 | reviewer（只读） | Done | R1 Request Changes（5）→ R2 Request Changes（2）→ R3 Approve |
+| X7 | 发布 v3.1.1 + CI + 部署 + 线上 | 主控 | Done | tag 56593da；CI 46736167346 5/5；Pages 46736132739；线上 7/7 |
+| X8 | HTML 报告 + 测验 | 主控 | Done | reports/change-report-2026-12-02-v3.1.1.html（10/10） |
+
+### v3.1.1 验证日志（实测）
+
+| 时间 | 命令 | 结果 |
+|---|---|---|
+| 2026-12-02 04:08 | `npm run test:coverage` | 44/44；lines 96.55% / func 91.83% / branch 80.57% |
+| 2026-12-02 04:10 | `npm run build` | 初始 JS gzip 98.87 kB；CSS 14.26 kB |
+| 2026-12-02 04:12 | preview E2E | 81/81 |
+| 2026-12-02 04:12 | `node .verify/seo-check.mjs` | 16/16 |
+| 2026-12-02 04:13 | Lighthouse preview | 92 / 100 / 100；CLS 0；LCP 3.2s |
+| 2026-12-02 04:13 | `node .verify/load-probe.mjs` | index 2596.6 QPS / P95 10.56ms；bundle 706.6 QPS / P95 31.53ms；0 err |
+| 2026-12-02 04:16 | GitHub Actions CI（main, 56593da） | run 46736167346：5/5 success（e2e 81/81） |
+| 2026-12-02 04:17 | Pages 部署 | run 46736132739 success |
+| 2026-12-02 04:18 | `node .verify/online-check.mjs` | 线上 7/7；静态资产均 200 |
+| 2026-12-02 04:20 | tag + release | v3.1.1（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.1） |

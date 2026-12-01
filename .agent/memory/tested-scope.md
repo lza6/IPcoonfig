@@ -1,20 +1,36 @@
 # tested-scope.md — 测试范围与时间戳
 
-> 避免重复跑同一个验证；代码相关变更后对应行需重跑。
+> 避免重复跑同一个验证；代码相关变更后对应行需重跑。当前基线：v3.1.1（56593da）。
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
-| 2026-12-01 | 全量 E2E 54 断言（改进批后，含 Esc 清空 / 聚焦） | `node .verify/verify-ui.mjs` | 54/54，exit 0 |
-| 2026-12-01 | 全量 E2E 52 断言（v2.0.0 发布版） | `node .verify/verify-ui.mjs` | 52/52 |
-| 2026-12-01 | 线上 7 断言 | `node .verify/online-check.mjs` | 7/7（v2.0.0 部署后） |
-| 2026-12-01 | 构建 | `npm run build` | 绿（最终版 911ms） |
-| 2026-12-01 | 类型检查 | `npx vue-tsc -b --force` | exit 0（复验员独立执行） |
-| 2026-12-01 | 压测 | `node .verify/load-probe.mjs` | 2584 / 532 QPS，0 错误（v2.0.0 基线） |
-| 2026-12-01 | Actions 部署 | `gh run view <id>` | 每次 push 后 run success |
+| 2026-12-02 04:08 | 单元/夹具 44 项 + 覆盖率 | `npm run test:coverage` | 44/44；lines 96.55% / functions 91.83% / branches 80.57% |
+| 2026-12-02 04:10 | 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB |
+| 2026-12-02 04:12 | E2E 81 项（vite preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81，exit 0 |
+| 2026-12-02 04:12 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
+| 2026-12-02 04:13 | Lighthouse（preview） | `npx lighthouse ...` | 92 / 100 / 100；CLS 0；LCP 3.2s |
+| 2026-12-02 04:13 | 压测 | `node .verify/load-probe.mjs` | index 2596.6 QPS；bundle 706.6 QPS；0 err |
+| 2026-12-02 04:16 | CI（main, 56593da） | `gh run watch 46736167346` | 5/5 success（e2e 81/81） |
+| 2026-12-02 04:17 | Pages 部署 | `gh run view 46736132739` | success |
+| 2026-12-02 04:18 | 线上 7 项 + 资产 | `node .verify/online-check.mjs` + `curl -sI` | 7/7；sitemap/robots/og/qqwry.dat 均 200 |
+| 2026-12-02 04:19 | Release | `gh release view v3.1.1` | tag v3.1.1 = 56593da |
+
+## 历史（v3.0 / v3.1.0，已归档）
+
+| 时间 | 范围 | 结果 |
+|---|---|---|
+| 2026-12-02 03:05 | v3.1.0 单元/覆盖率 | 40/40；96.8 / 95.65 / 80.14 |
+| 2026-12-02 03:06 | v3.1.0 E2E（dev） | 81/81 |
+| 2026-12-02 03:07 | v3.1.0 构建 | 98.75 kB gzip |
+| 2026-12-02 03:08 | v3.1.0 Lighthouse / 压测 | 90/100/100；1487.5 / 524.1 QPS |
+| 2026-12-02 03:40 | v3.1.0 CI（main） | run 46728891136 5/5 |
+| 2026-12-02 03:41 | v3.1.0 部署 + 线上 | run 46728861651；7/7 |
+| 2026-12-02 01:13 | v3.0.0 E2E / SEO | 68/68；16/16 |
 
 ## 失效条件（重跑触发）
 
-- 修改 src/ 任何文件 → 重跑 build + E2E
-- 修改 .verify/*.mjs → 重跑对应脚本
-- 修改 vite.config / workflow → 重跑 build，push 后看 run
+- 修改 `src/` 任何文件 → lint + typecheck + test + build + 全量 E2E
+- 修改 `.verify/*.mjs` → 重跑对应脚本（E2E 脚本自身连跑两次防 flaky）
+- 修改 `vite.config` / workflow → build，push 后看 Actions；CI 在 main 需手动 dispatch
+- 修改 `content/site.json` → build + seo-check + E2E FAQ/JSON-LD 断言
 - 仅改文档 → 无需重跑

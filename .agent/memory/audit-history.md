@@ -47,3 +47,10 @@
 1. 设备能力探测不要用媒体查询跨平台判定，用事件自身属性（pointerType）；E2E 的 3D/spring 断言必须滚动就位并轮询，固定 sleep 在慢 runner 上会假阴性。
 2. 发布后要单独审计「文档 / 台账 / 记忆」这一层：代码不变，它们也会过时。
 3. `ci.yml` 若 `branches-ignore: [main]`，默认分支必须 `gh workflow run ci.yml --ref main` 实跑一次才算留档。
+
+### 2026-12-02 · v3.1.1 补丁审计（三轮）
+
+- reviewer 第 1 轮 Request Changes：5 项 Required（test_ledger 68/无测试框架、known-issues 截图路径、change-index 待提交、policy 批量覆盖声明超出实际断言）。
+- 修复：批量循环抽成 `runBatch` + 4 项语义单测（44 单测）；CSV revoke 延迟 1s；隐私文案同源加载；台账与记忆全量校正。
+- 第 2 轮 Request Changes：AGENTS/CLAUDE 仍写 v3.1.0/40；tested-scope 未随提交入库。修复后第 3 轮 Approve，无未闭环项。
+- 发布 v3.1.1（56593da）：CI 46736167346 5/5；Pages 46736132739；线上 7/7；Lighthouse 92/100/100。

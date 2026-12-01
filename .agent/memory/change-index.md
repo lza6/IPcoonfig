@@ -115,3 +115,37 @@
 - CI：run 46728891136 5/5 success；e2e 在 Ubuntu + vite preview 上 81/81
 - 部署：Pages run 46728861651（b2e08b1）success；线上 online-check 7/7，sitemap/robots/og/qqwry.dat 均 200
 - 回滚点: 43b532e（v3.0.0 文档回填）/ b8b9d5c（v3.0.0 代码）
+
+## v3.1.1（2026-12-02）
+
+> 基线 v3.1.0 `b2e08b1` → v3.1.1 `56593da`
+
+### 代码与测试
+
+| 文件 | 变更 |
+|---|---|
+| src/lib/batch.ts | 新增 `runBatch`：顺序执行、条间隔、连续失败停止、取消；依赖注入可单测 |
+| src/lib/batch.test.ts | +4 语义测试（500ms 间隔 / 3 连败停 / 成功重置 / 取消）→ 44 单测 |
+| src/components/BatchPanel.vue | 调用 runBatch；CSV `revokeObjectURL` 延迟 1s（Safari/Firefox 时序） |
+| content/site.json / README.md / docs/qqwry-dat.md | 离线库隐私文案改为「同源加载，不向第三方发送目标 IP」 |
+| package.json / package-lock.json | 3.1.1；描述补双主源与离线兜底 |
+| docs/ci-cd.md | production 审批门实际状态、CI 图补 e2e、分支模型注明仅 main |
+
+### 台账与沉淀
+
+| 文件 | 变更 |
+|---|---|
+| test_ledger.md | 68→81 断言；删除「项目无测试框架」；批量接缝证据改为 runBatch 单测 |
+| policy.md | 批量覆盖声明与真实测试对齐 |
+| .agent/memory/audit-history / verified-scope / tested-scope / known-issues / optimization-log / decisions | 同步 v3.0/v3.1/v3.1.1 事实；D22-D27 |
+| .agent/skills/release-checklist / verification-matrix / code-review-checklist | v3.1.x 流程与坑位 |
+| AGENTS.md / CLAUDE.md | 本机入口按 v3.1 基线重建（gitignored） |
+| reports/change-report-2026-12-02-v3.1.1.html | 审计报告 + 10 题测验（10/10） |
+
+### 发布
+
+- 提交：56593da
+- tag/release: v3.1.1（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.1）
+- CI：run 46736167346 5/5 success；e2e 81/81
+- 部署：Pages run 46736132739 success；线上 online-check 7/7，静态资产均 200
+- 回滚点: b2e08b1（v3.1.0）
