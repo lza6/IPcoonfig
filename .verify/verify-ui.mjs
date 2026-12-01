@@ -148,6 +148,10 @@ async function main() {
   await send('Page.enable')
   await send('Runtime.enable')
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+  await send('Emulation.setEmulatedMedia', { features: [
+    { name: 'prefers-color-scheme', value: 'light' },
+    { name: 'prefers-reduced-motion', value: 'no-preference' },
+  ] })
 
   // ---- 1. desktop light, deep link query ----
   await send('Page.navigate', { url: `${BASE}/?ip=8.8.8.8` })
@@ -187,6 +191,52 @@ async function main() {
   const eyebrowText = await evalJs(`document.querySelector('.eyebrow')?.textContent`)
   assert('eyebrow 设备标签存在', eyebrowText && eyebrowText.length > 0, eyebrowText)
 
+  // ---- 1b. v3 动效 / 3D / SEO ----
+  const shellGone = await evalJs(`!document.querySelector('.seo-shell')`)
+  assert('静态 SEO 壳在 Vue 挂载后消失（无重复渲染）', shellGone)
+  const faqCount = await evalJs(`document.querySelectorAll('.faq-item').length`)
+  assert('可见 FAQ 条目 ≥ 4', faqCount >= 4, `items=${faqCount}`)
+  const jsonLd = await evalJs(`(() => {
+    const nodes = [...document.querySelectorAll('script[type="application/ld+json"]')]
+    return nodes.map((n) => { try { return JSON.parse(n.textContent) } catch { return null } }).filter(Boolean)
+  })()`)
+  const graphTypes = jsonLd.flatMap((d) => (d['@graph'] || [d]).map((x) => x['@type']))
+  assert('JSON-LD 含 WebApplication', graphTypes.includes('WebApplication'), graphTypes.join(','))
+  assert('JSON-LD 含 FAQPage', graphTypes.includes('FAQPage'), graphTypes.join(','))
+  const seoMeta = await evalJs(`(() => ({
+    canonical: document.querySelector('link[rel="canonical"]')?.href || '',
+    ogImage: document.querySelector('meta[property="og:image"]')?.content || '',
+    twitter: document.querySelector('meta[name="twitter:card"]')?.content || '',
+    robots: document.querySelector('meta[name="robots"]')?.content || '',
+  }))()`)
+  assert('canonical 指向站点根', /^https:\/\/lza6\.github\.io\/IPcoonfig\/$/.test(seoMeta.canonical), seoMeta.canonical)
+  assert('og:image 为绝对 URL', /^https:\/\/lza6\.github\.io\/IPcoonfig\/og\.png$/.test(seoMeta.ogImage), seoMeta.ogImage)
+  assert('twitter card 已配置', seoMeta.twitter === 'summary_large_image', seoMeta.twitter)
+  assert('robots meta 允许索引', seoMeta.robots === 'index, follow', seoMeta.robots)
+  const orbital = await evalJs(`!!document.querySelector('.orbital-plate')`)
+  assert('3D 轨道板已渲染', orbital)
+  const globe = await evalJs(`(() => {
+    const wrap = document.querySelector('.hero-globe')
+    if (!wrap) return null
+    const canvas = wrap.querySelector('canvas')
+    const fallback = wrap.querySelector('.globe-fallback')
+    return { canvas: !!canvas && getComputedStyle(canvas).display !== 'none', fallback: !!fallback }
+  })()`)
+  assert('点阵地球或静态回退已渲染', !!globe && (globe.canvas || globe.fallback), JSON.stringify(globe))
+  const tiltBefore = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
+  const tiltPos = await evalJs(`(() => {
+    const r = document.querySelector('.tilt-panel').getBoundingClientRect()
+    return { x: r.left + r.width * 0.82, y: r.top + r.height * 0.18 }
+  })()`)
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tiltPos.x, y: tiltPos.y })
+  await sleep(350)
+  const tiltAfter = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
+  assert('面板 3D 倾斜生效（真实鼠标移动）', /matrix3d/.test(tiltAfter) && tiltBefore !== tiltAfter, String(tiltAfter).slice(0, 70))
+  const sitemapRes = await fetch(`${BASE}/sitemap.xml`)
+  assert('sitemap.xml 可访问', sitemapRes.ok, `status=${sitemapRes.status}`)
+  const ogRes = await fetch(`${BASE}/og.png`)
+  assert('og.png 可访问', ogRes.ok, `status=${ogRes.status}`)
+
   // 切到 OSM 底图：真实鼠标路径（hover 展开图层控件 → 点击 OSM radio）。
   // 高德瓦片在 headless 下返回防盗链占位图，OSM 无限制，且顺带回归双底图切换。
   const togglePos = await evalJs(`(() => {
@@ -217,7 +267,7 @@ async function main() {
   await shot(join(shotsDir, 'desktop.png'))
 
   // ---- 2. desktop dark ----
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await sleep(900)
   const accentDark = await evalJs(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`)
   assert('暗色 accent = #ff8a3d', accentDark === '#ff8a3d', accentDark)
@@ -233,18 +283,18 @@ async function main() {
 
   // ---- 3. mobile light / dark ----
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true })
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await sleep(500)
   const overflow = await evalJs(`document.documentElement.scrollWidth <= window.innerWidth + 1`)
   assert('移动端无横向滚动', overflow, `scrollW=${await evalJs('document.documentElement.scrollWidth')}`)
   await shot(join(shotsDir, 'mobile.png'))
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await sleep(400)
   await shot(join(shotsDir, 'mobile-dark.png'))
 
   // ---- 4. error state (desktop light) ----
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await send('Page.navigate', { url: `${BASE}/?ip=%%%bad%%%` })
   await waitFor(`!!document.querySelector('.alert-error')`, 'error alert')
   await sleep(400)
@@ -277,7 +327,7 @@ async function main() {
 
   await send('Page.navigate', { url: `${BASE}/` })
   await waitFor(`!!document.querySelector('.search-input')`, 'fresh page')
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await sleep(400)
 
   // 键盘路径聚焦：页面初始焦点下按一次 Tab 应到达输入框
@@ -387,7 +437,7 @@ async function main() {
   }
   await contrastAudit('亮色')
   await tokenAudit('亮色')
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await sleep(500)
   await contrastAudit('暗色')
   await tokenAudit('暗色')
@@ -400,12 +450,18 @@ async function main() {
   await sleep(400)
   const motion = await evalJs(`(() => {
     const chip = document.querySelector('.chip')
-    const t = chip ? parseFloat(getComputedStyle(chip).transitionDuration) : 0
+    const t = chip ? parseFloat(getComputedStyle(chip).transitionDuration) : 1
     const anims = document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.effect?.getTiming?.().duration ?? 1e9)
-    return { transition: t, animCount: anims.length, maxAnim: Math.max(0, ...anims) }
+    return { hasChip: !!chip, transition: t, animCount: anims.length, maxAnim: Math.max(0, ...anims) }
   })()`)
-  assert('reduced-motion 下过渡 ≤ 0.05s', motion.transition <= 0.05, `transition=${motion.transition}s`)
+  assert('reduced-motion 下过渡 ≤ 0.05s', motion.hasChip && motion.transition <= 0.05, `chip=${motion.hasChip} transition=${motion.transition}s`)
   assert('reduced-motion 下运行中动画 ≤ 50ms', motion.maxAnim <= 50, `anims=${motion.animCount} max=${motion.maxAnim}ms`)
+  const globeOff = await evalJs(`(() => {
+    const canvas = document.querySelector('.hero-globe canvas')
+    const fallback = document.querySelector('.hero-globe .globe-fallback')
+    return (!canvas || getComputedStyle(canvas).display === 'none') && !!fallback
+  })()`)
+  assert('reduced-motion 下不渲染 WebGL 地球', globeOff)
   await send('Emulation.setEmulatedMedia', { features: [
     { name: 'prefers-color-scheme', value: 'light' },
     { name: 'prefers-reduced-motion', value: 'no-preference' },

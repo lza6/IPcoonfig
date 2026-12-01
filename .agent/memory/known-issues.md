@@ -16,11 +16,20 @@
 | 项 | 结论 |
 |---|---|
 | GoatCounter 轻量统计 | 以后（先有第二版功能再谈数据） |
-| Leaflet 懒加载 | 先测 LCP/TBT 基线再决定（拆包可能推迟首屏） |
+| Leaflet 懒加载 | 已在 v3.0.0 落地：MapView 异步 chunk + 同高占位，Lighthouse CLS 0 |
 | PWA 离线壳 | 以后（核心功能依赖外部 API，离线收益低） |
 | CSP meta | 以后，且必须与 E2E 同批上线（漏一个瓦片域=地图静默空白） |
-| 分享按钮 + og:image 静态图 | OG 基础标签已加；分享按钮与 1200×630 图随后 |
+| 分享按钮 + og:image 静态图 | v3.0.0 已加 1200×630 OG 图与 Twitter 卡；分享按钮仍未做 |
 | Referrer-Policy / WCAG AAA / 自建监控 | 明确不做（收益≈0 / 与层次感冲突 / 需服务端） |
+
+## v3.0.0 新增边界（2026-12-02）
+
+| 项 | 说明 |
+|---|---|
+| 项目页 robots.txt | GitHub Pages 项目页无法控制域名根 robots；`/IPcoonfig/robots.txt` 仅供审计/子路径，真实索引依赖 `meta robots` 与 Search Console |
+| 点阵地球 WebGL | ≥1100px 桌面指针设备且非 reduced-motion 才挂载；WebGL 失败回退静态 SVG；移动端不加载 |
+| 动效包体 | motion-v + LazyMotion 仍使初始 JS gzip ≈96 kB（基线 92.17 kB）；MapView 拆包抵消并降低首屏阻塞 |
+| 静态壳与页面 FAQ 双渲染路径 | 共用 `content/site.json` + E2E 防重复节点断言；改文案必须改该文件并重跑 seo-check |
 
 ## 环境限制
 

@@ -56,7 +56,7 @@
 | 30 | Esc 快捷键清空输入（isComposing 防护） | 交互 | pass |
 | 31 | `/` 快捷键从非输入焦点聚焦输入框 | 交互 | pass |
 
-套件当前共 54 项断言（上表 31 条为主干清单，其余为双主题对比度渲染/token 分组计数）。
+套件当前共 68 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条）。
 
 ## 对比度实测明细（最终值）
 
@@ -81,6 +81,37 @@
 | bundle.js (270KB) | 20 | 8.02s | 4,263 | 531.5 | 36.89ms | 47.37ms | 54.69ms | 0% |
 
 边界：本地静态服务数值仅作相对参考，不代表 GitHub Pages CDN 能力；未压测任何第三方接口（policy.md）。
+
+## v3.0.0 验证记录（2026-12-02）
+
+### 新增接缝
+
+| 接缝 | 模块 A | 模块 B | 契约描述 | 最后验证 | 状态 |
+|---|---|---|---|---|---|
+| 动效编排 | App.vue（LazyMotion/MotionConfig） | motion-v m 组件 | reducedMotion="user"；组件级 useReducedMotion 跳过 transform/opacity；E2E 断言运行中动画 ≤50ms | 2026-12-02 | locked |
+| 3D 交互 | OrbitalPlate / ResultPanel | 指针事件 | pointermove 弹簧视差；触屏/窄屏/reduced-motion 关闭；卸载移除监听 | 2026-12-02 | locked |
+| 点阵地球 | GlobeView | cobe 2.0.1 | ≥1100px 桌面懒加载；WebGL 失败回退 SVG；markers 随坐标更新；destroy 清理 | 2026-12-02 | locked |
+| SEO 静态壳 | vite.config.ts seoShell 插件 | content/site.json / FaqSection | 构建期注入 H1/FAQ/JSON-LD；Vue 挂载后整段替换；单一内容源 | 2026-12-02 | locked |
+| 地图懒加载 | App.vue defineAsyncComponent | MapView chunk | 初始占位与最终面板同高；CLS 0；E2E 等待瓦片加载 | 2026-12-02 | locked |
+
+### 断言与门禁（实测）
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| E2E | 68/68 | `.verify/verify-ui-result.json` |
+| SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
+| 单元/夹具测试 | 17/17（v3 范围） | `npx vitest run src/lib/geo.test.ts src/lib/ipQuery.test.ts` |
+| 覆盖率（v3 范围） | lines 85.82% / functions 100% / branches 64.86% | v8 coverage |
+| 构建体积 | 初始 JS gzip 95.99 kB；CSS 14.01 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
+| Lighthouse | Performance 93 / Accessibility 100 / SEO 100；CLS 0；LCP 3.06s | 本地 preview |
+| 压测 | index 2016.7 QPS / P95 18.55ms；bundle 582.9 QPS / P95 56.66ms；0 err | 20 并发 ×8s |
+| 依赖审计 | 0 high/critical（运行时） | 官方 registry |
+
+### v3 边界
+
+- cobe 地球只在 ≥1100px 桌面指针设备与无 reduced-motion 时挂载；移动端不加载。
+- GitHub Pages 项目页无法控制域名根 robots.txt；子路径 robots.txt 仅服务审计与子路径。
+- 本地 Lighthouse/压测不代表 GitHub Pages CDN 与真机 GPU 表现。
 
 ## 已知不覆盖（边界）
 

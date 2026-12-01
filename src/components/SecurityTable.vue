@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { SecurityEntry } from '../lib/types'
+import type { SecurityEntry } from "../lib/types";
 
-defineProps<{ entries: SecurityEntry[] }>()
+defineProps<{ entries: SecurityEntry[] }>();
 
 function yesNo(v?: boolean | null): string {
-  if (v === undefined || v === null) return '—'
-  return v ? '是' : '否'
+  if (v === undefined || v === null) return "—";
+  return v ? "是" : "否";
 }
 </script>
 
@@ -25,22 +25,37 @@ function yesNo(v?: boolean | null): string {
       <tr v-for="e in entries" :key="e.source">
         <td>{{ e.source }}</td>
         <td>
-          <span class="tag" :class="e.isProxy ? 'tag-bad' : 'tag-good'">{{ yesNo(e.isProxy) }}</span>
+          <span class="tag" :class="e.isProxy ? 'tag-bad' : 'tag-good'">{{
+            yesNo(e.isProxy)
+          }}</span>
         </td>
         <td>
-          <span class="tag" :class="e.isServer ? 'tag-bad' : 'tag-good'">{{ yesNo(e.isServer) }}</span>
+          <span class="tag" :class="e.isServer ? 'tag-bad' : 'tag-good'">{{
+            yesNo(e.isServer)
+          }}</span>
         </td>
         <td>
-          <span class="tag tag-muted">{{ e.ipType || '—' }}</span>
+          <span class="tag tag-muted">{{ e.ipType || "—" }}</span>
         </td>
         <td>
-          <span v-if="e.isAbuser === undefined || e.isAbuser === null" class="tag tag-muted">—</span>
-          <span v-else class="tag" :class="e.isAbuser ? 'tag-bad' : 'tag-good'">{{ yesNo(e.isAbuser) }}</span>
+          <span
+            v-if="e.isAbuser === undefined || e.isAbuser === null"
+            class="tag tag-muted"
+            >—</span
+          >
+          <span
+            v-else
+            class="tag"
+            :class="e.isAbuser ? 'tag-bad' : 'tag-good'"
+            >{{ yesNo(e.isAbuser) }}</span
+          >
         </td>
-        <td>{{ e.score ?? '—' }}</td>
+        <td>{{ e.score ?? "—" }}</td>
       </tr>
       <tr v-if="!entries.length">
-        <td colspan="6" style="color: var(--text-muted)">该数据源未返回安全分析</td>
+        <td colspan="6" style="color: var(--text-muted)">
+          该数据源未返回安全分析
+        </td>
       </tr>
     </tbody>
   </table>

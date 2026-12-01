@@ -2,7 +2,7 @@
   {
     "name": "地图瓦片已加载",
     "ok": true,
-    "detail": "tiles=8"
+    "detail": "tiles=6"
   },
   {
     "name": "深链查询出结果",
@@ -17,7 +17,7 @@
   {
     "name": "安全表有真实数据行(标签单元格)",
     "ok": true,
-    "detail": "tags=12"
+    "detail": "tags=16"
   },
   {
     "name": "地图 marker 已渲染",
@@ -58,6 +58,71 @@
     "name": "eyebrow 设备标签存在",
     "ok": true,
     "detail": "Position Report"
+  },
+  {
+    "name": "静态 SEO 壳在 Vue 挂载后消失（无重复渲染）",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "可见 FAQ 条目 ≥ 4",
+    "ok": true,
+    "detail": "items=6"
+  },
+  {
+    "name": "JSON-LD 含 WebApplication",
+    "ok": true,
+    "detail": "WebApplication,FAQPage"
+  },
+  {
+    "name": "JSON-LD 含 FAQPage",
+    "ok": true,
+    "detail": "WebApplication,FAQPage"
+  },
+  {
+    "name": "canonical 指向站点根",
+    "ok": true,
+    "detail": "https://lza6.github.io/IPcoonfig/"
+  },
+  {
+    "name": "og:image 为绝对 URL",
+    "ok": true,
+    "detail": "https://lza6.github.io/IPcoonfig/og.png"
+  },
+  {
+    "name": "twitter card 已配置",
+    "ok": true,
+    "detail": "summary_large_image"
+  },
+  {
+    "name": "robots meta 允许索引",
+    "ok": true,
+    "detail": "index, follow"
+  },
+  {
+    "name": "3D 轨道板已渲染",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "点阵地球或静态回退已渲染",
+    "ok": true,
+    "detail": "{\"canvas\":true,\"fallback\":false}"
+  },
+  {
+    "name": "面板 3D 倾斜生效（真实鼠标移动）",
+    "ok": true,
+    "detail": "matrix3d(0.99978, 0.000439558, -0.020961, 1.74675e-05, 0, 0.99978, 0.0"
+  },
+  {
+    "name": "sitemap.xml 可访问",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "name": "og.png 可访问",
+    "ok": true,
+    "detail": "status=200"
   },
   {
     "name": "底图已切换至 OSM",
@@ -102,7 +167,7 @@
   {
     "name": "错误态展示 alert",
     "ok": true,
-    "detail": "⚠全部数据源查询失败（antping: antping code 500；ipwho.is 404 not found；"
+    "detail": "⚠全部数据源查询失败（antping: antping code 500；ip.net.coffee: ip.net.c"
   },
   {
     "name": "页面初始按一次 Tab 到达输入框",
@@ -263,6 +328,11 @@
     "name": "reduced-motion 下运行中动画 ≤ 50ms",
     "ok": true,
     "detail": "anims=0 max=0ms"
+  },
+  {
+    "name": "reduced-motion 下不渲染 WebGL 地球",
+    "ok": true,
+    "detail": ""
   },
   {
     "name": "移动端真实点击查询成功且无横向滚动",

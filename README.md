@@ -1,6 +1,8 @@
 # IPcoonfig
 
-输入 IP 或域名，查询归属地、ASN、运营商、风险评分与安全分析，并在地图上定位。
+IPcoonfig 是一个纯前端的 IP / 域名归属查询工具：在浏览器里输入 IP 或域名，即可查看归属地、ASN、运营商与风险评分，并在地图上定位。界面采用「轨道制图台 2.0」双主题、motion-v 动效与 3D 交互，构建期注入可抓取的 SEO 内容。面向需要快速排查 IP 归属的开发者、运维和普通用户，不需要 API Key，也不需要自建后端。
+
+在线地址：<https://lza6.github.io/IPcoonfig/> · 版本历史见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 预览
 
@@ -19,37 +21,55 @@
 
 ## 功能
 
-- **归属查询**：IP / 域名 → 归属地（省/市/区）、ASN、运营商、经纬度、Scamalytics 风险评分、三源安全分析（ipapi / ip-api / scamalytics）
-- **地图定位**：Leaflet 双底图（高德 GCJ-02 / OSM WGS-84），自动完成坐标系转换，打点精确到 IP 库坐标
-- **地址增强**：OpenStreetMap 反向地理编码，补充村/路级参考地址
-- **多源兜底**：antping 主接口不可用时自动切换 ipwho.is / ip-api，并标注数据来源
-- **本机 IP**：一键查询当前出口 IP
-- **深链**：`http://localhost:5173/?ip=8.8.8.8` 直接出结果，可分享、可收藏
-- **历史记录**：本地 localStorage 保存最近 8 条查询
-- **键盘快捷键**：`/` 聚焦搜索框，`Esc` 清空输入
-- 深浅色自动适配（跟随系统），桌面/移动端响应式
+- **归属查询**：IP 或域名（支持 IPv4 / IPv6）→ 省/市/区、ASN、运营商、经纬度
+- **风险评估**：Scamalytics 0–100 风险分档（低 / 中 / 高）；三源安全分析表逐项列出是否代理、是否服务器、IP 类型、滥用记录与评分
+- **地图定位**：Leaflet 双底图（高德 GCJ-02 / OSM WGS-84），选用高德底图时自动完成 WGS84 → GCJ-02 坐标转换，打点精确到 IP 库坐标
+- **街道级地址增强**：OpenStreetMap 反向地理编码补充村 / 路级参考地址，失败静默、不影响主结果
+- **多源兜底**：antping 主接口失败时自动并行切换 ipwho.is / ip-api.com，合并有效字段，并在结果中标注实际来源与降级原因
+- **查本机 IP**：一键获取当前出口 IP 并直接查询
+- **深链与历史**：`?ip=8.8.8.8` 打开即出结果，可分享、可收藏；localStorage 保存最近 8 条查询
+- **键盘快捷键**：`/` 聚焦搜索框，`Esc` 清空输入（isComposing 防护，不打断中文输入法）
+- **复制**：坐标与整条结果一键复制；clipboard 不可用（非安全上下文 / 权限被拒）时显示「复制失败」，不静默
+- **深浅色与响应式**：跟随系统深浅色切换，桌面双栏 / 小屏单列
+- **动效与 3D**：motion-v 驱动首屏 stagger、结果切换、信息行入场、风险分数滚动与复制反馈；hero 轨道板指针视差、结果面板 3D 倾斜；cobe 点阵地球在桌面懒加载并转向查询坐标，WebGL 失败回退 SVG
+- **SEO**：构建期静态壳（H1 / 简介 / FAQ 可被非 JS 抓取器读取）、JSON-LD `WebApplication` + `FAQPage`、canonical、OG / Twitter 卡、sitemap 与 1200×630 分享图
 
 ## 快速开始
 
-Windows 一键启动：双击根目录 `启动.bat`（自动检测 Node、首次自动装依赖、自动打开浏览器；端口已被占用时直接开浏览器）。
+前置条件：Node.js（版本要求见下方「环境要求」）。Windows 用户可直接双击一键启动。
 
-或手动执行：
+### Windows 一键启动
+
+双击根目录 `启动.bat`：自动检测 Node、首次运行自动安装依赖、启动开发服务器并打开浏览器；若 5173 端口已有服务在运行，直接打开浏览器。
+
+### 手动启动
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # 产物在 dist/，可托管到任意静态服务器
 ```
 
-在线地址：<https://lza6.github.io/IPcoonfig/>（GitHub Pages，push main 自动构建部署）
+### 构建与本地预览
 
-无需任何 API Key，无需后端。
+```bash
+npm run build      # vue-tsc 类型检查 + 构建，产物在 dist/
+npm run preview    # 本地预览构建产物
+```
 
-## 技术栈
+### 部署（GitHub Pages，可选）
 
-- Vue 3 + TypeScript + Vite
-- Leaflet（地图）
-- 纯静态部署，全部请求由浏览器直连数据源（各源 CORS 已实测放行）
+仓库自带 `.github/workflows/deploy.yml`：push 到 `main` 自动构建并部署到 GitHub Pages（也可在 Actions 页面手动触发）。fork 本仓库后需把 `vite.config.ts` 中 `base` 的 `/IPcoonfig/` 改为自己仓库名，否则子路径资源会 404。
+
+## 环境要求
+
+| 名称 | 版本 / 范围 | 是否必需 | 说明 |
+|---|---|---|---|
+| Node.js | `^18.0.0 \|\| ^20.0.0 \|\| >=22.0.0` | 必需（开发 / 构建） | Vite 6 的 engines 约束；GitHub Actions 工作流使用 Node 22 |
+| npm | 随 Node.js 附带 | 必需（开发 / 构建） | 仓库含 `package-lock.json`，CI 使用 `npm ci` |
+| 现代浏览器 | 支持 ES2022 与现代 Web API 的近期版本 | 必需（运行） | Chrome / Edge / Firefox / Safari 均可；具体最低版本未逐一实测 |
+| 可直连数据源的网络 | — | 必需（运行） | 无后端，浏览器直接请求 antping.com、ipwho.is、ip-api.com、OSM / 高德瓦片与 nominatim.openstreetmap.org；ip-api.com 仅 http 页面可用 |
+| Chrome（Windows） | 安装在默认路径 `C:/Program Files/Google/Chrome/Application/chrome.exe` | 可选 | 仅 `.verify/verify-ui.mjs` 验收脚本使用，路径在脚本内固定 |
+| Node.js ≥ 22 | — | 可选 | 仅验收脚本需要（依赖 Node 22+ 内置 WebSocket）；应用本身不受此限制 |
 
 ## 数据源与降级策略
 
@@ -70,20 +90,50 @@ src/
   lib/geo.ts         # WGS84 → GCJ-02 坐标转换、IP 格式判断
   lib/types.ts       # 统一数据模型
   components/
-    SearchBar.vue    # 搜索框 + 快捷项 + 历史
-    ResultPanel.vue  # 归属信息卡 + 复制
+    SearchBar.vue    # 搜索框 + 快捷项 + 历史 + 小地球
+    ResultPanel.vue  # 归属信息卡 + 3D 倾斜 + 复制
     SecurityTable.vue# 三源安全分析表
-    MapView.vue      # Leaflet 双底图打点
-  App.vue            # 页面编排
-  style.css          # 设计变量 + 全局样式（亮/暗）
+    MapView.vue      # Leaflet 双底图打点（异步 chunk）
+    OrbitalPlate.vue # 3D 轨道板背景
+    GlobeView.vue    # cobe 点阵地球（懒加载 + SVG 回退）
+    FaqSection.vue   # 可见 FAQ（与 JSON-LD 同源）
+  App.vue            # 页面编排 + MotionConfig / LazyMotion
+  style.css          # 设计变量 + 全局样式（亮/暗 + v3 3D）
+content/site.json    # SEO / FAQ 单一内容源（构建期静态壳 + 页面共用）
 docs/antping-api.md  # antping 接口说明（逆向所得）
+scripts/make-og.mjs  # 生成 public/og.png（1200×630，headless Chrome）
 ```
+
+## 开发与验收
+
+```bash
+npm run lint        # ESLint + Prettier check
+npm run typecheck   # vue-tsc -b
+npm run test        # Vitest（src/lib 纯逻辑）
+npm run build       # 类型检查 + 构建，产物在 dist/
+node .verify/seo-check.mjs    # 构建产物 SEO 断言（16 项）
+node .verify/verify-ui.mjs    # 真实浏览器 E2E（68 项；需 dev server 5173 + 默认路径 Chrome + Node ≥ 22）
+```
+
+- UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，68 项断言：查询链路、真实输入/点击、对比度、reduced-motion、3D/地球、SEO、移动端）
+- SEO 验收：Lighthouse 本地 preview（Performance 93 / Accessibility 100 / SEO 100）+ `.verify/seo-check.mjs`
+- 压测：`node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s）
+- 工程门禁与验证记录：[policy.md](policy.md) / [test_ledger.md](test_ledger.md) / [workflow_status.md](workflow_status.md) / `evidence/`
 
 ## 已知限制
 
 - IP 定位精度为区县/城市级（数据源本身的粒度），不代表设备真实位置
 - ip-api.com 免费接口不支持 https，部署为 https 站点时该兜底自动跳过（ipwho.is 仍可用）
 - 高德瓦片仅用于个人/内部工具场景，商用请遵守高德服务条款或改用官方 API
+- Nominatim 公共实例限速 1 req/s，代码内置按坐标缓存 + 同 key 单飞规避，但仍不适合高频批量查询
+- 点阵地球仅在 ≥1100px 的桌面指针设备挂载；WebGL 不可用时回退静态 SVG，移动端不加载
+- GitHub Pages 项目页无法控制域名根 `robots.txt`：`/IPcoonfig/robots.txt` 只服务子路径与审计，真实索引依赖页面 `meta robots` 与 Search Console 手动提交 sitemap
+- `public/og.png` 由 `node scripts/make-og.mjs` 生成，需要本机 Chrome；改版后需重新生成并提交
+- MapView 为异步 chunk（Leaflet 不阻塞首屏），弱网下地图会比信息卡晚出现，占位面板显示「地图加载中…」
+
+## 隐私与数据去向
+
+无后端。查询目标会发送至 antping / ipwho.is / OpenStreetMap 等上表数据源；查询历史与 antping 匿名令牌仅保存在本机浏览器 localStorage，不上传任何服务器。
 
 ## 许可证
 

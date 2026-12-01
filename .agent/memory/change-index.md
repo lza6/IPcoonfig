@@ -36,3 +36,42 @@
 - tag: v2.0.0；release: github.com/lza6/IPcoonfig/releases/tag/v2.0.0
 - 线上: https://lza6.github.io/IPcoonfig/
 - 回滚点: 042fe26（v1）
+
+## v3.0.0（2026-12-02）
+
+> 基线 v2.1.0 `20e1068` → v3.0.0（提交 SHA 见 git log）
+
+### 源码
+
+| 文件 | 变更 |
+|---|---|
+| src/App.vue | LazyMotion + MotionConfig、AnimatePresence 错误条、MapView 异步拆分与同高占位、FAQ 接入 |
+| src/components/SearchBar.vue | motion 入场、OrbitalPlate、GlobeView、H1/副标题关键词 |
+| src/components/ResultPanel.vue | 3D 倾斜 + 高光、风险分数滚动、信息行 motion stagger |
+| src/components/MapView.vue | motion 入场；Leaflet 逻辑零改动 |
+| src/components/OrbitalPlate.vue | 新增：三层 3D 轨道板 + 指针弹簧视差 |
+| src/components/GlobeView.vue | 新增：cobe 懒加载地球、坐标 markers、主题/尺寸/reduced-motion 生命周期、SVG 回退 |
+| src/components/FaqSection.vue | 新增：可见 FAQ，content/site.json 单一来源 |
+| src/style.css | v3 令牌（accent-2/渐变/glass）、轨道板/地球/倾斜/FAQ/静态壳样式 |
+| content/site.json | 新增：SEO/FAQ 内容源 |
+| vite.config.ts | SEO 静态壳 + JSON-LD 插件 |
+| index.html | canonical/robots/theme-color/OG/Twitter 全套 |
+| tsconfig.json | resolveJsonModule |
+| package.json | 3.0.0；motion-v/@vueuse/core/cobe；lint/test/typecheck 脚本 |
+
+### 工程与证据
+
+| 文件 | 说明 |
+|---|---|
+| .verify/verify-ui.mjs | 68 断言（3D 真实鼠标、地球、SEO、FAQ、reduced-motion 地球关闭） |
+| .verify/seo-check.mjs | 16 项构建产物 SEO 断言 |
+| scripts/make-og.mjs / og-template.html | 1200×630 OG 图生成 |
+| public/og.png / sitemap.xml / robots.txt | 分享图与索引文件 |
+| evidence/v3.0.0-verification.json | 本地验证证据 |
+| docs/release-notes-v3.0.0.md | 发行说明 |
+| 计划书/IPcoonfig-v3-视觉动效与SEO升级计划指南.md | 已实施对账 |
+
+### 发布
+
+- tag/release: v3.0.0（推送后回填）
+- 回滚点: 20e1068（v2.1.0）

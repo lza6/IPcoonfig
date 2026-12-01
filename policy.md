@@ -6,8 +6,8 @@
 
 | 项 | 规则 |
 |---|---|
-| 单元+集成+E2E 合计 | 项目无单元测试框架（纯前端静态站、无后端业务逻辑），以 52 项 E2E 断言 + 构建/类型检查作为等效门禁；核心链路（查询/兜底/渲染/地图/存储）必须 100% 有断言覆盖 |
-| 覆盖范围 | 正常路径、边界（无坐标/空 security/坏输入）、错误场景（源全挂）、超时、竞态（连查/慢回调）、存储禁用/损坏、XSS 面（popup 转义） |
+| 单元+集成+E2E 合计 | 单元/集成由 Vitest 覆盖 `src/lib`（阈值 lines 60 / functions 60 / branches 50）；E2E 68 项断言覆盖查询/兜底/渲染/地图/存储/动效/SEO；构建与类型检查为门禁 |
+| 覆盖范围 | 正常路径、边界（无坐标/空 security/坏输入）、错误场景（源全挂）、超时、竞态（连查/慢回调）、存储禁用/损坏、XSS 面（popup 转义）、3D/地球降级、reduced-motion |
 | 付费 API | 本项目无付费接口（antping 匿名免费），mock 场景清单不适用；第三方 mock 禁止用于验收——E2E 必须打真实源或按降级链真实验证 |
 
 ## 任务分级
@@ -24,11 +24,15 @@
 | 门禁 | 阈值 | 验证方式 |
 |---|---|---|
 | 构建 | `vue-tsc -b && vite build` 退出码 0 | npm run build |
-| E2E 断言 | 100% 通过（0 失败） | `node .verify/verify-ui.mjs` 退出码 0 |
+| 单元/集成 | Vitest 全绿；coverage lines 60 / functions 60 / branches 50 | npm run test:coverage |
+| E2E 断言 | 100% 通过（0 失败），当前 68 项 | `node .verify/verify-ui.mjs` 退出码 0 |
+| SEO 构建产物 | `seo-check.mjs` 100% 通过（当前 16 项） | `node .verify/seo-check.mjs` |
+| Lighthouse（本地 preview） | SEO ≥95、Accessibility ≥95；Performance 记录实测值（v3 基线 93） | npx lighthouse |
+| 产物体积 | 初始 JS gzip ≤118 kB；CSS gzip ≤16 kB；cobe chunk ≤10 kB gzip | 构建输出 |
 | 文本对比度 | 主要文本组合 ≥ 4.5:1 | 脚本内计算，亮/暗双主题各测 |
 | 大文本/非文本对比度 | ≥ 3:1 | 同上 |
 | 布局 | 390px 与 1440px 下无横向滚动 | scrollWidth ≤ innerWidth + 1 |
-| 动效降级 | prefers-reduced-motion 下 transition/animation ≤ 0.05s | computed style 断言 |
+| 动效降级 | prefers-reduced-motion 下 transition/animation ≤ 0.05s 且运行中动画 ≤50ms | computed style + getAnimations 断言 |
 
 ## 付费与外部接口
 
@@ -61,7 +65,7 @@
 | 项 | 规则 |
 |---|---|
 | 默认行为 | 默认不推送、不发布、不合并、不创建 commit |
-| 授权例外 | 用户/工作流明确授权时（2026-12-01 挂机收菜轮用户已全文授权推送/发布/部署） |
+| 授权例外 | 用户/工作流明确授权时（2026-12-01 挂机收菜轮、2026-12-02 v3 全流程均已全文授权推送/发布/部署） |
 | 提交前检查 | `git status` + diff 无无关改动、无密钥、无调试残留、无冲突标记 |
 | force push | 禁止 |
 | 发布 | 语义化 tag + release notes；发布前构建与 E2E 必须绿；版本号三处一致（package.json/tag/CHANGELOG） |

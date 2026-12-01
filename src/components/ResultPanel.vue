@@ -1,80 +1,183 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { IpInfo } from '../lib/types'
-import SecurityTable from './SecurityTable.vue'
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { m, useReducedMotion, useSpring } from "motion-v";
+import type { MotionValue } from "motion-v";
+import type { IpInfo } from "../lib/types";
+import SecurityTable from "./SecurityTable.vue";
 
-const props = defineProps<{ info: IpInfo; streetAddress: string | null }>()
+const props = defineProps<{ info: IpInfo; streetAddress: string | null }>();
 
-const copied = ref('')
+const reduced = useReducedMotion();
+const copied = ref("");
+
+const targetScore = computed(() => {
+  const n = Number(props.info.riskScore);
+  return Number.isFinite(n) ? n : null;
+});
+const displayScore = ref(targetScore.value ?? 0);
+let scoreRaf = 0;
+
+watch(
+  targetScore,
+  (next) => {
+    cancelAnimationFrame(scoreRaf);
+    if (next === null) return;
+    if (reduced.value) {
+      displayScore.value = next;
+      return;
+    }
+    const from = displayScore.value;
+    const start = performance.now();
+    const duration = 600;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      displayScore.value = Math.round(from + (next - from) * eased);
+      if (p < 1) scoreRaf = requestAnimationFrame(tick);
+    };
+    scoreRaf = requestAnimationFrame(tick);
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(() => cancelAnimationFrame(scoreRaf));
 
 const risk = computed(() => {
-  const raw = props.info.riskScore
-  if (raw === undefined || raw === null || raw === '') return { cls: 'risk-none', text: '风险未知' }
-  const n = Number(raw)
-  if (!Number.isFinite(n)) return { cls: 'risk-none', text: `风险 ${raw}` }
-  if (n < 25) return { cls: 'risk-low', text: `风险 ${n} 分 · 低风险` }
-  if (n < 60) return { cls: 'risk-mid', text: `风险 ${n} 分 · 中风险` }
-  return { cls: 'risk-high', text: `风险 ${n} 分 · 高风险` }
-})
+  const raw = props.info.riskScore;
+  if (raw === undefined || raw === null || raw === "")
+    return { cls: "risk-none", text: "风险未知" };
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return { cls: "risk-none", text: `风险 ${raw}` };
+  const shown = Math.round(displayScore.value);
+  if (n < 25) return { cls: "risk-low", text: `风险 ${shown} 分 · 低风险` };
+  if (n < 60) return { cls: "risk-mid", text: `风险 ${shown} 分 · 中风险` };
+  return { cls: "risk-high", text: `风险 ${shown} 分 · 高风险` };
+});
 
 const region = computed(() => {
-  const i = props.info
-  if (i.address) return i.address.replaceAll('/', ' / ')
-  return [i.country, i.prov, i.city].filter(Boolean).join(' / ') || '未知'
-})
+  const i = props.info;
+  if (i.address) return i.address.replaceAll("/", " / ");
+  return [i.country, i.prov, i.city].filter(Boolean).join(" / ") || "未知";
+});
 
 const coords = computed(() => {
-  const { lat, lng } = props.info
-  if (lat === undefined || lng === undefined) return null
-  return `${lng}, ${lat}`
-})
+  const { lat, lng } = props.info;
+  if (lat === undefined || lng === undefined) return null;
+  return `${lng}, ${lat}`;
+});
 
 const sourceLabel = computed(() => {
   switch (props.info.source) {
-    case 'antping':
-      return 'antping'
-    case 'mixed':
-      return '多源合并'
+    case "antping":
+      return "antping";
+    case "mixed":
+      return "多源合并";
     default:
-      return props.info.source
+      return props.info.source;
   }
-})
+});
+
+const finePointer = window.matchMedia(
+  "(hover: hover) and (pointer: fine)",
+).matches;
+const tiltX = useSpring(0, { stiffness: 120, damping: 20 });
+const tiltY = useSpring(0, { stiffness: 120, damping: 20 });
+const tiltStyle = computed<{
+  rotateX: MotionValue<number>;
+  rotateY: MotionValue<number>;
+  transformPerspective: number;
+}>(() => ({
+  rotateX: tiltX,
+  rotateY: tiltY,
+  transformPerspective: 1200,
+}));
+
+function onTiltMove(e: PointerEvent) {
+  if (reduced.value || !finePointer) return;
+  const el = e.currentTarget as HTMLElement;
+  const r = el.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width - 0.5;
+  const ny = (e.clientY - r.top) / r.height - 0.5;
+  tiltX.set(-ny * 4);
+  tiltY.set(nx * 4);
+  el.style.setProperty("--glare-x", `${(nx + 0.5) * 100}%`);
+  el.style.setProperty("--glare-y", `${(ny + 0.5) * 100}%`);
+  el.classList.add("is-tilting");
+}
+
+function onTiltLeave(e: PointerEvent) {
+  tiltX.set(0);
+  tiltY.set(0);
+  (e.currentTarget as HTMLElement | null)?.classList.remove("is-tilting");
+}
+
+function row(delay: number) {
+  return {
+    initial: reduced.value ? false : { opacity: 0, y: 4 },
+    animate: { opacity: 1, y: 0 },
+    transition: {
+      duration: reduced.value ? 0 : 0.24,
+      delay: reduced.value ? 0 : delay,
+      ease: [0.16, 1, 0.3, 1] as const,
+    },
+  };
+}
 
 async function copy(text: string, tag: string) {
   try {
-    await navigator.clipboard.writeText(text)
-    copied.value = tag
-    setTimeout(() => (copied.value = ''), 1500)
+    await navigator.clipboard.writeText(text);
+    copied.value = tag;
+    setTimeout(() => (copied.value = ""), 1500);
   } catch {
     // 非安全上下文/权限被拒时 clipboard 不可用，给出可见反馈而不是静默失败
-    copied.value = 'fail:' + tag
-    setTimeout(() => (copied.value = ''), 2500)
+    copied.value = "fail:" + tag;
+    setTimeout(() => (copied.value = ""), 2500);
   }
 }
 
 function copyAll() {
-  const i = props.info
+  const i = props.info;
   const lines = [
     `IP: ${i.ip}`,
     `归属: ${region.value}`,
-    i.asn ? `ASN: ${i.asn}` : '',
-    i.asnOwner ? `运营商: ${i.asnOwner}` : '',
-    coords.value ? `坐标: ${coords.value}` : '',
-    i.riskScore ? `Scamalytics 风险: ${i.riskScore}` : '',
-    props.streetAddress ? `参考地址(OSM): ${props.streetAddress}` : '',
+    i.asn ? `ASN: ${i.asn}` : "",
+    i.asnOwner ? `运营商: ${i.asnOwner}` : "",
+    coords.value ? `坐标: ${coords.value}` : "",
+    i.riskScore ? `Scamalytics 风险: ${i.riskScore}` : "",
+    props.streetAddress ? `参考地址(OSM): ${props.streetAddress}` : "",
     `数据来源: ${sourceLabel.value}`,
-  ].filter(Boolean)
-  copy(lines.join('\n'), 'all')
+  ].filter(Boolean);
+  copy(lines.join("\n"), "all");
 }
 </script>
 
 <template>
-  <div class="panel">
+  <m.div
+    class="panel tilt-panel"
+    :style="reduced ? undefined : tiltStyle"
+    :initial="reduced ? false : { opacity: 0, y: 10 }"
+    :animate="{ opacity: 1, y: 0 }"
+    :transition="{
+      duration: reduced ? 0 : 0.28,
+      ease: [0.16, 1, 0.3, 1],
+    }"
+    @pointermove="onTiltMove"
+    @pointerleave="onTiltLeave"
+  >
+    <div class="tilt-glare" aria-hidden="true"></div>
     <div class="panel-head">
       <div class="panel-head-text">
         <span class="eyebrow">Target</span>
         <div class="panel-title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
             <path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11Z" />
             <circle cx="12" cy="10" r="2.6" />
           </svg>
@@ -91,44 +194,71 @@ function copyAll() {
       </div>
 
       <div class="info-list">
-        <div class="info-row">
+        <m.div class="info-row" v-bind="row(0.02)">
           <span class="info-label">归属地</span>
           <span class="info-value">{{ region }}</span>
-        </div>
-        <div v-if="info.asn" class="info-row">
+        </m.div>
+        <m.div v-if="info.asn" class="info-row" v-bind="row(0.04)">
           <span class="info-label">ASN</span>
           <span class="info-value mono">{{ info.asn }}</span>
-        </div>
-        <div v-if="info.asnOwner || info.isp" class="info-row">
+        </m.div>
+        <m.div
+          v-if="info.asnOwner || info.isp"
+          class="info-row"
+          v-bind="row(0.06)"
+        >
           <span class="info-label">运营商</span>
           <span class="info-value">{{ info.asnOwner || info.isp }}</span>
-        </div>
-        <div v-if="coords" class="info-row">
+        </m.div>
+        <m.div v-if="coords" class="info-row" v-bind="row(0.08)">
           <span class="info-label">经纬度</span>
           <span class="info-value mono">{{ coords }}</span>
-          <button class="copy-btn" type="button" @click="copy(coords!, 'coords')">
-            {{ copied === 'coords' ? '已复制' : copied === 'fail:coords' ? '复制失败' : '复制' }}
+          <button
+            class="copy-btn"
+            type="button"
+            @click="copy(coords!, 'coords')"
+          >
+            {{
+              copied === "coords"
+                ? "已复制"
+                : copied === "fail:coords"
+                  ? "复制失败"
+                  : "复制"
+            }}
           </button>
-        </div>
-        <div v-if="streetAddress" class="info-row">
+        </m.div>
+        <m.div v-if="streetAddress" class="info-row" v-bind="row(0.1)">
           <span class="info-label">参考地址</span>
-          <span class="info-value value-subtle">{{ streetAddress }}<span class="value-dim">（OSM 反向地理编码）</span></span>
-        </div>
+          <span class="info-value value-subtle"
+            >{{ streetAddress
+            }}<span class="value-dim">（OSM 反向地理编码）</span></span
+          >
+        </m.div>
       </div>
 
       <div class="notes">
-        <div v-for="(n, idx) in info.notes" :key="idx" class="note">{{ n }}</div>
+        <div v-for="(n, idx) in info.notes" :key="idx" class="note">
+          {{ n }}
+        </div>
       </div>
 
       <div class="security-block">
         <div class="security-head">
           <span class="eyebrow">Security Matrix</span>
-          <button class="copy-btn" type="button" @click="copyAll">{{ copied === 'all' ? '已复制' : copied === 'fail:all' ? '复制失败' : '复制全部' }}</button>
+          <button class="copy-btn" type="button" @click="copyAll">
+            {{
+              copied === "all"
+                ? "已复制"
+                : copied === "fail:all"
+                  ? "复制失败"
+                  : "复制全部"
+            }}
+          </button>
         </div>
         <div class="sec-scroll">
           <SecurityTable :entries="info.security" />
         </div>
       </div>
     </div>
-  </div>
+  </m.div>
 </template>

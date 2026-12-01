@@ -12,3 +12,9 @@
 | D8 | 部署用 GitHub Pages + Actions workflow 而非手动 dist 上传 | push 即部署、可回滚、产物不入库 | 提交 dist（仓库污染）；手动上传（不可复现） |
 | D9 | 计划书删除 | 用户明确指示；P0-P6、验收标准、决策记录已逐项对账闭环，剩余价值已沉淀到 .agent/memory 与 workflow_status | 保留归档（用户不需要） |
 | D10 | 改进批采纳 explorer 6 项（clipboard 兜底/URL 成功后改写/Nominatim 缓存单飞/隐私披露与 ip-api 文案/键盘快捷键/OG 卡），冷置 5 项（GoatCounter/Leaflet 懒加载/PWA/CSP/分享按钮+og:image） | 6 项均 <1h、风险近零、解决已知缺陷与合规风险（Nominatim 1 req/s 政策）；冷置项收益不确定或需实测 | 全量采纳（scope 蔓延）；全部否决（留下真实缺陷） |
+| D11 | v3 视觉选 A「轨道制图台 2.0」 | 保留已验收的双主题/信号橙与航位报告身份，新增航道青与渐变、3D 轨道板；对比度风险最低 | B 极光玻璃（身份重做、性能/对比度风险高）；C 只做动效 SEO（不满足色板要求） |
+| D12 | motion-v 用 `m` + `LazyMotion` + `domAnimation`，不用完整 `motion` 组件 | 完整组件使初始 JS gzip 156.6 kB；LazyMotion 降到 139.8；再把 MapView 异步拆分后初始 JS 95.99 kB，仍在预算内 | 完整 motion（超预算）；放弃 motion-v（不满足 Framer 要求） |
+| D13 | cobe 地球做成 120px 搜索卡内嵌、桌面懒加载、SVG 回退 | 220px 会与表单控件重叠；120px 不打断布局，仍保留坐标转向与 3D 记忆点 | 220px hero 地球（控件遮挡）；移动端加载（性能/流量） |
+| D14 | SEO 选 S2 构建期静态壳 | 无架构变更即可让非 JS 抓取器读到 H1/FAQ；Vue 挂载后整段替换；JSON-LD 与可见 FAQ 共用 content/site.json | S1（空壳）；S3 vite-ssg+router（单页工具过重） |
+| D15 | 为 Lighthouse SEO 补 public/robots.txt，同时保留「域名根不可控」限制说明 | 项目页 robots 只服务子路径/审计；真实索引依赖 meta robots + Search Console；不夸大能力 | 不提交 robots（Lighthouse 92）；声称根 robots 生效（不真实） |
+| D16 | MapView 异步拆分 + 占位同高 | Leaflet 不阻塞首屏；`delay:0` 占位消除 CLS 0.159 → 0；地图逻辑零改动 | 同步加载（初始 JS 多 45.77 kB，CLS 高） |
