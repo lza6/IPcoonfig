@@ -126,13 +126,13 @@
 | 离线兜底 | ipQuery.fetchQqwryLocal | qqwry.parseQqwry | 在线源全挂时同源加载 27.5MB 库；IPv4 二分；IPv6 返回 null | 2026-12-02 | locked |
 | 批量查询 | BatchPanel | batch.parseBatchTargets / runBatch / queryIp | ≤50、顺序、500ms、连续 3 失败停；CSV BOM/引号转义 | 2026-12-02 | locked | runBatch 单测（间隔/3 连败停/重置/取消）+ E2E 真实 2 条查询与 CSV 可用 |
 | 手动主题 | App themeMode | CSS `:root[data-theme]` + index 内联脚本 | 三态持久化；首屏防闪烁；对比度矩阵全过 | 2026-12-02 | locked |
-| CI E2E | ci.yml e2e job | verify-ui.mjs CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu + preview + 自持 Chrome；截图 artifact | 2026-12-02 | locked | run 46753170354：e2e job success，83/83；复审轮 85/85（CI run 回填） |
+| CI E2E | ci.yml e2e job | verify-ui.mjs CHROME_PATH/BASE_URL/SCREENSHOT_DIR | Ubuntu + preview + 自持 Chrome；截图 artifact | 2026-12-02 | locked | run 46753170354：e2e job success，83/83；复审轮 run 46758097645：85/85 |
 
 ### 断言与门禁（实测）
 
 | 项 | 结果 | 证据 |
 |---|---|---|
-| E2E | 85/85 | `.verify/verify-ui-result.json`；CI 复审轮（回填）85/85（Ubuntu preview）；本地 85/85 且无截图 diff |
+| E2E | 85/85 | `.verify/verify-ui-result.json`；CI run 46758097645 同样 85/85（Ubuntu preview）；本地 85/85 且无截图 diff |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
 | 单元/夹具测试 | 45/45 | `npm run test:coverage` |
 | 覆盖率 | lines 96.55% / functions 91.83% / branches 80.57% | v8 coverage |

@@ -4,6 +4,8 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 06:19 | CI（8e816ce，复审轮 85 项） | `gh run watch 46758097645` | 5/5 success（e2e 85/85） |
+| 2026-12-02 06:19 | Pages 部署（8e816ce） | `gh run view 46758096573` | success |
 | 2026-12-02 06:20 | E2E 85 项（dev，复审补强后） | `node .verify/verify-ui.mjs` | 85/85 |
 | 2026-12-02 06:21 | 构建（复审轮） | `npm run build` | 绿 2.47s；index-BaEwGhTu.js 与 v3.1.2 同 hash（dist 一致性实证） |
 | 2026-12-02 06:05 | 启动.bat 双分支实跑 | `cmd /c .\run-start-temp.bat`（字节一致 ASCII 副本） | already-running 分支 exit 0；冷启动分支 vite ready 504ms、Local 就绪、就绪轮询开浏览器；进程已清理 |

@@ -315,4 +315,5 @@
 |---|---|
 | `node .verify/verify-ui.mjs`（dev，85 项） | 85/85 |
 | `npm run build`（复审轮） | 绿 2.47s；index-BaEwGhTu.js 与 v3.1.2 同 hash |
-| CI 复审轮（85/85） | 回填 |
+| CI 复审轮 run 46758097645 | 5/5 success；e2e 85/85（Ubuntu） |
+| Deploy（8e816ce） | run 46758096573 success |
