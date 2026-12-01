@@ -76,3 +76,10 @@
 - 只读 reviewer 复审 05bf86c..796bdfa（断网重试 E2E 第 9 节 + 台账），**Approve**，无阻塞。
 - 2 Required（P3，已修）：test_ledger CI 接缝行仍指旧 run 46728891136/81；`clickAt('.alert-retry')` 未包 try 致失败路径断言计数口径漂移（82/83 混淆）。
 - 4 Suggestions（全部处置）：补 theme-color meta 手动/自动 2 断言（E2E 83→85）；裸 IDN 差异记入 known-issues；dist 一致性经重建比对同 hash（index-BaEwGhTu.js）由推断变实证；第 9 节前恢复桌面视口。
+
+### 2026-12-02 · 批次 2（B1-B4）核对与收口
+
+- 四张卡描述的是 v3.1.0 前基线（branch 64.86% / E2E 54 / CI 无 e2e job / verify-ui 硬编码 Chrome 路径）；逐项核对后 B2（lint / gitignore）、B3（CI e2e job + CHROME_PATH/BASE_URL/SCREENSHOT_DIR + `--no-sandbox`）、B4（policy 门禁 / decisions / verified-scope）均由 v3.1.0-v3.1.3 交付，无改动。
+- 真实缺口：6 条用例（token 单飞、<300s 续签、HTTP 500 强刷重试成功 / 仍失败兜底、geocode 失败可重试、第 51 条驱逐）+ mixed「首源优先」断言；Vitest 45→51，branches 80.57%→82.01%。
+- 四绿实测：51/51、lint、build（index-BaEwGhTu.js 与 v3.1.3 同 hash）、E2E 85/85；SEO 16/16。
+- 发布 v3.1.4（d9d8379）：CI 46761794129 5/5（Ubuntu e2e 85/85）；Deploy 46761792437 success；线上 7/7；tag/release v3.1.4。

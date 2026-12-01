@@ -338,3 +338,12 @@
 | `npm run build` | 绿 2.73s；index-BaEwGhTu.js 264.62kB / gzip 98.87（与 v3.1.3 同 hash，测试文件不入产物） |
 | `node .verify/verify-ui.mjs` | 85/85（dev；含断网重试整链与 theme-color 同步） |
 | `node .verify/seo-check.mjs` | 16/16 |
+
+### 发布（v3.1.4）
+
+| 项 | 结果 |
+|---|---|
+| CI run 46761794129（d9d8379） | 5/5 success（quality/build/test/security/e2e；Ubuntu e2e 85/85） |
+| Deploy run 46761792437（d9d8379） | success |
+| 线上 online-check | 7/7 |
+| tag/release | v3.1.4 = d9d8379（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.4） |

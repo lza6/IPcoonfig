@@ -10,7 +10,7 @@
 | 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB（index-BaEwGhTu.js，与 v3.1.1 同 hash）；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
 | E2E（本地 dev） | `node .verify/verify-ui.mjs` | 85/85，exit 0（含断网→重试整链、theme-color meta 手动/自动同步） |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（v3.1.2 记录；v3.1.3 未重跑 preview 路径） |
-| E2E（GitHub Actions） | run 46736167346 / 46744729033 / 46753170354 / 46758097645 e2e job | success；81/81（前两次，v3.1.x）；83/83（46753170354，v3.1.3）；85/85（46758097645，复审轮，Ubuntu + `vite preview`） |
+| E2E（GitHub Actions） | run 46736167346 / 46744729033 / 46753170354 / 46758097645 / 46761794129 e2e job | success；81/81（前两次，v3.1.x）；83/83（46753170354，v3.1.3）；85/85（46758097645 复审轮、46761794129 v3.1.4，Ubuntu + `vite preview`） |
 | E2E 截图目录 | 连跑两次 + `git status` | 截图写 `.verify/shots/`（gitignored，SCREENSHOT_DIR 可覆盖）；git 无截图类 diff |
 | IPv6 实测 | 真实查询 `2400:3200::1` | antping 主源直持 IPv6；浙江/杭州/阿里云计算有限公司 AS45102；坐标 120.15,30.29；安全表 4 源（ipapi/ip-api/scamalytics/ip.net.coffee）；无降级 |
 | 域名实测 | 真实查询 `example.com` | antping 主源；解析 172.66.147.243；美国 Cloudflare ASN13335；坐标与 4 源安全表齐全；无降级 |
@@ -20,8 +20,8 @@
 | 压测 | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err（20 并发 ×8s；v3.1.1 记录 2596.6/706.6，随机器负载波动，仅相对参考） |
 | 线上 E2E | `node .verify/online-check.mjs` | 7/7（https://lza6.github.io/IPcoonfig/） |
 | 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
-| Pages 部署 | `gh run view 46728861651` / `46730075631` / `46736132739` / `46744676872` | 均 success |
-| Release | `gh release view v3.1.1` | tag v3.1.1 = 56593da；release 可访问 |
+| Pages 部署 | `gh run view 46728861651` / `46730075631` / `46736132739` / `46747953250` / `46753168652` / `46758096573` / `46761792437` | 均 success |
+| Release | `gh release view v3.1.4` | tag v3.1.4 = d9d8379；release 可访问 |
 
 ## E2E 覆盖分组（85 项）
 

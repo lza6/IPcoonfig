@@ -25,8 +25,8 @@ B2（lint / gitignore）、B3（CI e2e job / CHROME_PATH / --no-sandbox）经核
 | 构建 | `npm run build` | 绿 2.73s；index-BaEwGhTu.js 264.62kB / gzip 98.87（与 v3.1.3 同 hash） |
 | E2E（本地 dev） | `node .verify/verify-ui.mjs` | 85/85（含断网重试整链与 theme-color 同步） |
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
-| CI | `ci.yml` 五 job | 见发布提交的 run（quality/build/test/security/e2e） |
-| 部署与线上 | Pages + `node .verify/online-check.mjs` | 见 workflow_status 回填记录 |
+| CI | `ci.yml` 五 job | run 46761794129：quality / build / test / security / e2e 5/5（Ubuntu e2e 85/85） |
+| 部署与线上 | Pages + `node .verify/online-check.mjs` | Deploy 46761792437 success；线上 7/7 |
 
 ## 边界
 
