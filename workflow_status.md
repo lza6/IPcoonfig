@@ -124,8 +124,8 @@
 | V6 | 点阵地球 + WebGL 回退 | 主控 | Done | E2E canvas/fallback 断言 |
 | V7 | 地图异步拆分 + CLS 修复 | 主控 | Done | MapView chunk 45.79 kB；Lighthouse CLS 0 |
 | V8 | 独立审查 | reviewer 子代理（只读） | Done | 1 轮 Request Changes（4 P1）→ 修复后复核 Approve |
-| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Done | b8b9d5c；run 46709738072 success；线上 7/7；sitemap/og/robots 200 |
-| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Done | tag/release v3.0.0；evidence/v3.0.0-deploy.json |
+| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Done | b8b9d5c；run 46709738072 success；线上 7/7；sitemap/og/robots 200；回填 run 46711642032 |
+| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Done | tag/release v3.0.0（releases/tag/v3.0.0）；evidence/v3.0.0-deploy.json |
 
 ### 验证日志（实测）
 

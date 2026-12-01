@@ -73,5 +73,6 @@
 
 ### 发布
 
-- tag/release: v3.0.0（推送后回填）
+- tag/release: v3.0.0（https://github.com/lza6/IPcoonfig/releases/tag/v3.0.0）
+- 生产部署：run 46709738072（b8b9d5c）→ 回填 docs run 46711642032（c1e3aad）
 - 回滚点: 20e1068（v2.1.0）
