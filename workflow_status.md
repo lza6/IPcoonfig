@@ -273,3 +273,21 @@
 | 2026-12-02 05:29 | `node .verify/seo-check.mjs` | 16/16 |
 | 2026-12-02 05:30 | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err（低于 v3.1.1 记录值，产物相同，随机器负载波动） |
 | 2026-12-02 05:34 | Lighthouse（preview，两次） | 79（压测刚结束）/ 84（空闲重测）；A11y 100 / SEO 100；CLS 0；LCP 3.4s（Perf 仅记录实测值，无硬门禁） |
+
+## v3.1.3（2026-12-02）：重试整链 E2E 与数据源探针
+
+> 触发：A4-A8 审计卡逐条对账；真实缺口为「重试整链从未被真实验证」与「8.8.8.8 来源通道未记录」。产品运行时零变更（E2E 脚本 + 文档）。
+
+| ID | 目标 | 状态 | 证据 |
+|---|---|---|---|
+| Z1 | E2E 重试整链（断网→错误态+重试→恢复→点击重试出结果） | Done | verify-ui.mjs 第 9 节；本地 83/83 |
+| Z2 | A8 数据源探针（IPv6/域名/8.8.8.8 来源通道） | Done | 三条均 antping 主源、4 源安全表、无降级；verified-scope |
+| Z3 | 断言数 81→83 台账同步 | Done | README/policy/test_ledger/技能/verified-scope |
+| Z4 | 发布 v3.1.3 + CI + 部署 + 线上 | 回填 | CI run（回填）；Deploy（回填）；online-check（回填）；tag（回填） |
+
+### 验证日志（实测）
+
+| 命令 | 结果 |
+|---|---|
+| `node .verify/verify-ui.mjs`（dev，83 项） | 83/83；新增「断网查询进入错误态且重试按钮可见」「恢复网络后点击重试成功出结果」PASS |
+| A8 探针（headless 真实查询 ×3） | `2400:3200::1` → antping 阿里云 AS45102；`example.com` → antping Cloudflare ASN13335；`8.8.8.8` → antping 谷歌 ASN15169；均无降级 |

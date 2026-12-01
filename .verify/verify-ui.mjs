@@ -558,6 +558,37 @@ async function main() {
   const noOverflow2 = await evalJs(`document.documentElement.scrollWidth <= window.innerWidth + 1`)
   assert('移动端真实点击查询成功且无横向滚动', noOverflow2, 'ip=223.5.5.5')
 
+  // ---- 9. 断网 → 错误态 → 恢复网络 → 点击重试成功（重试整链） ----
+  await send('Network.enable')
+  await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+  await clickAt(`document.querySelector('.clear-btn')`)
+  await clickAt(`document.querySelector('.search-input')`)
+  await typeText('223.5.5.5')
+  await clickAt(`document.querySelector('.btn-primary')`)
+  let offlineOk = true
+  try {
+    await waitFor(`!!document.querySelector('.alert-error')`, 'offline error alert')
+  } catch {
+    offlineOk = false
+  }
+  const offlineRetry = await evalJs(`!!document.querySelector('.alert-retry')`)
+  assert('断网查询进入错误态且重试按钮可见', offlineOk && offlineRetry)
+  await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
+  let retried = false
+  if (offlineOk) {
+    await clickAt(`document.querySelector('.alert-retry')`)
+    try {
+      await waitFor(
+        `!document.querySelector('.alert-error') && document.querySelector('.ip-address')?.textContent?.includes('223.5.5.5')`,
+        'retry recovered'
+      )
+      retried = true
+    } catch {
+      /* 下面断言报失败 */
+    }
+  }
+  assert('恢复网络后点击重试成功出结果', retried, 'ip=223.5.5.5')
+
   cdp.close()
 }
 

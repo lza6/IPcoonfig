@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.1.3] - 2026-12-02
+
+### 测试
+
+- E2E 新增 2 项断言（81→83）：CDP 断网 → 错误态与重试按钮可见 → 恢复网络 → 点击重试真实出结果（重试整链，此前仅验证按钮存在）
+- 数据源探针：2400:3200::1（IPv6）/ example.com（域名）/ 8.8.8.8（常规）三条真实查询均走 antping 主源、坐标与 4 源安全表齐全、无降级，记录进 verified-scope
+
+### 文档与台账
+
+- README / policy / test_ledger / verification-matrix / release-checklist / verified-scope 断言数同步 81→83
+
 ## [3.1.2] - 2026-12-02
 
 ### 测试

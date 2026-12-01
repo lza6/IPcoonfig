@@ -10,7 +10,7 @@
 | 坐标 → 地图 | App.vue | MapView + lib/geo | WGS84 输入；高德层用 GCJ-02 转换；watch(lat,lng,ip,address)；fit 仅坐标变化 | 2026-12-01 | locked | verify-ui（底图切换 attribution + marker 断言） |
 | 历史存储 | SearchBar | localStorage | JSON string[]；损坏/禁用容错；MAX 8 | 2026-12-01 | locked | verify-ui（chips 断言） |
 | 状态 → URL | App.vue | history API | ?ip= 深链可恢复查询 | 2026-12-01 | locked | verify-ui（深链断言） |
-| 站点 → 第三方源 | lib/ipQuery | antping / ip.net.coffee / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；双主源并行合并安全矩阵；主源全挂后兜底 + notes | 2026-12-02 | locked | 本地 E2E 81/81 + 线上 online-check 7/7 |
+| 站点 → 第三方源 | lib/ipQuery | antping / ip.net.coffee / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；双主源并行合并安全矩阵；主源全挂后兜底 + notes | 2026-12-02 | locked | 本地 E2E 83/83 + 线上 online-check 7/7 |
 | 离线库 → 数据层 | lib/ipQuery（fetchQqwryLocal） | lib/qqwry + public/qqwry.dat | 同源 27.5MB fetch、懒加载单飞；二分 + endIP 校验 + GBK 解码；仅 IPv4；命中附来源标注 | 2026-12-02 | locked | 真实 Chrome CDP 验证 5 IP 全对 + vitest qqwry.test 7 项 |
 | 仓库 → CDN | GitHub Actions | GitHub Pages | base=/IPcoonfig/ 子路径；push main 自动构建部署 | 2026-12-01 | locked | gh run success ×6；online-check 资产 200 |
 
@@ -57,7 +57,7 @@
 | 30 | Esc 快捷键清空输入（isComposing 防护） | 交互 | pass |
 | 31 | `/` 快捷键从非输入焦点聚焦输入框 | 交互 | pass |
 
-套件当前共 81 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条；v3.1.0：新增双主源/输入校验/重试/主题/分享/批量等）。
+套件当前共 83 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条；v3.1.0：新增双主源/输入校验/重试/主题/分享/批量等；v3.1.3：新增断网→错误态→恢复→重试出结果整链 2 条）。
 
 ## 对比度实测明细（最终值）
 
@@ -132,7 +132,7 @@
 
 | 项 | 结果 | 证据 |
 |---|---|---|
-| E2E | 81/81 | `.verify/verify-ui-result.json`；CI run 46747988770 同样 81/81（Ubuntu preview）；本地连跑两次无截图 diff |
+| E2E | 83/83 | `.verify/verify-ui-result.json`；CI run（回填）同样 83/83（Ubuntu preview）；本地无截图 diff |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
 | 单元/夹具测试 | 45/45 | `npm run test:coverage` |
 | 覆盖率 | lines 96.55% / functions 91.83% / branches 80.57% | v8 coverage |
