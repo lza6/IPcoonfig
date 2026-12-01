@@ -225,14 +225,19 @@ async function main() {
     return { canvas: !!canvas && getComputedStyle(canvas).display !== 'none', fallback: !!fallback }
   })()`)
   assert('点阵地球或静态回退已渲染', !!globe && (globe.canvas || globe.fallback), JSON.stringify(globe))
+  await evalJs(`document.querySelector('.tilt-panel').scrollIntoView({ block: 'center' })`)
+  await sleep(150)
   const tiltBefore = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
   const tiltPos = await evalJs(`(() => {
     const r = document.querySelector('.tilt-panel').getBoundingClientRect()
     return { x: r.left + r.width * 0.82, y: r.top + r.height * 0.18 }
   })()`)
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tiltPos.x, y: tiltPos.y })
-  await sleep(350)
-  const tiltAfter = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
+  let tiltAfter = tiltBefore
+  for (let i = 0; i < 12 && tiltAfter === tiltBefore; i++) {
+    await sleep(150)
+    tiltAfter = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
+  }
   assert('面板 3D 倾斜生效（真实鼠标移动）', /matrix3d/.test(tiltAfter) && tiltBefore !== tiltAfter, String(tiltAfter).slice(0, 70))
   const sitemapRes = await fetch(`${BASE}/sitemap.xml`)
   assert('sitemap.xml 可访问', sitemapRes.ok, `status=${sitemapRes.status}`)

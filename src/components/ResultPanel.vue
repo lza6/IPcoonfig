@@ -100,9 +100,6 @@ const sourceLabel = computed(() => {
   }
 });
 
-const finePointer = window.matchMedia(
-  "(hover: hover) and (pointer: fine)",
-).matches;
 const tiltX = useSpring(0, { stiffness: 120, damping: 20 });
 const tiltY = useSpring(0, { stiffness: 120, damping: 20 });
 const tiltStyle = computed<{
@@ -116,7 +113,7 @@ const tiltStyle = computed<{
 }));
 
 function onTiltMove(e: PointerEvent) {
-  if (reduced.value || !finePointer) return;
+  if (reduced.value || e.pointerType !== "mouse") return;
   const el = e.currentTarget as HTMLElement;
   const r = el.getBoundingClientRect();
   const nx = (e.clientX - r.left) / r.width - 0.5;
