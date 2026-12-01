@@ -69,12 +69,15 @@ function copyAll() {
 <template>
   <div class="panel">
     <div class="panel-head">
-      <div class="panel-title">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11Z" />
-          <circle cx="12" cy="10" r="2.6" />
-        </svg>
-        归属信息
+      <div class="panel-head-text">
+        <span class="eyebrow">Target</span>
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11Z" />
+            <circle cx="12" cy="10" r="2.6" />
+          </svg>
+          归属信息
+        </div>
       </div>
       <span class="source-chip">数据来源：{{ sourceLabel }}</span>
     </div>
@@ -107,9 +110,7 @@ function copyAll() {
         </div>
         <div v-if="streetAddress" class="info-row">
           <span class="info-label">参考地址</span>
-          <span class="info-value" style="font-size: 13px; color: var(--text-secondary)">
-            {{ streetAddress }}<span style="color: var(--text-muted)">（OSM 反向地理编码）</span>
-          </span>
+          <span class="info-value value-subtle">{{ streetAddress }}<span class="value-dim">（OSM 反向地理编码）</span></span>
         </div>
       </div>
 
@@ -117,9 +118,9 @@ function copyAll() {
         <div v-for="(n, idx) in info.notes" :key="idx" class="note">{{ n }}</div>
       </div>
 
-      <div style="margin-top: 16px">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px">
-          <span style="font-size: 12.5px; color: var(--text-muted)">综合安全分析</span>
+      <div class="security-block">
+        <div class="security-head">
+          <span class="eyebrow">Security Matrix</span>
           <button class="copy-btn" type="button" @click="copyAll">{{ copied === 'all' ? '已复制' : '复制全部' }}</button>
         </div>
         <div class="sec-scroll">

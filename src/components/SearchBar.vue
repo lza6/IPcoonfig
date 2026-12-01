@@ -44,7 +44,8 @@ defineExpose({ addHistory, setTarget: (v: string) => (target.value = v) })
 </script>
 
 <template>
-  <section class="search-card">
+  <section class="search-card" :class="{ 'is-loading': props.loading }">
+    <p class="eyebrow">Position Report</p>
     <h1 class="search-title">IP 归属查询</h1>
     <p class="search-subtitle">输入 IP 或域名，查询归属地、ASN、运营商、风险评分与安全分析，并在地图上定位。</p>
 

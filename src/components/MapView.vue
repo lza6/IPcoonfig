@@ -111,12 +111,15 @@ onBeforeUnmount(() => {
 <template>
   <div class="panel">
     <div class="panel-head">
-      <div class="panel-title">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c2.5 2.6 4 5.6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.6-4-9s1.5-6.4 4-9Z" />
-        </svg>
-        地图定位
+      <div class="panel-head-text">
+        <span class="eyebrow">Coordinates</span>
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.6 4 5.6 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.6-4-9s1.5-6.4 4-9Z" />
+          </svg>
+          地图定位
+        </div>
       </div>
       <span class="source-chip">底图可切换 · 高德 / OSM</span>
     </div>

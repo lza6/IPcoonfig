@@ -4,11 +4,18 @@
 
 ## 预览
 
-![桌面端](docs/screenshots/desktop.png)
+桌面（纸面亮色 / 夜航暗色，跟随系统自动切换）：
+
+![桌面端亮色](docs/screenshots/desktop.png)
+
+![桌面端暗色](docs/screenshots/desktop-dark.png)
 
 小屏自动切换单列布局，信息卡与地图纵向排布：
 
-<img src="docs/screenshots/mobile.png" width="390" alt="移动端" />
+<p>
+<img src="docs/screenshots/mobile.png" width="390" alt="移动端亮色" />
+<img src="docs/screenshots/mobile-dark.png" width="390" alt="移动端暗色" />
+</p>
 
 ## 功能
 
