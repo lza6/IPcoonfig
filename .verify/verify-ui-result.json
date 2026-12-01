@@ -112,7 +112,7 @@
   {
     "name": "面板 3D 倾斜生效（真实鼠标移动）",
     "ok": true,
-    "detail": "matrix3d(0.999922, 0.000155684, -0.0124764, 1.0397e-05, 0, 0.999922, 0"
+    "detail": "matrix3d(0.999918, 0.00016355, -0.0127876, 1.06563e-05, 0, 0.999918, 0"
   },
   {
     "name": "sitemap.xml 可访问",
@@ -132,7 +132,7 @@
   {
     "name": "OSM 瓦片已加载",
     "ok": true,
-    "detail": "tiles=8"
+    "detail": "tiles=6"
   },
   {
     "name": "切换底图后 marker 仍在",
@@ -255,6 +255,11 @@
     "detail": "dark"
   },
   {
+    "name": "手动主题切换同步 theme-color meta",
+    "ok": true,
+    "detail": "#f2eee3→#0d1210"
+  },
+  {
     "name": "主题回到自动并持久化",
     "ok": true,
     "detail": "{\"theme\":\"light\",\"stored\":\"auto\"}"
@@ -328,6 +333,11 @@
     "name": "Token对比度[亮色] chip 悬停 (accent-hover on accent-soft) ≥ 4.5",
     "ok": true,
     "detail": "ratio=5.71 fg=#9a3412 bg=#f3e0d2"
+  },
+  {
+    "name": "自动模式系统切换后 data-theme 与 theme-color 同步",
+    "ok": true,
+    "detail": "{\"theme\":\"dark\",\"meta\":\"#0d1210\"}"
   },
   {
     "name": "对比度[暗色] 正文 ≥ 4.5",

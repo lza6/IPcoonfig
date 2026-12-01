@@ -8,9 +8,9 @@
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
 | 单元/夹具 | `npm run test:coverage` | 45/45；lines 96.55% / functions 91.83% / branches 80.57%（阈值 90/90/80） |
 | 构建 | `npm run build` | 绿；初始 JS gzip 98.87 kB（index-BaEwGhTu.js，与 v3.1.1 同 hash）；CSS 14.26 kB；MapView 45.77 kB；cobe 5.95 kB |
-| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 83/83，exit 0（v3.1.3：含断网→重试整链） |
+| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 85/85，exit 0（含断网→重试整链、theme-color meta 手动/自动同步） |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（v3.1.2 记录；v3.1.3 未重跑 preview 路径） |
-| E2E（GitHub Actions） | run 46736167346 / 46744729033 / 46753170354 e2e job | success；81/81（前两次，v3.1.x）；83/83（46753170354，v3.1.3，Ubuntu + `vite preview`） |
+| E2E（GitHub Actions） | run 46736167346 / 46744729033 / 46753170354 / （复审轮回填） e2e job | success；81/81（前两次，v3.1.x）；83/83（46753170354，v3.1.3）；85/85（复审轮，回填） |
 | E2E 截图目录 | 连跑两次 + `git status` | 截图写 `.verify/shots/`（gitignored，SCREENSHOT_DIR 可覆盖）；git 无截图类 diff |
 | IPv6 实测 | 真实查询 `2400:3200::1` | antping 主源直持 IPv6；浙江/杭州/阿里云计算有限公司 AS45102；坐标 120.15,30.29；安全表 4 源（ipapi/ip-api/scamalytics/ip.net.coffee）；无降级 |
 | 域名实测 | 真实查询 `example.com` | antping 主源；解析 172.66.147.243；美国 Cloudflare ASN13335；坐标与 4 源安全表齐全；无降级 |
@@ -23,11 +23,12 @@
 | Pages 部署 | `gh run view 46728861651` / `46730075631` / `46736132739` / `46744676872` | 均 success |
 | Release | `gh release view v3.1.1` | tag v3.1.1 = 56593da；release 可访问 |
 
-## E2E 覆盖分组（83 项）
+## E2E 覆盖分组（85 项）
 
 - 功能：深链查询、信息行、安全表、marker、瓦片、双底图切换（attribution 硬断言）、错误态、我的 IP 新值比对
 - 数据源：双主源合并、antping 失败降级 note、离线库来源标注、输入校验/URL 提取、重试
 - 重试整链：CDP 断网 → 错误态 + 重试按钮可见 → 恢复网络 → 点击重试成功出结果
+- 主题同步：手动亮/暗与「自动 + 系统偏好」切换时 data-theme 与 theme-color meta 一致
 - 交互：键盘 Tab/`/`/`Esc`、真实鼠标点击、历史 chips、清空、主题三态、Web Share 能力分支
 - 批量：2 条真实查询、CSV 可用、取消按钮存在
 - 视觉/动效：对比度渲染级 8×2 + token 级 3×2、reduced-motion、3D 倾斜（真实鼠标）、轨道板、地球/回退

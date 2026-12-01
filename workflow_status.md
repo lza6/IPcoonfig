@@ -295,3 +295,24 @@
 | Deploy run 46753168652（b6268f9） | success |
 | `node .verify/online-check.mjs` | 7/7 |
 | Release | tag v3.1.3 = b6268f9；https://github.com/lza6/IPcoonfig/releases/tag/v3.1.3 |
+| 启动.bat 实跑（already-running 分支） | exit 0；识别 5173 已就绪后提示「服务已在运行」并开浏览器（3s 自关） |
+| 启动.bat 实跑（冷启动分支） | `[启动]` 路径；VITE v6.4.6 ready 504ms；`Local: http://localhost:5173/`；就绪轮询按设计自动开浏览器；跑毕进程已清理、端口已释放 |
+
+### 复审收口（2026-12-02，v3.1.3 增量）
+
+> 只读 reviewer 复审 05bf86c..796bdfa：**Approve**，无阻塞。
+
+| 项 | 结论 | 处置 |
+|---|---|---|
+| Required：test_ledger CI 接缝行仍指旧 run 46728891136/81 | 已修 | 更新为 run 46753170354 83/83 + 复审轮 85/85（回填） |
+| Required：`clickAt('.alert-retry')` 未包 try，失败路径计数口径漂移 | 已修 | 包入 try，失败时断言红且计数恒 85 |
+| S1 theme-color meta 未断言 | 已补 | 手动亮/暗 + 自动+系统切换 2 断言（E2E 83→85） |
+| S2 裸 IDN 不转 punycode | 已记录 | known-issues 新增条目（非缺陷） |
+| S3 "dist 一致"属推断 | 已实证 | 重建产物 index-BaEwGhTu.js 与 v3.1.2 同 hash |
+| S4 第 9 节继承移动端视口 | 已修 | 第 9 节前恢复 1440×900 |
+
+| 命令 | 结果 |
+|---|---|
+| `node .verify/verify-ui.mjs`（dev，85 项） | 85/85 |
+| `npm run build`（复审轮） | 绿 2.47s；index-BaEwGhTu.js 与 v3.1.2 同 hash |
+| CI 复审轮（85/85） | 回填 |

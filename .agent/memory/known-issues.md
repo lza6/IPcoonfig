@@ -7,6 +7,7 @@
 | 项 | 说明 |
 |---|---|
 | 上游响应 any | `ipQuery.ts` 各 fetch body 未做形状校验，上游字段变化只会渲染空值不报错 |
+| 裸 IDN 不转 punycode | 裸输入 `例子.测试` 原样交上游判定；`http://例子.测试` 由 URL 解析转 punycode。README 未承诺 IDN 支持，行为差异记录在案（2026-12-02 复审发现，非缺陷） |
 | 历史仅内存级去重 | 跨标签页不同步（localStorage 无 storage 事件监听） |
 | Web Share 能力分支 | 仅在 secure context 且 `navigator.share` 可用时显示按钮；桌面 Firefox 等不显示，结果仍可一键复制 |
 | 批量取消粒度 | 取消在下一个目标前生效；在途请求不中断（受 `queryIp` 10s 超时约束） |

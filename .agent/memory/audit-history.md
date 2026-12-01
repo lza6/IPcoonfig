@@ -70,3 +70,9 @@
 - 真实缺口：`TimeoutError` 分支无测试钉住（全仓库仅源码引用）→ 补 1 项（DOMException TimeoutError → 不重试 token，直接降级 ipwho.is）；45/45，覆盖率不变。
 - 仅测试文件变更：lint、typecheck、test:coverage 实跑；dist 不变未重跑 build/E2E（沿用同 HEAD 前次 81/81）。
 - 同日 P1-4 / P2 批复核（截图目录、输入校验、res.ok、启动探测、复制 aria、重试、preconnect、IPv6）：八项均为 `9930efd` 已实现；E2E 连跑两次 git 无截图 diff；补 verified-scope 的 IPv6 / 域名 / 截图目录记录。
+
+### 2026-12-02 · v3.1.3 增量复审
+
+- 只读 reviewer 复审 05bf86c..796bdfa（断网重试 E2E 第 9 节 + 台账），**Approve**，无阻塞。
+- 2 Required（P3，已修）：test_ledger CI 接缝行仍指旧 run 46728891136/81；`clickAt('.alert-retry')` 未包 try 致失败路径断言计数口径漂移（82/83 混淆）。
+- 4 Suggestions（全部处置）：补 theme-color meta 手动/自动 2 断言（E2E 83→85）；裸 IDN 差异记入 known-issues；dist 一致性经重建比对同 hash（index-BaEwGhTu.js）由推断变实证；第 9 节前恢复桌面视口。

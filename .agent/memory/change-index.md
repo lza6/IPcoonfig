@@ -176,6 +176,7 @@
 | 文件 | 变更 |
 |---|---|
 | .verify/verify-ui.mjs | 第 9 节：CDP 断网 → 错误态 + 重试按钮可见 → 恢复网络 → 点击重试出结果（断言 81→83） |
+| .verify/verify-ui.mjs（复审补强） | theme-color meta 手动/自动同步 2 断言（83→85）；retry 点击包 try；第 9 节恢复桌面视口 |
 | README / policy / test_ledger / verified-scope / verification-matrix / release-checklist | 断言数 81→83；A8 三条探针记录（antping 主源无降级） |
 | package.json / CHANGELOG / docs/release-notes-v3.1.3.md / workflow_status | 版本 3.1.3 与发布证据 |
 

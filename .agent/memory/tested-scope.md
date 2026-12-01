@@ -4,6 +4,9 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 06:20 | E2E 85 项（dev，复审补强后） | `node .verify/verify-ui.mjs` | 85/85 |
+| 2026-12-02 06:21 | 构建（复审轮） | `npm run build` | 绿 2.47s；index-BaEwGhTu.js 与 v3.1.2 同 hash（dist 一致性实证） |
+| 2026-12-02 06:05 | 启动.bat 双分支实跑 | `cmd /c .\run-start-temp.bat`（字节一致 ASCII 副本） | already-running 分支 exit 0；冷启动分支 vite ready 504ms、Local 就绪、就绪轮询开浏览器；进程已清理 |
 | 2026-12-02 05:44 | E2E 83 项（dev，含断网重试整链） | `node .verify/verify-ui.mjs` | 83/83 |
 | 2026-12-02 05:46 | A8 探针（headless 真实查询 ×3） | 临时脚本（不入库） | IPv6/域名/8.8.8.8 均 antping 主源、4 源安全表、无降级 |
 | 2026-12-02 05:50 | CI（b6268f9，v3.1.3） | `gh run watch 46753170354` | 5/5 success（e2e 83/83） |

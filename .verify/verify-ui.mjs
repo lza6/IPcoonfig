@@ -431,11 +431,14 @@ async function main() {
   await clickAt(`document.querySelector('.theme-toggle')`)
   await sleep(120)
   const themeLight = await evalJs(`document.documentElement.dataset.theme`)
+  const metaLight = await evalJs(`document.querySelector('meta[name="theme-color"]')?.content`)
   assert('手动主题切换到亮色', themeLight === 'light' && (await bgOf()) === '#f2eee3', themeLight)
   await clickAt(`document.querySelector('.theme-toggle')`)
   await sleep(120)
   const themeDark = await evalJs(`document.documentElement.dataset.theme`)
+  const metaDarkContent = await evalJs(`document.querySelector('meta[name="theme-color"]')?.content`)
   assert('手动主题切换到暗色', themeDark === 'dark' && (await bgOf()) === '#0d1210', themeDark)
+  assert('手动主题切换同步 theme-color meta', metaLight === '#f2eee3' && metaDarkContent === '#0d1210', `${metaLight}→${metaDarkContent}`)
   await clickAt(`document.querySelector('.theme-toggle')`)
   await sleep(120)
   const themeAuto = await evalJs(`({ theme: document.documentElement.dataset.theme, stored: localStorage.getItem('ipcoonfig:theme') })`)
@@ -519,6 +522,8 @@ async function main() {
   await tokenAudit('亮色')
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
   await sleep(500)
+  const autoSync = await evalJs(`({ theme: document.documentElement.dataset.theme, meta: document.querySelector('meta[name="theme-color"]')?.content })`)
+  assert('自动模式系统切换后 data-theme 与 theme-color 同步', autoSync.theme === 'dark' && autoSync.meta === '#0d1210', JSON.stringify(autoSync))
   await contrastAudit('暗色')
   await tokenAudit('暗色')
 
@@ -559,6 +564,7 @@ async function main() {
   assert('移动端真实点击查询成功且无横向滚动', noOverflow2, 'ip=223.5.5.5')
 
   // ---- 9. 断网 → 错误态 → 恢复网络 → 点击重试成功（重试整链） ----
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await send('Network.enable')
   await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
   await clickAt(`document.querySelector('.clear-btn')`)
@@ -576,8 +582,8 @@ async function main() {
   await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
   let retried = false
   if (offlineOk) {
-    await clickAt(`document.querySelector('.alert-retry')`)
     try {
+      await clickAt(`document.querySelector('.alert-retry')`)
       await waitFor(
         `!document.querySelector('.alert-error') && document.querySelector('.ip-address')?.textContent?.includes('223.5.5.5')`,
         'retry recovered'
