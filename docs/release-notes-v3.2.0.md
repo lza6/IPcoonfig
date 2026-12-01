@@ -23,7 +23,7 @@
 | E2E（本地 dev） | `node .verify/verify-ui.mjs` | 88/88（注册信息块、ARIN 内容、多源归属对照 3 条真实网络断言） |
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
 | 数据源 CORS | `curl -H "Origin: …"` ×4 | IANA / ARIN / APNIC / RIPEstat 均 200 + ACAO `*` |
-| CI / 部署 / 线上 | `ci.yml` 五 job + Pages + online-check | 见发布提交的 run 与 workflow_status 回填 |
+| CI / 部署 / 线上 | `ci.yml` 五 job + Pages + online-check | CI run 46768349166 5/5（Ubuntu e2e 88/88）；Deploy 46768347946 success；线上 7/7 |
 
 ## 边界
 

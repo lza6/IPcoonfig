@@ -369,6 +369,15 @@
 | `npm run build` | 绿 2.72s；初始 JS gzip 100.9 kB（registry 约 +2 kB） |
 | `node .verify/verify-ui.mjs` | 88/88（注册信息块、ARIN 内容、多源对照 3 条真实网络断言 PASS） |
 
+### 发布（v3.2.0）
+
+| 项 | 结果 |
+|---|---|
+| CI run 46768349166（50904d2） | 5/5 success（quality/build/test/security/e2e；Ubuntu e2e 88/88，注册信息断言跨平台通过） |
+| Deploy run 46768347946（50904d2） | success |
+| 线上 online-check | 7/7 |
+| tag/release | v3.2.0 = 50904d2（https://github.com/lza6/IPcoonfig/releases/tag/v3.2.0） |
+
 ### v3.1.4 独立审查闭环（reviewer Request Changes → 修复）
 
 | 项 | 处置 |

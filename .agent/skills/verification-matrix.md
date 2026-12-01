@@ -8,8 +8,8 @@
 |---|---|
 | Lint / 类型 | `npm run lint`、`npm run typecheck` exit 0 |
 | 构建 | `npm run build` exit 0；初始 JS gzip ≤118 kB、CSS gzip ≤16 kB |
-| 单元/夹具 | Vitest 44 项全绿；lines 90 / functions 90 / branches 80 |
-| E2E | `node .verify/verify-ui.mjs` 0 失败（85 项） |
+| 单元/夹具 | Vitest 67 项全绿；lines 90 / functions 90 / branches 80 |
+| E2E | `node .verify/verify-ui.mjs` 0 失败（88 项） |
 | SEO | `node .verify/seo-check.mjs` 16/16 |
 | 线上 | `node .verify/online-check.mjs` 7/7；静态资产 200 |
 | 文本对比度 | ≥ 4.5:1（渲染级 8 组×2 主题 + token 级 3 组×2 主题） |

@@ -133,7 +133,7 @@
 
 | 项 | 结果 | 证据 |
 |---|---|---|
-| E2E | 88/88 | `.verify/verify-ui-result.json`；v3.2.0 本地 dev 实跑（注册信息/多源对照 3 条为真实网络断言）；CI 见发布记录 |
+| E2E | 88/88 | `.verify/verify-ui-result.json`；v3.2.0 本地 dev 连跑 88/88 ×2；CI run 46768349166 同样 88/88（Ubuntu preview，含注册信息真实网络断言） |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
 | 单元/夹具测试 | 67/67（v3.2.0：+registry 11、+审查补强 5） | `npm run test:coverage` |
 | 覆盖率 | lines 98.38% / functions 97.01% / branches 83.25% | v8 coverage |
