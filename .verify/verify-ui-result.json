@@ -1,0 +1,237 @@
+[
+  {
+    "name": "地图瓦片已加载",
+    "ok": true,
+    "detail": "tiles=8"
+  },
+  {
+    "name": "深链查询出结果",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "信息行数量 >= 3",
+    "ok": true,
+    "detail": "rows=5"
+  },
+  {
+    "name": "安全表有数据行",
+    "ok": true,
+    "detail": "rows=3"
+  },
+  {
+    "name": "地图 marker 已渲染",
+    "ok": true,
+    "detail": "markers=1"
+  },
+  {
+    "name": "字体已加载(space-grotesk / jetbrains-mono)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "h1 使用 display 字体",
+    "ok": true,
+    "detail": "\"Space Grotesk Variable\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+  },
+  {
+    "name": "IP 读数使用 mono 字体",
+    "ok": true,
+    "detail": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  },
+  {
+    "name": "亮色 accent = #c2410c",
+    "ok": true,
+    "detail": "#c2410c"
+  },
+  {
+    "name": "背景含网格纹理",
+    "ok": true,
+    "detail": "radial-gradient(900px 320px at 50% -120px, rgba(194, 65, 12, 0.06), rgba(0, 0, 0"
+  },
+  {
+    "name": "面板角标已渲染",
+    "ok": true,
+    "detail": "linear-gradient(rgba(28, 30, 26, 0.28), rgba(28, 30, 26, 0.2"
+  },
+  {
+    "name": "eyebrow 设备标签存在",
+    "ok": true,
+    "detail": "Position Report"
+  },
+  {
+    "name": "底图已切换至 OSM",
+    "ok": true,
+    "detail": " Leaflet | © OpenStreetMap contributors"
+  },
+  {
+    "name": "OSM 瓦片已加载",
+    "ok": true,
+    "detail": "tiles=8"
+  },
+  {
+    "name": "切换底图后 marker 仍在",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "暗色 accent = #ff8a3d",
+    "ok": true,
+    "detail": "#ff8a3d"
+  },
+  {
+    "name": "暗色背景令牌 = #0d1210",
+    "ok": true,
+    "detail": "#0d1210"
+  },
+  {
+    "name": "地图容器高度正常(>=400px)",
+    "ok": true,
+    "detail": "h=468"
+  },
+  {
+    "name": "暗色瓦片滤镜生效",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "移动端无横向滚动",
+    "ok": true,
+    "detail": "scrollW=390"
+  },
+  {
+    "name": "错误态展示 alert",
+    "ok": true,
+    "detail": "⚠全部数据源查询失败（antping: antping code 500；ipwho.is 404 not found；"
+  },
+  {
+    "name": "键盘 Tab 到达输入框（页面初始）",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "真实键盘输入生效",
+    "ok": true,
+    "detail": "1.1.1.1"
+  },
+  {
+    "name": "真实点击查询按钮出结果",
+    "ok": true,
+    "detail": "ip=1.1.1.1"
+  },
+  {
+    "name": "「我的 IP」按钮出结果",
+    "ok": true,
+    "detail": "1.1.1.1"
+  },
+  {
+    "name": "历史记录 chips ≥ 2",
+    "ok": true,
+    "detail": "chips=3"
+  },
+  {
+    "name": "Tab 键盘可到达输入框",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "键盘焦点样式可见",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "对比度[亮色] 正文 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=15.69 fg=rgb(28, 30, 26)"
+  },
+  {
+    "name": "对比度[亮色] 次要文本 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=7.27 fg=rgb(78, 84, 76)"
+  },
+  {
+    "name": "对比度[亮色] muted 标签 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=4.64 fg=rgb(107, 114, 104)"
+  },
+  {
+    "name": "对比度[亮色] eyebrow ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=4.64 fg=rgb(107, 114, 104)"
+  },
+  {
+    "name": "对比度[亮色] 表头 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=4.64 fg=rgb(107, 114, 104)"
+  },
+  {
+    "name": "对比度[亮色] 主按钮文字 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=4.92 fg=rgb(255, 248, 242)"
+  },
+  {
+    "name": "对比度[亮色] 风险徽章 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=6 fg=rgb(22, 101, 52)"
+  },
+  {
+    "name": "对比度[亮色] 页脚 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=4.64 fg=rgb(107, 114, 104)"
+  },
+  {
+    "name": "对比度[暗色] 正文 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=13.62 fg=rgb(221, 229, 221)"
+  },
+  {
+    "name": "对比度[暗色] 次要文本 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=7.76 fg=rgb(163, 176, 164)"
+  },
+  {
+    "name": "对比度[暗色] muted 标签 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=5.01 fg=rgb(125, 141, 131)"
+  },
+  {
+    "name": "对比度[暗色] eyebrow ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=5.01 fg=rgb(125, 141, 131)"
+  },
+  {
+    "name": "对比度[暗色] 表头 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=5.01 fg=rgb(125, 141, 131)"
+  },
+  {
+    "name": "对比度[暗色] 主按钮文字 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=7.89 fg=rgb(26, 18, 11)"
+  },
+  {
+    "name": "对比度[暗色] 风险徽章 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=7.07 fg=rgb(87, 204, 138)"
+  },
+  {
+    "name": "对比度[暗色] 页脚 ≥ 4.5",
+    "ok": true,
+    "detail": "ratio=5.01 fg=rgb(125, 141, 131)"
+  },
+  {
+    "name": "reduced-motion 下过渡 ≤ 0.05s",
+    "ok": true,
+    "detail": "transition=0.00001s"
+  },
+  {
+    "name": "reduced-motion 下运行中动画 ≤ 50ms",
+    "ok": true,
+    "detail": "anims=0 max=0ms"
+  },
+  {
+    "name": "移动端真实点击查询成功且无横向滚动",
+    "ok": true,
+    "detail": "ip=223.5.5.5"
+  }
+]

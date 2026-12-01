@@ -26,7 +26,7 @@
   --accent-contrast: #fff8f2;
   --accent-glow: rgba(194, 65, 12, 0.45);
   --glow-color: rgba(194, 65, 12, 0.06);
-  --good: #15803d;
+  --good: #166534;
   --good-soft: #dbf1e1;
   --warn: #92600a;
   --warn-soft: #f6ead0;
@@ -55,7 +55,7 @@
     --tick: rgba(221, 229, 221, 0.2);
     --text: #dde5dd;
     --text-secondary: #a3b0a4;
-    --text-muted: #75837a;
+    --text-muted: #7d8d83;
     --accent: #ff8a3d;
     --accent-hover: #ffa06a;
     --accent-soft: #3a2517;
