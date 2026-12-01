@@ -128,10 +128,10 @@ npm run typecheck   # vue-tsc -b
 npm run test:coverage # Vitest + 覆盖率（阈值 90/90/80）
 npm run build       # 类型检查 + 构建，产物在 dist/
 node .verify/seo-check.mjs    # 构建产物 SEO 断言（16 项）
-node .verify/verify-ui.mjs    # 真实浏览器 E2E（88 项；需 dev server 5173 + Chrome + Node ≥ 22）
+node .verify/verify-ui.mjs    # 真实浏览器 E2E（90 项；需 dev server 5173 + Chrome + Node ≥ 22）
 ```
 
-- UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，88 项断言：查询链路、双主源/兜底、注册信息（RDAP 实时）、多源归属对照、输入校验、重试（含断网恢复整链）、主题三态与 theme-color 同步、批量、分享、对比度、reduced-motion、3D/地球、SEO、移动端）
+- UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，90 项断言：查询链路、双主源/兜底、注册信息（RDAP 实时，含源不可达时的降级静默）、多源归属对照、输入校验、重试（含断网恢复整链）、主题三态与 theme-color 同步、批量、分享、对比度、reduced-motion、3D/地球、SEO、移动端）
 - SEO 验收：Lighthouse 本地 preview（Performance 90 / Accessibility 100 / SEO 100）+ `.verify/seo-check.mjs`
 - 压测：`node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s）
 - 工程门禁与验证记录：[policy.md](policy.md) / [test_ledger.md](test_ledger.md) / [workflow_status.md](workflow_status.md) / `evidence/`

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getMyIp, queryIp, reverseGeocode } from "./ipQuery";
+import { diverseSources, getMyIp, queryIp, reverseGeocode } from "./ipQuery";
 
 vi.stubGlobal("localStorage", {
   getItem: () => null,
@@ -446,8 +446,8 @@ describe("queryIp 多主源", () => {
     expect(info.lng).toBeCloseTo(-122.08);
     // 多源归属对照：两个主源的国家标注都保留
     expect(info.sources).toEqual([
-      { source: "antping", country: "中国" },
-      { source: "ip.net.coffee", country: "United States" },
+      { source: "antping", country: "中国", code: "CN" },
+      { source: "ip.net.coffee", country: "United States", code: "us" },
     ]);
   });
 
@@ -814,5 +814,40 @@ describe("queryIp 多主源", () => {
     const info = await fresh.queryIp("1.2.3.4");
     expect(info.source).toBe("ipwho.is");
     expect(tokenCalls).toBe(2); // 首签 + 强刷一次后停止
+  });
+});
+
+describe("diverseSources", () => {
+  it("同义国名（中英文）不显示对照行", () => {
+    expect(
+      diverseSources([
+        { source: "antping", country: "中国", code: "CN" },
+        { source: "ip.net.coffee", country: "China", code: "cn" },
+      ]),
+    ).toBeNull();
+  });
+
+  it("国家代码不同时返回两源（8.8.8.8 场景）", () => {
+    const sources = [
+      { source: "antping", country: "中国", code: "CN" },
+      { source: "ip.net.coffee", country: "United States", code: "us" },
+    ];
+    expect(diverseSources(sources)).toEqual(sources);
+  });
+
+  it("次源缺国家代码时不显示（无法证明差异）", () => {
+    expect(
+      diverseSources([
+        { source: "antping", country: "中国", code: "CN" },
+        { source: "ip.net.coffee", country: "China" },
+      ]),
+    ).toBeNull();
+  });
+
+  it("少于两源时返回 null", () => {
+    expect(diverseSources(undefined)).toBeNull();
+    expect(
+      diverseSources([{ source: "antping", country: "中国", code: "CN" }]),
+    ).toBeNull();
   });
 });

@@ -10,6 +10,14 @@ export interface SecurityEntry {
   score?: string;
 }
 
+/** 主源合并时记录的单源国家标注 */
+export interface IpSource {
+  source: string;
+  country?: string;
+  /** 国家代码（antping 恒写 CN，ip.net.coffee 用小写 countryCode）；跨语言国名不可比，差异判定只看 code */
+  code?: string;
+}
+
 export interface IpInfo {
   ip: string;
   source: DataSource | "mixed";
@@ -30,8 +38,10 @@ export interface IpInfo {
   continent?: string;
   flag?: string;
   timezone?: string;
+  /** ip.net.coffee 响应中的国家代码（小写），供多源对照判定 */
+  countryCode?: string;
   /** 多源归属对照（主源合并时记录各源的国家标注） */
-  sources?: { source: string; country?: string }[];
+  sources?: IpSource[];
   security: SecurityEntry[];
   /** 降级、兜底或精度说明 */
   notes: string[];

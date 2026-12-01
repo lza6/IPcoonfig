@@ -378,6 +378,61 @@
 | 线上 online-check | 7/7 |
 | tag/release | v3.2.0 = 50904d2（https://github.com/lza6/IPcoonfig/releases/tag/v3.2.0） |
 
+## v3.2.1 修复轮（2026-12-02）：独立审查第 2 轮 Request Changes 收口
+
+> v3.2.0 发布后独立 reviewer 复验 v3.1.4 修复点（8 项全部成立、67/67、覆盖率与台账数字一致、`clickAt` 改动无回归）并审查 v3.2.0 增量，报 3 个 Required + 4 个 Suggestion；explorer 调研另报 3 条可采纳项。全部处置后发布 v3.2.1 补丁（D34）。
+
+| 项 | 结论 | 处置 | 验证 |
+|---|---|---|---|
+| R1 E2E 只锁注册信息 happy path，降级路径无断言（产品契约「失败静默」在 E2E 层未锁） | 成立 | `Network.setBlockedURLs` 屏蔽 IANA/RIR/RIPEstat 7 域 → 查 1.1.1.1 断言主结果完整 + 注册块静默（verify-ui.mjs 第 10 节） | E2E 90/90 PASS（rows=6） |
+| R2 `findAbuseEmail` 递归分支零覆盖（删掉递归 11 项测试仍全绿） | 成立 | RIPE 风格 fixture：abuse 嵌在 registrant.entities 下，且 registrant 的 vcard 无 email（同时锁 S3 继续递归分支） | registry.test +1 |
+| R3 `diverseSources` 把「中国 vs China」判为差异 → 国内 IP 恒出现无意义对照行 | 成立（真实可见 bug） | sources 记录 `code`（antping 恒 CN、netcoffee 取小写 countryCode 归一），判定改看 code；逻辑抽为 `lib/ipQuery.diverseSources` 纯函数 | +4 单测；E2E 8.8.8.8 对照行仍 PASS |
+| S1 非法 IP 用例未锁「不发请求」 | 成立 | 补 fetch 零调用断言 | registry.test 加强 |
+| S2 bootstrap 并发单飞未测（串行用例分不清「缓存 promise」与「缓存结果」） | 成立（可达性低） | `Promise.all` 两 IP 断言 bootstrap 仅拉 1 次 | registry.test +1 |
+| S3 vcard 无 email 分支未覆盖 | 成立 | 并入 R2 fixture | 同 R2 |
+| S4 IPv4 边界值未直接测 | 成立（低） | 0.0.0.0 / 255.255.255.255 两条查询断言 | registry.test +1 |
+| explorer 2.2 RIPEstat 缺 sourceapp 归因 | 成立 | URL 加 `sourceapp=ipcoonfig`，主用例收集请求 URL 断言 | registry.test 加强 |
+| explorer 3.2 E2E 裸坐标测量前布局可被异步块推高 | 成立（与已修 clickAt 同族） | 新增 `settle()`（.info-row 连续两次采样稳定），3D 倾斜与图层控件测量前调用 | E2E 90/90 |
+| explorer 3.3 首个瓦片断言测高德占位图（headless 假绿面） | 成立 | 改为 `.leaflet-tile` DOM 挂载计数（Leaflet 初始化语义），真实加载由 OSM 断言验证 | E2E 90/90 |
+
+验证：74/74 单测（registry 14 / ipQuery 38 / geo 7 / qqwry 7 / batch 8），lines 98.40% / func 97.14% / branch 83.94%；E2E 90/90（本地 preview）；lint / typecheck / build 全绿；SEO 16/16。
+
+## 批次 3（v3.0.0 性能体验批）审计核对（2026-12-02）
+
+> 种子：旧批次卡 C1-C6（基线为首包 92.17 kB 的 v2.x 时代）。逐卡核对当前 HEAD，全部已被 v3.0.0–v3.1.1 覆盖，无重复实现。
+
+| 卡 | 卡片要求 | 当前状态 | 证据 | 结论 |
+|---|---|---|---|---|
+| C1 | 新增 perf-probe.mjs 测 FCP/LCP，决定懒加载做不做 | 决策已由 v3.0.0 执行（MapView 已懒加载）；LCP/FCP 基线由 Lighthouse 每轮记录 | `.verify/lighthouse-v3.1.2.json`；verified-scope Lighthouse 行（LCP 3.4s、CLS 0） | 决策价值已消亡，不新增脚本 |
+| C2 | Leaflet 懒加载（首包目标 ≤55 kB） | 已交付：`defineAsyncComponent` + MapView chunk 45.77 kB + 占位同高 CLS 0 | test_ledger「地图懒加载」接缝；E2E 瓦片/marker/底图断言 | Done；目标数字未达成属事实登记（拆分后首包 94.5→100.9 kB 由 Vue/motion-v/registry 构成，Leaflet 已不在首包） |
+| C3 | 手动主题三态 + localStorage + theme-color 同步 | 已交付（v3.1.1） | test_ledger「手动主题」接缝；E2E theme-color 手动/自动 2 条 + 对比度矩阵 | Done |
+| C4 | Web Share + og:image | 已交付：分享按钮（能力检测渲染，v3.1.0）+ `public/og.png` 1200×630 + og:image 绝对地址 / twitter:card | E2E「分享」断言；seo-check og.png 1200×630 PASS | Done |
+| C5 | 批量查询（≤50、500ms、3 连败停、CSV、可取消） | 已交付（v3.1.1） | test_ledger「批量查询」接缝 + runBatch 单测 8 项 + E2E 真查 2 条与 CSV | Done |
+| C6 | 收尾（对比表、CHANGELOG、README、断言数） | 各轮完成 | optimization-log / CHANGELOG 3.0.0 / README 功能区块 / 断言数已刷新 | Done |
+
+## explorer backlog（v3.3.0 候选）
+
+| # | 项 | 来源 | 价值 | 状态 |
+|---|---|---|---|---|
+| B-1 | 注册信息按 IP 会话级缓存（同构 geocodeCache 50 条） | explorer 2.1 | 重复查询零外呼；压掉 RIPEstat 偶发失败 | 登记（随批次 4） |
+| B-2 | RDAP `events`：注册时间 / 最后变更（8.8.8.8 → 2023-12-28） | explorer 4.1 | whois 标准字段，零新增请求 | 登记（随批次 4） |
+| B-3 | RDAP `type` 与登记国家（DIRECT ALLOCATION / ASSIGNED PA） | explorer 4.2 | 归属实质信号；与 GeoIP 国别不一致是 anycast/VPN 旁证 | 登记 |
+| B-4 | `announced=false` 显示「未宣告」 | explorer 4.3 | 保留地址从「无信息」变明确结论 | 登记 |
+| B-5 | E2E 分段 try/catch（单点异常不吞后续断言） | explorer 3.4 | 失败定位粒度 | 登记 |
+| — | 注册成功断言外网依赖 WARN 化 | explorer 3.1 | 与 policy「E2E 必须打真实源」冲突；降级路径已由第 10 节锁定 | 不采纳（策略冲突） |
+
+## 下一步：Phase B 批次 4（源表化 / 五态状态机）——待执行
+
+> 参考计划批次 4；按 D32/D33 在批次 2/3 稳定后单独发布，避免两次重构。当前数据层仍为显式调用链（ipQuery 双主源 + registry 独立增强模块），UI 为 loading 布尔 + error 字符串。
+
+| 项 | 方案要点 |
+|---|---|
+| 源注册表 | 新增 `src/lib/sources.ts`：`{ id, fetch, timeout, kind: primary/fallback/offline }` 表驱动；queryIp 改为遍历注册表（含现有短路径降级语义保留） |
+| 五态状态机 | idle / loading / success / degraded / error（degraded = notes 非空即部分降级）；App.vue 的 loading 布尔迁移，保留 runQuery 无守卫契约 |
+| 全局超时预算 | 单次查询总预算（约 25s）+ AbortController 串接，替代最坏 30s+ 的逐层 10s 叠加 |
+| 源健康可见化 | 面板展示本次查询各源耗时 / 成败（仅内存态，不持久化） |
+| 验证基线 | 行为保持型重构：现有 74 单测 + 90 E2E 全绿为回归门槛；发布 v3.3.0（批次 4 一并消化 explorer backlog B-1/B-2） |
+
 ### v3.1.4 独立审查闭环（reviewer Request Changes → 修复）
 
 | 项 | 处置 |

@@ -1,15 +1,15 @@
 # verified-scope.md — 已验证范围（附命令与结果）
 
-> 时间戳：2026-12-02（v3.2.0 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
+> 时间戳：2026-12-02（v3.2.1 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
 
 | 验证项 | 命令 | 结果 |
 |---|---|---|
 | Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
-| 单元/夹具 | `npm run test:coverage` | 67/67；lines 98.38% / functions 97.01% / branches 83.25%（阈值 90/90/80） |
-| 构建 | `npm run build` | 绿；初始 JS gzip 100.9 kB（registry 模块约 +2 kB）；CSS 14.28 kB |
-| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 88/88，exit 0（新增注册信息块 + ARIN 内容 + 多源归属对照 3 条真实网络断言） |
-| E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 81/81（v3.1.2 记录；v3.1.3 未重跑 preview 路径） |
+| 单元/夹具 | `npm run test:coverage` | 74/74；lines 98.40% / functions 97.14% / branches 83.94%（阈值 90/90/80） |
+| 构建 | `npm run build` | 绿；初始 JS gzip 100.88 kB；CSS 14.28 kB |
+| E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 90/90，exit 0（v3.2.1：新增注册源被全部拦截时的降级静默 2 条 PASS，rows=6） |
+| E2E（本地 dev） | `node .verify/verify-ui.mjs` | 88/88（v3.2.0 记录 ×2；v3.2.1 走 preview 路径） |
 | E2E（GitHub Actions） | run 46753170354 / 46758097645 / 46761794129 / 46768349166 e2e job | success；83/83（46753170354）；85/85（46758097645、46761794129）；88/88（46768349166，v3.2.0，含注册信息/多源对照真实网络断言，Ubuntu + `vite preview`） |
 | E2E 截图目录 | 连跑两次 + `git status` | 截图写 `.verify/shots/`（gitignored，SCREENSHOT_DIR 可覆盖）；git 无截图类 diff |
 | IPv6 实测 | 真实查询 `2400:3200::1` | antping 主源直持 IPv6；浙江/杭州/阿里云计算有限公司 AS45102；坐标 120.15,30.29；安全表 4 源（ipapi/ip-api/scamalytics/ip.net.coffee）；无降级 |
@@ -24,10 +24,10 @@
 | Pages 部署 | `gh run view 46728861651` / `46736132739` / `46761792437` / `46768347946` | 均 success |
 | Release | `gh release view v3.2.0` | tag v3.2.0 = 50904d2；release 可访问 |
 
-## E2E 覆盖分组（88 项）
+## E2E 覆盖分组（90 项）
 
-- 功能：深链查询、信息行、安全表、marker、瓦片、双底图切换（attribution 硬断言）、错误态、我的 IP 新值比对
-- 注册信息：RDAP 实时加载、ARIN 内容与网段、多源归属对照（antping vs ip.net.coffee 国家标注）
+- 功能：深链查询、信息行、安全表、marker、瓦片（DOM 挂载语义，不依赖高德占位图）、双底图切换（attribution 硬断言）、错误态、我的 IP 新值比对
+- 注册信息：RDAP 实时加载、ARIN 内容与网段、多源归属对照（antping vs ip.net.coffee 国家代码差异）、**源全部不可达时降级静默（主结果完整 + 注册块不渲染）**
 - 数据源：双主源合并、antping 失败降级 note、离线库来源标注、输入校验/URL 提取、重试
 - 重试整链：CDP 断网 → 错误态 + 重试按钮可见 → 恢复网络 → 点击重试成功出结果
 - 主题同步：手动亮/暗与「自动 + 系统偏好」切换时 data-theme 与 theme-color meta 一致

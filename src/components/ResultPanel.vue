@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { m, useReducedMotion, useSpring } from "motion-v";
 import type { MotionValue } from "motion-v";
 import type { IpInfo, RegistryInfo } from "../lib/types";
+import { diverseSources } from "../lib/ipQuery";
 import SecurityTable from "./SecurityTable.vue";
 
 const props = defineProps<{
@@ -93,13 +94,7 @@ const coords = computed(() => {
   return `${lng}, ${lat}`;
 });
 
-/** 多源归属对照：仅当各源国家标注存在差异时展示 */
-const diverseSources = computed(() => {
-  const s = props.info.sources;
-  if (!s || s.length < 2) return null;
-  const uniq = new Set(s.map((x) => x.country).filter(Boolean));
-  return uniq.size >= 2 ? s : null;
-});
+const primarySources = computed(() => diverseSources(props.info.sources));
 
 const sourceLabel = computed(() => {
   switch (props.info.source) {
@@ -293,10 +288,10 @@ function copyAll() {
           <span class="info-label">运营商</span>
           <span class="info-value">{{ info.asnOwner || info.isp }}</span>
         </m.div>
-        <m.div v-if="diverseSources" class="info-row" v-bind="row(0.07)">
+        <m.div v-if="primarySources" class="info-row" v-bind="row(0.07)">
           <span class="info-label">多源归属</span>
           <span class="info-value">{{
-            diverseSources.map((s) => `${s.source}：${s.country}`).join(" / ")
+            primarySources.map((s) => `${s.source}：${s.country}`).join(" / ")
           }}</span>
         </m.div>
       </div>

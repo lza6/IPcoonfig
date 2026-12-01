@@ -87,7 +87,9 @@ beforeEach(async () => {
 
 describe("queryRegistry", () => {
   it("8.8.8.8：合并 RDAP 注册信息与 BGP 起源", async () => {
+    const seenUrls: string[] = [];
     stubFetch((url) => {
+      seenUrls.push(url);
       if (url.includes("ipv4.json")) return BOOT4;
       if (url.includes("rdap.arin.net")) return ARIN_RDAP;
       if (url.includes("stat.ripe.net")) return RIPE_ASN;
@@ -106,6 +108,12 @@ describe("queryRegistry", () => {
       asn: 15169,
       holder: "GOOGLE - Google LLC",
     });
+    // RIPEstat 官方要求带 sourceapp 便于归因
+    expect(
+      seenUrls.some(
+        (u) => u.includes("stat.ripe.net") && u.includes("sourceapp=ipcoonfig"),
+      ),
+    ).toBe(true);
   });
 
   it("重叠网段取最长前缀（更窄网段优先）", async () => {
@@ -200,6 +208,53 @@ describe("queryRegistry", () => {
     expect(calls).toBe(2);
   });
 
+  it("abuse 联系人嵌套在 registrant 下时递归提取（RIPE 风格；无 email 的 vcard 继续找）", async () => {
+    stubFetch((url) => {
+      if (url.includes("ipv4.json")) return BOOT4;
+      if (url.includes("rdap.db.ripe.net"))
+        return {
+          handle: "80-1-2-0-1",
+          name: "EXAMPLE-NET",
+          startAddress: "80.1.2.0",
+          endAddress: "80.1.2.255",
+          status: ["assigned"],
+          entities: [
+            {
+              handle: "ORG-EX1",
+              roles: ["registrant"],
+              // 有 vcard 但无 email：应继续递归而不是就此停止
+              vcardArray: [
+                "vcard",
+                [
+                  ["version", {}, "text", "4.0"],
+                  ["fn", {}, "text", "Example Org"],
+                ],
+              ],
+              entities: [
+                {
+                  handle: "ABUSE-EX",
+                  roles: ["abuse"],
+                  vcardArray: [
+                    "vcard",
+                    [
+                      ["version", {}, "text", "4.0"],
+                      ["fn", {}, "text", "Abuse"],
+                      ["email", {}, "text", "abuse@example.net"],
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+        };
+      if (url.includes("stat.ripe.net")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const info = await queryRegistry("80.1.2.3");
+    expect(info?.rir).toBe("RIPE NCC");
+    expect(info?.abuseEmail).toBe("abuse@example.net");
+  });
+
   it("bootstrap 进程内缓存：连续两个 IP 只拉取一次", async () => {
     let bootCalls = 0;
     stubFetch((url) => {
@@ -216,11 +271,52 @@ describe("queryRegistry", () => {
     expect(bootCalls).toBe(1);
   });
 
-  it("非法 IP 输入直接返回 null", async () => {
+  it("并发查询共享同一次 bootstrap 拉取（promise 单飞）", async () => {
+    let bootCalls = 0;
+    stubFetch((url) => {
+      if (url.includes("ipv4.json")) {
+        bootCalls++;
+        return BOOT4;
+      }
+      if (url.includes("rdap.")) return { handle: "X" };
+      if (url.includes("stat.ripe.net")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    await Promise.all([queryRegistry("8.8.8.8"), queryRegistry("8.4.4.4")]);
+    expect(bootCalls).toBe(1);
+  });
+
+  it("非法 IP 输入直接返回 null 且不发请求", async () => {
     stubFetch(() => {
       throw new Error("不应发请求");
     });
     await expect(queryRegistry("not-an-ip")).resolves.toBeNull();
+    const calls = (fetch as unknown as { mock: { calls: unknown[] } }).mock
+      .calls;
+    expect(calls).toHaveLength(0);
+  });
+
+  it("IPv4 边界：0.0.0.0 与 255.255.255.255 正常解析", async () => {
+    stubFetch((url) => {
+      if (url.includes("ipv4.json"))
+        return {
+          version: "1.0",
+          services: [
+            [["0.0.0.0/8"], ["https://rdap.arin.net/registry/"]],
+            [["255.0.0.0/8"], ["https://rdap.apnic.net/"]],
+          ],
+        };
+      if (url.includes("rdap.arin.net")) return { handle: "NET-ZERO" };
+      if (url.includes("rdap.apnic.net")) return { handle: "NET-MAX" };
+      if (url.includes("stat.ripe.net")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    await expect(queryRegistry("0.0.0.0")).resolves.toMatchObject({
+      handle: "NET-ZERO",
+    });
+    await expect(queryRegistry("255.255.255.255")).resolves.toMatchObject({
+      handle: "NET-MAX",
+    });
   });
 
   it("RIR 名称识别：AFRINIC 与 LACNIC", async () => {

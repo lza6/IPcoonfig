@@ -170,7 +170,7 @@ async function fetchOriginAsns(
   ip: string,
 ): Promise<{ asn: number; holder: string }[]> {
   const res = await fetch(
-    `https://stat.ripe.net/data/prefix-overview/data.json?resource=${encodeURIComponent(ip)}`,
+    `https://stat.ripe.net/data/prefix-overview/data.json?resource=${encodeURIComponent(ip)}&sourceapp=ipcoonfig`,
     { signal: AbortSignal.timeout(10_000) },
   );
   if (!res.ok) throw new Error(`RIPEstat HTTP ${res.status}`);

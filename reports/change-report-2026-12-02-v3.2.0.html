@@ -35,7 +35,7 @@
 <body>
 <main>
   <h1>IPcoonfig v3.2.0 — 注册信息、面板分区与多源归属对照</h1>
-  <p class="sub">2026-12-02 · 参考计划 Phase B 批次 2/3 交付 · <span class="tag">67 单测</span><span class="tag">88 E2E</span><span class="tag">CI 5/5</span><span class="tag">线上 7/7</span></p>
+  <p class="sub">2026-12-02 · 参考计划 Phase B 批次 2/3 交付 · <span class="tag">74 单测</span><span class="tag">90 E2E</span><span class="tag">CI 5/5</span><span class="tag">线上 7/7</span></p>
 
   <h2>1. 为什么做</h2>
   <div class="panel">
@@ -82,9 +82,10 @@
   <table>
     <tr><th>项</th><th>命令 / run</th><th>结果</th></tr>
     <tr><td>数据源 CORS</td><td><code>curl -H "Origin: https://lza6.github.io"</code> ×4</td><td class="ok">IANA bootstrap / ARIN / APNIC / RIPEstat 均 200 + ACAO <code>*</code></td></tr>
-    <tr><td>单元/夹具</td><td><code>npm run test:coverage</code></td><td class="ok">67/67（5 文件）；lines 98.38% / functions 97.01% / branches 83.25%（阈值 90/90/80）</td></tr>
+    <tr><td>单元/夹具</td><td><code>npm run test:coverage</code></td><td class="ok">74/74（5 文件）；lines 98.40% / functions 97.14% / branches 83.94%（阈值 90/90/80；v3.2.1 复测）</td></tr>
     <tr><td>Lint / 类型</td><td><code>npm run lint</code> / <code>npm run typecheck</code></td><td class="ok">全绿</td></tr>
-    <tr><td>构建</td><td><code>npm run build</code></td><td class="ok">绿；index-CGTHRRkS.js 271.51kB / gzip 100.95kB（registry 约 +2kB）；CSS 14.28kB</td></tr>
+    <tr><td>构建</td><td><code>npm run build</code></td><td class="ok">绿；index-BzPgvuaD.js 271.64 kB / gzip 100.88 kB（v3.2.1）；CSS 14.28 kB</td></tr>
+    <tr><td>E2E（本地 preview，v3.2.1）</td><td><code>BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs</code></td><td class="ok">90/90（新增注册源被拦截降级静默 2 条 PASS）</td></tr>
     <tr><td>E2E（本地 dev，连跑×2）</td><td><code>node .verify/verify-ui.mjs</code></td><td class="ok">88/88 ×2（首轮修复前出现一次 87/88，根因 clickAt 视口外点击，已修）</td></tr>
     <tr><td>E2E 注册信息实测</td><td>同上 result.json</td><td class="ok">ARIN：GOGL · NET-8-8-8-0-2 · 8.8.8.0–8.8.8.255 · AS15169 GOOGLE · network-abuse@google.com</td></tr>
     <tr><td>多源对照实测</td><td>同上</td><td class="ok">antping：中国 / ip.net.coffee：United States</td></tr>
@@ -99,12 +100,12 @@
   <table>
     <tr><th>轮次</th><th>结论</th><th>处置</th></tr>
     <tr><td>v3.1.4 增量（第 1 轮）</td><td class="warn">Request Changes</td><td>2 Required：mixed <code>isp</code> 断言恒真（两 mock 同值）、&lt;300s 续签用例 exp=now+100 未锁阈值边界；4 Suggestions：驱逐只锁上限、非 2xx 不缓存未锁、inflight 单飞未覆盖、业务码/geo 排序/token 异常分支未覆盖——全部修复并复验</td></tr>
-    <tr><td>v3.2.0 增量（第 2 轮）</td><td>后台复验中</td><td>审查 registry 算法正确性、静默语义、E2E 证伪性、clickAt 改动影响、台账数字一致性；结论到达后按 Required 修复</td></tr>
+    <tr><td>v3.2.0 增量（第 2 轮）</td><td class="warn">Request Changes</td><td>3 Required 全部成立并修复（v3.2.1）：R1 E2E 降级路径无断言 → CDP 屏蔽 7 个注册域名后断言主结果完整 + 注册块静默；R2 abuse 递归零覆盖 → RIPE 嵌套 fixture（含 vcard 无 email 继续递归分支）；R3 多源对照把「中国 vs China」判为差异 → 改按国家代码归一判定并抽为纯函数。4 Suggestion（S1 零请求断言 / S2 并发单飞 / S3 无 email 分支 / S4 IPv4 边界）同样修复；另采纳 explorer 3 项（sourceapp 归因、settle() 布局稳定、瓦片断言改 DOM 挂载语义）</td></tr>
   </table>
 
   <h2>7. 风险与回滚</h2>
   <ul>
-    <li>回滚点：v3.1.4（<code>d9d8379</code>）；<code>git revert &lt;bad-sha&gt; &amp;&amp; git push origin main</code>，或 Actions 手动 Deploy 指定 ref。</li>
+    <li>回滚点：v3.1.4（<code>d9d8379</code>）；v3.2.1 回滚点为 v3.2.0（<code>3fe3d53</code>）。<code>git revert &lt;bad-sha&gt; &amp;&amp; git push origin main</code>，或 Actions 手动 Deploy 指定 ref。</li>
     <li>注册信息是增强查询：RDAP/RIPEstat 挂掉时该块静默隐藏，主查询不受影响（E2E 若两块都挂会红，不会假绿）。</li>
     <li>新建模块的失败路径（bootstrap 失败重试、部分失败、全失败、缓存命中）均有单测钉住。</li>
   </ul>

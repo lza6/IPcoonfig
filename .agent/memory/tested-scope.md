@@ -4,6 +4,9 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 07:4x | E2E 90 项（preview，v3.2.1） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 90/90（新增注册源拦截降级静默 2 条 PASS，rows=6；瓦片断言改 DOM 挂载语义） |
+| 2026-12-02 07:3x | 单元/夹具 74 项（v3.2.1） | `npm run test:coverage` | 74/74；lines 98.40% / func 97.14% / branch 83.94% |
+| 2026-12-02 07:4x | SEO 构建产物（v3.2.1） | `node .verify/seo-check.mjs` | 16/16 |
 | 2026-12-02 07:0x | E2E 88 项（dev，v3.2.0 批次 2/3） | `node .verify/verify-ui.mjs` | 88/88（注册信息/多源对照 3 条真实网络断言 PASS） |
 | 2026-12-02 07:0x | 单元/夹具 67 项（v3.2.0） | `npm run test:coverage` | 67/67；lines 98.38% / func 97.01% / branch 83.25% |
 | 2026-12-02 07:0x | lint / typecheck / build（v3.2.0） | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；初始 JS gzip 100.9 kB |

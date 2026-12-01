@@ -1,4 +1,4 @@
-import type { IpInfo, SecurityEntry } from "./types";
+import type { IpInfo, IpSource, SecurityEntry } from "./types";
 import { loadQqwry } from "./qqwry";
 
 const ANTPING = "https://antping.com/geek/network-tools-service";
@@ -263,6 +263,7 @@ async function fetchNetcoffee(target: string): Promise<IpInfo> {
     ip: d.ip,
     source: "ip.net.coffee",
     country: d.country,
+    countryCode: d.countryCode,
     prov: d.region || undefined,
     city: d.city || undefined,
     isp: d.isp || d.asOrganization,
@@ -303,10 +304,26 @@ function mergePrimary(a: IpInfo, n: IpInfo | null): IpInfo {
   if (a.country === "中国" && n.country && n.country !== "中国")
     merged.country = n.country;
   merged.sources = [
-    { source: "antping", country: a.country },
-    ...(n.country ? [{ source: "ip.net.coffee", country: n.country }] : []),
+    // antping 的 country 恒为「中国」（见上），国家代码固定 CN
+    { source: "antping", country: a.country, code: "CN" },
+    ...(n.country
+      ? [{ source: "ip.net.coffee", country: n.country, code: n.countryCode }]
+      : []),
   ];
   return merged;
+}
+
+/** 多源归属对照：仅当各源国家代码存在差异时展示（「中国」与 "China" 是语言差异而非标注冲突） */
+export function diverseSources(
+  sources: IpSource[] | undefined,
+): IpSource[] | null {
+  if (!sources || sources.length < 2) return null;
+  const codes = new Set(
+    sources
+      .map((s) => s.code?.toUpperCase())
+      .filter((c): c is string => Boolean(c)),
+  );
+  return codes.size >= 2 ? sources : null;
 }
 
 /** 本地离线兜底：纯真 IP 库（无坐标与风险数据） */

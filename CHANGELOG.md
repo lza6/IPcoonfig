@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.2.1] - 2026-12-02
+
+### 修复
+
+- **多源归属对照误报**：此前按国名字符串判差异，「中国」与 ip.net.coffee 的 "China" 被当作标注冲突，国内 IP 恒出现无意义对照行。改为按国家代码判定（antping 恒 `CN`，ip.net.coffee 取 `countryCode` 归一比较），判定逻辑抽为 `lib/ipQuery.diverseSources` 纯函数
+
+### 测试
+
+- registry：abuse 联系人嵌套递归用例（RIPE 风格 fixture，同时锁「vcard 无 email 继续递归」分支）、bootstrap 并发单飞（Promise 缓存）、IPv4 边界（0.0.0.0 / 255.255.255.255）、非法 IP 断言零请求
+- ipQuery：`diverseSources` 4 项（同义国名不显示 / CN vs US 显示 / 次源缺 code 不显示 / 单源 null）
+- E2E 88→90：注册源全部不可达时主结果完整 + 注册块静默（CDP `Network.setBlockedURLs` 屏蔽 IANA/RIR/RIPEstat 7 域）；首个瓦片断言改为 `.leaflet-tile` DOM 挂载计数（高德 headless 占位图下旧断言恒真）；3D 倾斜与底图切换测量前等布局稳定（`settle()`）
+- 单测 67→74；lines 98.40% / functions 97.14% / branches 83.94%（阈值 90/90/80 不变）
+
+### 其它
+
+- RIPEstat 请求加 `sourceapp=ipcoonfig`（官方归因要求），单测断言请求 URL
+
 ## [3.2.0] - 2026-12-02
 
 ### 新功能（参考计划 Phase B 批次 2/3）

@@ -52,7 +52,7 @@
 
 | 项 | 说明 |
 |---|---|
-| 高德瓦片防盗链 | 无浏览器 UA/Referer 的请求返回 179B 占位图；headless 验证走 OSM 路径 |
+| 高德瓦片防盗链 | 无浏览器 UA/Referer 的请求返回 179B 占位图；headless 首屏瓦片断言只锁 `.leaflet-tile` DOM 挂载（不依赖占位图语义），真实加载由 OSM 路径断言验证 |
 | ip-api.com 仅 http | 线上（https）自动跳过该兜底源，设计行为非缺陷 |
 | Pages CDN 容量 | 压测数字为本地相对参考，不代表线上 CDN 能力 |
 

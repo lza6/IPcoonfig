@@ -192,9 +192,22 @@
 
 - 发布：commit d9d8379；CI run 46761794129；产品运行时零变更（dist 与 v3.1.3 同 hash index-BaEwGhTu.js）；覆盖率 branches 80.57%→82.01%；回滚点 b6268f9（v3.1.3）
 
-### 发布
+### v3.2.1（2026-12-02）
 
-- 提交：4c4fb7c（超时用例）→ e31530b（v3.1.2 发布：版本号、CHANGELOG、release notes、policy 豁免、复核台账）
+| 文件 | 变更 |
+|---|---|
+| src/lib/types.ts | `IpSource`（source/country/code）；`IpInfo.countryCode`；sources 类型化 |
+| src/lib/ipQuery.ts | fetchNetcoffee 记录 countryCode；mergePrimary sources 带 code（antping 恒 CN）；导出纯函数 `diverseSources`（按 code 归一判定） |
+| src/components/ResultPanel.vue | 多源归属对照改用 `lib.diverseSources`（消除「中国 vs China」误报） |
+| src/lib/registry.ts | RIPEstat URL 加 `sourceapp=ipcoonfig` |
+| src/lib/ipQuery.test.ts | +4 diverseSources 用例；sources toEqual 带 code → 38 条 |
+| src/lib/registry.test.ts | +3 用例（嵌套 abuse 递归+无 email 分支 / bootstrap 并发单飞 / IPv4 边界）；非法 IP 断言零请求 → 14 条 |
+| .verify/verify-ui.mjs | 第 10 节注册源拦截降级 2 断言；首个瓦片断言改 `.leaflet-tile` DOM 挂载；`settle()` 布局稳定等待（tilt/图层测量前）→ 90 断言 |
+| package.json / CHANGELOG.md / docs/release-notes-v3.2.1.md / evidence/v3.2.1-verification.json | 版本 3.2.1、发布说明与验证证据 |
+| test_ledger / tested-scope / verified-scope / workflow_status / policy / README / skills / decisions(D34) / known-issues | 74 单测、90 E2E 与覆盖率同步；批次 3 审计表；explorer backlog 登记 |
+
+- 修复：独立审查第 2 轮 R1（E2E 降级路径无锁）/R2（abuse 递归零覆盖）/R3（多源对照误报）+ S1-S4 断言加强
+- 回滚点：v3.2.0（3fe3d53）；`git revert <bad-sha> && git push origin main`
 - tag/release: v3.1.2（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.2）
 - CI：run 46744729033（4c4fb7c）、46747988770（e31530b）均 5/5 success；e2e 81/81
 - 部署：Pages run 46747953250 success；线上 online-check 7/7

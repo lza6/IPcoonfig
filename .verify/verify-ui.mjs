@@ -147,6 +147,17 @@ async function main() {
     return await evalJs(`document.querySelectorAll('.leaflet-tile-loaded').length`)
   }
 
+  // 异步块（注册信息/参考地址）会推高面板；测量坐标前等布局连续两次采样稳定
+  const settle = async (tries = 12) => {
+    let prev = -1
+    for (let i = 0; i < tries; i++) {
+      const n = await evalJs(`document.querySelectorAll('.info-row').length`)
+      if (n === prev && n > 0) return
+      prev = n
+      await sleep(250)
+    }
+  }
+
   await send('Page.enable')
   await send('Runtime.enable')
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
@@ -158,8 +169,14 @@ async function main() {
   // ---- 1. desktop light, deep link query ----
   await send('Page.navigate', { url: `${BASE}/?ip=8.8.8.8` })
   await waitFor(`!!document.querySelector('.info-row') || !!document.querySelector('.alert-error')`, 'query result')
-  const tiles = await waitTiles(4)
-  assert('地图瓦片已加载', tiles >= 4, `tiles=${tiles}`)
+  // 高德瓦片在 headless 下可能返回防盗链占位图（200 且带 loaded 类）或被 403：
+  // 首屏只断言 Leaflet 初始化并挂载了瓦片元素，真实加载由 OSM 断言（第 284 行）验证
+  let tileMount = 0
+  try {
+    await waitFor(`document.querySelectorAll('.leaflet-tile').length >= 4`, 'initial tiles mounted', 40)
+    tileMount = await evalJs(`document.querySelectorAll('.leaflet-tile').length`)
+  } catch { /* 下面断言报失败 */ }
+  assert('地图初始化并挂载瓦片（不依赖高德 CDN 真图）', tileMount >= 4, `tiles=${tileMount}`)
   await sleep(800) // fonts settle
 
   const hasResult = await evalJs(`!!document.querySelector('.info-row')`)
@@ -242,6 +259,7 @@ async function main() {
   assert('点阵地球或静态回退已渲染', !!globe && (globe.canvas || globe.fallback), JSON.stringify(globe))
   await evalJs(`document.querySelector('.tilt-panel').scrollIntoView({ block: 'center' })`)
   await sleep(150)
+  await settle()
   const tiltBefore = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
   const tiltPos = await evalJs(`(() => {
     const r = document.querySelector('.tilt-panel').getBoundingClientRect()
@@ -261,6 +279,7 @@ async function main() {
 
   // 切到 OSM 底图：真实鼠标路径（hover 展开图层控件 → 点击 OSM radio）。
   // 高德瓦片在 headless 下返回防盗链占位图，OSM 无限制，且顺带回归双底图切换。
+  await settle()
   const togglePos = await evalJs(`(() => {
     const t = document.querySelector('.leaflet-control-layers-toggle')
     if (!t) return null
@@ -616,6 +635,23 @@ async function main() {
     }
   }
   assert('恢复网络后点击重试成功出结果', retried, 'ip=223.5.5.5')
+
+  // ---- 10. 注册信息源全部不可达时的降级路径（失败契约与成功契约同等锁定） ----
+  await send('Network.setBlockedURLs', { urls: [
+    '*data.iana.org*', '*rdap.arin.net*', '*rdap.apnic.net*', '*rdap.db.ripe.net*',
+    '*rdap.afrinic.net*', '*rdap.lacnic.net*', '*stat.ripe.net*',
+  ] })
+  await clickAt(`document.querySelector('.clear-btn')`)
+  await clickAt(`document.querySelector('.search-input')`)
+  await typeText('1.1.1.1')
+  await clickAt(`document.querySelector('.btn-primary')`)
+  await waitFor(`document.querySelector('.ip-address')?.textContent?.includes('1.1.1.1')`, 'degraded query')
+  await sleep(2500) // 被拦截的 registry 请求立即失败，留足异步窗口确认不渲染
+  const degradedRows = await evalJs(`document.querySelectorAll('.info-row').length`)
+  const registryGone = await evalJs(`!document.querySelector('.registry-block')`)
+  assert('注册源被拦截时主结果仍完整（增强查询失败静默）', degradedRows >= 3, `rows=${degradedRows}`)
+  assert('注册源不可达时不渲染注册信息块', registryGone)
+  await send('Network.setBlockedURLs', { urls: [] })
 
   cdp.close()
 }
