@@ -182,6 +182,16 @@
 
 - 发布：commit b6268f9；tag/release v3.1.3（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.3）；CI 46753170354 5/5（Ubuntu e2e 83/83）；Deploy 46753168652 success；线上 7/7；产品源码零变更（dist 与 v3.1.2 一致）；回滚点 e31530b（v3.1.2）
 
+### v3.1.4（2026-12-02）
+
+| 文件 | 变更 |
+|---|---|
+| src/lib/ipQuery.test.ts | +6 用例（token 单飞 / <300s 续签 / HTTP 500 强刷重试成功 / 仍失败兜底 / geocode 失败可重试 / 第 51 条驱逐）+ mixed 补「首源优先、次源只补空」断言 → 51 单测 |
+| package.json / CHANGELOG.md / docs/release-notes-v3.1.4.md / evidence/v3.1.4-verification.json | 版本 3.1.4、发布说明与验证证据 |
+| test_ledger / tested-scope / verified-scope / workflow_status / policy / AGENTS / CLAUDE | 单测数 45→51 与覆盖率同步；B1-B4 对账记录；授权行补 v3.1.x |
+
+- 发布：commit d9d8379；CI run 46761794129；产品运行时零变更（dist 与 v3.1.3 同 hash index-BaEwGhTu.js）；覆盖率 branches 80.57%→82.01%；回滚点 b6268f9（v3.1.3）
+
 ### 发布
 
 - 提交：4c4fb7c（超时用例）→ e31530b（v3.1.2 发布：版本号、CHANGELOG、release notes、policy 豁免、复核台账）
