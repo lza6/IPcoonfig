@@ -204,3 +204,19 @@
 | 2026-12-02 04:18 | `node .verify/online-check.mjs` | 线上 7/7；静态资产均 200 |
 | 2026-12-02 04:20 | tag + release | v3.1.1（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.1） |
 | 2026-12-02 04:24 | 文档回填部署 | run 46737874348 success（dist 与 56593da 相同） |
+
+## 计划文档审计与清理（2026-12-02）
+
+> 依据：主控提示词 §10；技能 `.agent/skills/plan-doc-audit.md`。全部 Markdown 已扫描（排除 node_modules/dist/coverage/graft 生成索引）。
+
+| 文档 | 任务 | 结论 | 动作 |
+|---|---|---|---|
+| 计划书/下一步改进指南.md | 25 | 22 闭环、1 决策保留（Q5 本地工具目录）、1 不适用（§8）、1 转移（§10 升级窗口） | 归档 → 删除 |
+| 计划书/IPcoonfig-v3-视觉动效与SEO升级计划指南.md | 22 | 21 闭环/过时（批量与主题被 v3.1 取代）、1 转移（§13 Search Console 季度复核） | 归档 → 删除 |
+| 参考的结果计划指南.md（根目录，未跟踪） | 7 | A1-A3 完成、A4 进行中、A5-A7 未开始 | 保留，标记阻塞（用户参考分析，不进仓库） |
+| docs/archive/plans/20261201/界面重构计划指南 | 20 | 20/20 闭环（既有归档） | 保留归档 |
+| workflow_status / policy / test_ledger / README / CHANGELOG / docs/*.md | — | 长期台账/门禁/门面/维护文档 | 保留 |
+
+- 归档目录：`docs/archive/plans/20261202/`；manifest 含逐组任务台账、删除清单、哈希核对与回滚命令。
+- 删除前置条件全部满足；原文件已 `git rm`，归档副本与原文 SHA-256 一致。
+- 长期维护项（Search Console 季度复核、依赖升级窗口）已先转移到 `.agent/memory/known-issues.md`，不随计划文档丢失。

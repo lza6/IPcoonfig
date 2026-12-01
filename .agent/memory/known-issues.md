@@ -40,6 +40,13 @@
 | 离线库隐私文案 | 库文件同源 fetch；对外文案统一为「随站点同源加载，不向第三方发送目标 IP」 |
 | production 环境 | 当前无 Required reviewers，push main 自动部署；需要审批门时在 Settings 手动配置（docs/ci-cd.md 已注明） |
 
+## 长期维护（从已归档计划转移，2026-12-02）
+
+| 项 | 节奏 | 说明 |
+|---|---|---|
+| Search Console 复核 | 每季度一次 | 看标题 CTR、曝光词、落地页；只改文案层（title/description/FAQ），同步 `content/site.json` 与可见 FAQ |
+| 依赖升级窗口 | 不排期，按需 | 升级单独分支/提交，先查官方 migration，跑全量门禁（lint/typecheck/test/build/E2E/SEO），任何回归即回滚；不为升级而升级 |
+
 ## 环境限制
 
 | 项 | 说明 |

@@ -149,3 +149,14 @@
 - CI：run 46736167346 5/5 success；e2e 81/81
 - 部署：Pages run 46736132739 success；线上 online-check 7/7，静态资产均 200
 - 回滚点: b2e08b1（v3.1.0）
+
+## 计划文档归档（2026-12-02）
+
+| 项 | 变更 |
+|---|---|
+| 计划书/下一步改进指南.md | 25 项全部闭环/决策/转移后，归档到 `docs/archive/plans/20261202/` 并删除原文件 |
+| 计划书/IPcoonfig-v3-视觉动效与SEO升级计划指南.md | 22 项全部闭环/转移后，同上归档删除 |
+| docs/archive/plans/20261202/archive-manifest.md | 新增：逐组任务台账、保留项、删除清单、哈希与回滚命令 |
+| 参考的结果计划指南.md | 保留：Phase A 参考分析 A4-A7 未闭环，未跟踪，用户参考材料 |
+| .agent/memory/known-issues.md | 承接 Search Console 季度复核与依赖升级窗口两项长期维护 |
+| .agent/skills/plan-doc-audit.md | 补充 2026-12-02 实战记录 |

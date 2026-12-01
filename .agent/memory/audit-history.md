@@ -54,3 +54,10 @@
 - 修复：批量循环抽成 `runBatch` + 4 项语义单测（44 单测）；CSV revoke 延迟 1s；隐私文案同源加载；台账与记忆全量校正。
 - 第 2 轮 Request Changes：AGENTS/CLAUDE 仍写 v3.1.0/40；tested-scope 未随提交入库。修复后第 3 轮 Approve，无未闭环项。
 - 发布 v3.1.1（56593da）：CI 46736167346 5/5；Pages 46736132739；线上 7/7；Lighthouse 92/100/100。
+
+### 2026-12-02 · 计划文档审计与清理
+
+- 扫描全部 Markdown（排除 node_modules/dist/coverage/graft）：2 份计划书、1 份根目录参考分析、1 份既有归档、长期台账与门面文档。
+- `计划书/下一步改进指南.md`（25 项）与 `计划书/IPcoonfig-v3-视觉动效与SEO升级计划指南.md`（22 项）全部闭环/决策/转移，归档到 `docs/archive/plans/20261202/` 后删除原文件；manifest 含逐组台账与回滚命令。
+- 根目录 `参考的结果计划指南.md`（Phase A，A4-A7 未闭环、未跟踪）保留并标记阻塞；既有 20261201 归档保留。
+- 长期维护项（Search Console 季度复核、依赖升级窗口）先转入 known-issues 再删计划。

@@ -35,3 +35,4 @@ manifest 与实际归档文件一一对应；每个"已闭环"能指向具体提
 - **先删后补归档 = 违规**：本次计划书先被直接删除，事后才从 git 历史恢复到 docs/archive/plans/20261201/ 并补 manifest——正确顺序是归档先行；
 - 规则文件（AGENTS/CLAUDE/.agent/rules）与长期台账（test_ledger/known-issues）属保留例外，不要当"清单类"误删；
 - workflow_status.md 是事件看板，历史只追加，不属于待删计划文档。
+- 实战（2026-12-02）：`计划书/下一步改进指南.md`（A1-A8/B1-B4/C1-C6/Q1-Q5=23 项）与 `计划书/IPcoonfig-v3-视觉动效与SEO升级计划指南.md`（P0-P5/P4b + 9 断言 + D1-D4 + 季度维护=21 项）全部闭环后归档删除；根目录 `参考的结果计划指南.md` 是 Phase A 参考项目分析，A4-A7 未闭环且未被 git 跟踪 → 保留并标记阻塞，不删除。长期维护项（Search Console 季度复核、依赖升级窗口）先转移到 known-issues 再删计划。
