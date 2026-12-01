@@ -382,6 +382,8 @@
 
 > v3.2.0 发布后独立 reviewer 复验 v3.1.4 修复点（8 项全部成立、67/67、覆盖率与台账数字一致、`clickAt` 改动无回归）并审查 v3.2.0 增量，报 3 个 Required + 4 个 Suggestion；explorer 调研另报 3 条可采纳项。全部处置后发布 v3.2.1 补丁（D34）。
 
+技能检查记录（v3.2.1 轮）：复用项目内 `.agent/skills/release-checklist.md`（发布前检查单）与 `verification-matrix.md`（验证矩阵），两者断言基线同步至 74 单测 / 90 E2E；无新增技能需求（纯修复 + 测试加强，技术栈与工具链无变化）。
+
 | 项 | 结论 | 处置 | 验证 |
 |---|---|---|---|
 | R1 E2E 只锁注册信息 happy path，降级路径无断言（产品契约「失败静默」在 E2E 层未锁） | 成立 | `Network.setBlockedURLs` 屏蔽 IANA/RIR/RIPEstat 7 域 → 查 1.1.1.1 断言主结果完整 + 注册块静默（verify-ui.mjs 第 10 节） | E2E 90/90 PASS（rows=6） |
