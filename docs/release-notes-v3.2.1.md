@@ -20,4 +20,6 @@
 | 构建 | `npm run build` | 绿；初始 JS gzip 100.88 kB |
 | E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 90/90 |
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
-| CI / 部署 / 线上 | （发布后回填） | |
+| CI（五 job） | run 46773852236（abc8a7d） | 5/5 success（quality/build/test/security/e2e；Ubuntu e2e 90/90） |
+| 部署 | Pages run 46773750079（abc8a7d） | success |
+| 线上 | `node .verify/online-check.mjs` | 7/7 |
