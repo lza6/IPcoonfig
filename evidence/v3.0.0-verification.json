@@ -27,7 +27,7 @@
     {
       "cmd": "npm run build",
       "exit_code": 0,
-      "summary": "初始 JS 256.43 kB / gzip 95.99 kB；CSS 41.30 kB / gzip 14.01 kB；MapView chunk 154.02 kB / gzip 45.77 kB；cobe chunk 12.99 kB / gzip 5.95 kB"
+      "summary": "初始 JS 252.51 kB / gzip 94.54 kB；CSS 41.30 kB / gzip 14.01 kB；MapView chunk 154.03 kB / gzip 45.79 kB；cobe chunk 12.99 kB / gzip 5.95 kB"
     },
     {
       "cmd": "node .verify/verify-ui.mjs",
@@ -42,12 +42,12 @@
     {
       "cmd": "npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo",
       "exit_code": 0,
-      "summary": "Performance 93 / Accessibility 100 / SEO 100；CLS 0；LCP 3.06s；TBT 80ms"
+      "summary": "Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.26s；TBT 162ms"
     },
     {
       "cmd": "node .verify/load-probe.mjs",
       "exit_code": 0,
-      "summary": "index.html 2016.7 QPS / P95 18.55ms；bundle.js 582.9 QPS / P95 56.66ms；错误率 0%（20 并发 ×8s，本地 preview）"
+      "summary": "index.html 2342.2 QPS / P95 11.78ms；bundle.js 598 QPS / P95 43.3ms；错误率 0%（20 并发 ×8s，本地 preview）"
     },
     {
       "cmd": "npm audit --registry=https://registry.npmjs.org --omit=dev --audit-level=high",
@@ -59,8 +59,8 @@
     {"name": "unit+fixture", "type": "vitest", "status": "pass", "evidence": "17/17（v3 范围）"},
     {"name": "E2E-UI", "type": "headless Chrome CDP", "status": "pass", "evidence": ".verify/verify-ui-result.json 68/68"},
     {"name": "SEO build", "type": "node", "status": "pass", "evidence": ".verify/seo-check-result.json 16/16"},
-    {"name": "Lighthouse", "type": "Chrome", "status": "pass", "evidence": "93/100/100"},
-    {"name": "load probe", "type": "node", "status": "pass", "evidence": "P95 18.55/56.66ms, 0 err"}
+    {"name": "Lighthouse", "type": "Chrome", "status": "pass", "evidence": "90/100/100"},
+    {"name": "load probe", "type": "node", "status": "pass", "evidence": "P95 11.78/43.3ms, 0 err"}
   ],
   "files_changed": [
     "package.json",

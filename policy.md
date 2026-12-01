@@ -27,7 +27,7 @@
 | 单元/集成 | Vitest 全绿；coverage lines 60 / functions 60 / branches 50 | npm run test:coverage |
 | E2E 断言 | 100% 通过（0 失败），当前 68 项 | `node .verify/verify-ui.mjs` 退出码 0 |
 | SEO 构建产物 | `seo-check.mjs` 100% 通过（当前 16 项） | `node .verify/seo-check.mjs` |
-| Lighthouse（本地 preview） | SEO ≥95、Accessibility ≥95；Performance 记录实测值（v3 基线 93） | npx lighthouse |
+| Lighthouse（本地 preview） | SEO ≥95、Accessibility ≥95；Performance 记录实测值（v3 基线 90） | npx lighthouse |
 | 产物体积 | 初始 JS gzip ≤118 kB；CSS gzip ≤16 kB；cobe chunk ≤10 kB gzip | 构建输出 |
 | 文本对比度 | 主要文本组合 ≥ 4.5:1 | 脚本内计算，亮/暗双主题各测 |
 | 大文本/非文本对比度 | ≥ 3:1 | 同上 |

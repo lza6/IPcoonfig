@@ -8,21 +8,21 @@
 - 引入 motion-v 2.13.0（Framer Motion 官方 Vue 包，`m` + `LazyMotion` + `domAnimation`）：首屏 stagger、错误条进出场、信息行 stagger、风险分数滚动、复制反馈
 - 3D：hero 三层轨道板（指针弹簧视差 ≤8°）、结果面板 ≤4° 倾斜与跟随高光；触屏、窄屏与 reduced-motion 自动关闭
 - cobe 2.0.1 点阵地球：桌面 ≥1100px 懒加载，查询后转向目标坐标，WebGL 失败回退静态 SVG，reduced-motion 不挂载
-- 性能：Leaflet / MapView 异步拆分为独立 chunk（初始 JS gzip 95.99 kB，地图 chunk 45.77 kB 懒加载；异步占位保持同高，CLS = 0）
+- 性能：Leaflet / MapView 异步拆分为独立 chunk（初始 JS gzip 94.54 kB，地图 chunk 45.79 kB 懒加载；异步占位保持同高，CLS = 0）
 
 ### SEO（S2 静态壳 + 全套）
 
 - 重写 title / description，新增 canonical、robots meta、theme-color、完整 OG / Twitter 卡
 - `content/site.json` 单一内容源：构建期把 H1、简介、数据源、FAQ 注入 `#app`，Vue 挂载后接管，非 JS 抓取器可读
 - JSON-LD `WebApplication` + `FAQPage`；页面新增可见 FAQ（原生 `<details>`）；新增 sitemap.xml、robots.txt、1200×630 OG 图（`scripts/make-og.mjs` 可重跑）
-- Lighthouse（本地 preview）：Performance 93 / Accessibility 100 / SEO 100（CLS 0，LCP 3.06s）
+- Lighthouse（本地 preview）：Performance 90 / Accessibility 100 / SEO 100（CLS 0，LCP 3.26s）
 
 ### 工程
 
 - 补齐 ESLint / Prettier / Vitest / GitHub Actions CI 基建；`npm run lint`、`npm run test`、`npm run typecheck` 全绿
 - E2E 扩展至 68 项断言（新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭）
 - 新增 `.verify/seo-check.mjs`（16 项构建产物 SEO 断言）
-- 本地压测（preview，20 并发 ×8s）：index.html 2,016.7 QPS / P95 18.55ms；bundle 582.9 QPS / P95 56.66ms；0 错误
+- 本地压测（preview，20 并发 ×8s）：index.html 2,342.2 QPS / P95 11.78ms；bundle 598 QPS / P95 43.3ms；0 错误
 
 ## [2.1.0] - 2026-12-01
 

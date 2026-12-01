@@ -379,8 +379,8 @@ Lighthouse 通过 chrome-devtools MCP `lighthouse_audit` 跑本地 preview（`np
 
 偏差与取舍：
 
-- MapView 额外做了异步拆分（初始 JS gzip 95.99 kB，地图 chunk 45.77 kB 懒加载），并让异步占位与最终面板同高，CLS 从 0.159 降到 0；这是计划外的性能收益，不改变地图逻辑。
-- 实测 Lighthouse Performance 93 / Accessibility 100 / SEO 100；CLS 0；LCP 3.06s。计划中 Performance 只要求记录并与基线对比，无硬阈值。
+- MapView 额外做了异步拆分（初始 JS gzip 94.54 kB，地图 chunk 45.79 kB 懒加载），并让异步占位与最终面板同高，CLS 从 0.159 降到 0；这是计划外的性能收益，不改变地图逻辑。
+- 实测 Lighthouse Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.26s。计划中 Performance 只要求记录并与基线对比，无硬阈值。
 - 为保证 Lighthouse SEO 审计通过，补充了 `public/robots.txt`；GitHub Pages 项目页根 robots 仍不可控，限制保留在 README 与 release notes。
 - 点阵地球每 120px 小尺寸嵌入搜索卡（原计划 220px 会与表单控件重叠），仍满足桌面懒加载、坐标转向与 SVG 回退。
 - 工作区存在并发会话的 ip.net.coffee / 纯真离线库改动，未纳入 v3 提交；v3 覆盖率按提交范围（ipQuery/geo）统计。

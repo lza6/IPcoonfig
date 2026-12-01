@@ -117,15 +117,15 @@
 | ID | 目标 | 角色 | 状态 | 证据 |
 |---|---|---|---|---|
 | V1 | 基线冻结：lint/typecheck/test/build/E2E 54 项 | 主控 | Done | 构建 997ms；17/17；54/54 |
-| V2 | 依赖与动效底座：motion-v 2.13.0 + @vueuse/core + cobe 2.0.1；LazyMotion | 主控 | Done | package.json；初始 JS gzip 95.99 kB |
+| V2 | 依赖与动效底座：motion-v 2.13.0 + @vueuse/core + cobe 2.0.1；LazyMotion | 主控 | Done | package.json；初始 JS gzip 94.54 kB |
 | V3 | 令牌 v3 + 3D 轨道板 + 面板倾斜 | 主控 | Done | style.css；E2E 对比度 22 组全过；3D matrix3d 断言 |
 | V4 | 动效编排 + reduced-motion 降级 | 主控 | Done | E2E 68/68；reduced-motion 动画 0 |
 | V5 | SEO：静态壳 + JSON-LD + FAQ + OG + sitemap/robots | 主控 | Done | seo-check 16/16；Lighthouse SEO 100 |
 | V6 | 点阵地球 + WebGL 回退 | 主控 | Done | E2E canvas/fallback 断言 |
-| V7 | 地图异步拆分 + CLS 修复 | 主控 | Done | MapView chunk 45.77 kB；Lighthouse CLS 0 |
-| V8 | 独立审查 | reviewer 子代理（只读） | Doing | 审查报告待回填 |
-| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Todo | 待审查 Approve |
-| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Todo | 待部署完成 |
+| V7 | 地图异步拆分 + CLS 修复 | 主控 | Done | MapView chunk 45.79 kB；Lighthouse CLS 0 |
+| V8 | 独立审查 | reviewer 子代理（只读） | Done | 1 轮 Request Changes（4 P1）→ 修复后复核 Approve |
+| V9 | 提交 main + 推送 + Pages 部署 + 线上 E2E | 主控(deployer) | Done | b8b9d5c；run 46709738072 success；线上 7/7；sitemap/og/robots 200 |
+| V10 | tag v3.0.0 + release + 四层沉淀 | 主控 | Done | tag/release v3.0.0；evidence/v3.0.0-deploy.json |
 
 ### 验证日志（实测）
 
@@ -133,9 +133,9 @@
 |---|---|---|
 | 2026-12-02 01:13 | `node .verify/verify-ui.mjs` | 68/68 pass |
 | 2026-12-02 01:13 | `node .verify/seo-check.mjs` | 16/16 pass |
-| 2026-12-02 01:13 | `npm run lint` / `npm run test` / `npm run build` | 全绿；JS gzip 95.99 kB |
-| 2026-12-02 01:12 | Lighthouse preview | Perf 93 / A11y 100 / SEO 100；CLS 0 |
-| 2026-12-02 01:01 | `node .verify/load-probe.mjs` | index 2016.7 QPS P95 18.55ms；bundle 582.9 QPS P95 56.66ms；0 err |
+| 2026-12-02 01:13 | `npm run lint` / `npm run test` / `npm run build` | 全绿；JS gzip 94.54 kB |
+| 2026-12-02 01:55 | Lighthouse preview（提交构建） | Perf 90 / A11y 100 / SEO 100；CLS 0；LCP 3.26s |
+| 2026-12-02 01:01 | `node .verify/load-probe.mjs` | index 2342.2 QPS P95 11.78ms；bundle 598 QPS P95 43.3ms；0 err |
 | 2026-12-02 01:07 | `npm audit --omit=dev --audit-level=high`（官方 registry） | 0 vulnerabilities |
 
 ### 并发工作区说明

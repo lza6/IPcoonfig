@@ -9,7 +9,7 @@
 - **motion-v 动效**：Framer Motion 官方 Vue 包（`m` + `LazyMotion` + `domAnimation`）；首屏 stagger、错误条进出场、信息行 stagger、风险分数滚动、复制反馈；reduced-motion 全关闭。
 - **点阵地球**：cobe 2.0.1，桌面 ≥1100px 懒加载，查询后转向目标坐标；WebGL 失败回退 SVG，移动端不加载。
 - **SEO**：构建期静态壳（H1 / 简介 / FAQ 可被非 JS 抓取器读取）、JSON-LD `WebApplication` + `FAQPage`、canonical、OG / Twitter 卡、sitemap、robots、1200×630 OG 图。
-- **性能**：MapView / Leaflet 异步 chunk，初始 JS gzip 95.99 kB；占位面板同高，CLS 0。
+- **性能**：MapView / Leaflet 异步 chunk，初始 JS gzip 94.54 kB；占位面板同高，CLS 0。
 
 ## 验证
 
@@ -20,8 +20,8 @@
 | 覆盖率（v3 范围） | lines 85.82% / functions 100% / branches 64.86% |
 | E2E（真实 headless Chrome） | 68/68 |
 | SEO 构建产物 | 16/16 |
-| Lighthouse（本地 preview） | Performance 93 / Accessibility 100 / SEO 100；CLS 0；LCP 3.06s |
-| 压测（20 并发 ×8s） | index 2016.7 QPS / P95 18.55ms；bundle 582.9 QPS / P95 56.66ms；0 err |
+| Lighthouse（本地 preview） | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.26s |
+| 压测（20 并发 ×8s） | index 2342.2 QPS / P95 11.78ms；bundle 598 QPS / P95 43.3ms；0 err |
 | 依赖审计 | 0 high/critical（运行时） |
 
 ## 升级

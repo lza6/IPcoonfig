@@ -116,7 +116,7 @@ node .verify/verify-ui.mjs    # 真实浏览器 E2E（68 项；需 dev server 51
 ```
 
 - UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，68 项断言：查询链路、真实输入/点击、对比度、reduced-motion、3D/地球、SEO、移动端）
-- SEO 验收：Lighthouse 本地 preview（Performance 93 / Accessibility 100 / SEO 100）+ `.verify/seo-check.mjs`
+- SEO 验收：Lighthouse 本地 preview（Performance 90 / Accessibility 100 / SEO 100）+ `.verify/seo-check.mjs`
 - 压测：`node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s）
 - 工程门禁与验证记录：[policy.md](policy.md) / [test_ledger.md](test_ledger.md) / [workflow_status.md](workflow_status.md) / `evidence/`
 

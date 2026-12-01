@@ -102,9 +102,9 @@
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
 | 单元/夹具测试 | 17/17（v3 范围） | `npx vitest run src/lib/geo.test.ts src/lib/ipQuery.test.ts` |
 | 覆盖率（v3 范围） | lines 85.82% / functions 100% / branches 64.86% | v8 coverage |
-| 构建体积 | 初始 JS gzip 95.99 kB；CSS 14.01 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
-| Lighthouse | Performance 93 / Accessibility 100 / SEO 100；CLS 0；LCP 3.06s | 本地 preview |
-| 压测 | index 2016.7 QPS / P95 18.55ms；bundle 582.9 QPS / P95 56.66ms；0 err | 20 并发 ×8s |
+| 构建体积 | 初始 JS gzip 94.54 kB；CSS 14.01 kB；MapView 45.79 kB；cobe 5.95 kB | `npm run build` |
+| Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.26s | 本地 preview |
+| 压测 | index 2342.2 QPS / P95 11.78ms；bundle 598 QPS / P95 43.3ms；0 err | 20 并发 ×8s |
 | 依赖审计 | 0 high/critical（运行时） | 官方 registry |
 
 ### v3 边界

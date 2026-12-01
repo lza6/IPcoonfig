@@ -112,7 +112,7 @@
   {
     "name": "面板 3D 倾斜生效（真实鼠标移动）",
     "ok": true,
-    "detail": "matrix3d(0.99978, 0.000439558, -0.020961, 1.74675e-05, 0, 0.99978, 0.0"
+    "detail": "matrix3d(0.999779, 0.000442306, -0.0210264, 1.7522e-05, 0, 0.999779, 0"
   },
   {
     "name": "sitemap.xml 可访问",
@@ -132,7 +132,7 @@
   {
     "name": "OSM 瓦片已加载",
     "ok": true,
-    "detail": "tiles=7"
+    "detail": "tiles=8"
   },
   {
     "name": "切换底图后 marker 仍在",
@@ -322,7 +322,7 @@
   {
     "name": "reduced-motion 下过渡 ≤ 0.05s",
     "ok": true,
-    "detail": "transition=0.00001s"
+    "detail": "chip=true transition=0.00001s"
   },
   {
     "name": "reduced-motion 下运行中动画 ≤ 50ms",
