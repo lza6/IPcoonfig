@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps<{ loading: boolean }>()
 const emit = defineEmits<{ search: [target: string]; myip: [] }>()
@@ -9,6 +9,18 @@ const MAX_HISTORY = 8
 
 const target = ref('')
 const history = ref<string[]>([])
+const inputEl = ref<HTMLInputElement | null>(null)
+
+/** 全局快捷键：/ 聚焦输入框，Esc 清空（isComposing 避免打断中文输入法） */
+function onKeydown(e: KeyboardEvent) {
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.key === '/' && document.activeElement !== inputEl.value) {
+    e.preventDefault()
+    inputEl.value?.focus()
+  } else if (e.key === 'Escape' && document.activeElement === inputEl.value) {
+    target.value = ''
+  }
+}
 
 onMounted(() => {
   try {
@@ -17,6 +29,11 @@ onMounted(() => {
   } catch {
     history.value = []
   }
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
 })
 
 function addHistory(value: string) {
@@ -63,10 +80,11 @@ defineExpose({ addHistory, setTarget: (v: string) => (target.value = v) })
           </svg>
         </span>
         <input
+          ref="inputEl"
           v-model="target"
           class="search-input"
           type="text"
-          placeholder="输入 IP 地址或域名，如 8.8.8.8、example.com"
+          placeholder="输入 IP 地址或域名，如 8.8.8.8、example.com（按 / 聚焦）"
           autocomplete="off"
           spellcheck="false"
           aria-label="IP 地址或域名"

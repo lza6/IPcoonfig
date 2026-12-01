@@ -87,6 +87,18 @@
 | 实践搜索 explorer | 后台子代理，返回后评估 backlog | Running |
 | 快速验证 | 无源码变更（仅 .agent/reports/md），按 verification-matrix 无需重跑 E2E；build+E2E 最近一次 52/52 仍有效 | Done |
 
+## 改进批（explorer 实践搜索结果处置，2026-12-01 晚）
+
+| 建议 | 处置 | 证据 |
+|---|---|---|
+| clipboard 失败兜底 | 已实施（「复制失败」可见反馈） | ResultPanel.vue copy() catch |
+| URL 成功后改写 | 已实施（失败不留无效深链） | App.vue runQuery 成功分支 |
+| Nominatim 缓存+单飞 | 已实施（坐标 4 位小数 key，1 req/s 政策合规） | ipQuery.ts geocodeCache |
+| 隐私披露 + ip-api 文案 | 已实施（页脚披露数据外发；chip 改「仅 http」） | App.vue 模板 |
+| 键盘快捷键 | 已实施（/ 聚焦、Esc 清空、isComposing 防护）+ 2 条新断言 | SearchBar.vue；E2E 54/54 |
+| OG 卡基础标签 | 已实施（title/description/type/url） | index.html |
+| GoatCounter / Leaflet 懒加载 / PWA / CSP / 分享按钮 | 冷置 backlog（记录于 .agent/memory/known-issues.md） | — |
+
 ## 阻塞与待决
 
 | 项 | 状态 |

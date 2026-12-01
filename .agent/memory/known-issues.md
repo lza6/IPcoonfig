@@ -6,10 +6,21 @@
 
 | 项 | 说明 |
 |---|---|
-| clipboard 静默失败 | 非安全上下文（http 且非 localhost）下 `navigator.clipboard` 不可用，复制按钮无反馈 |
-| syncUrl 时机 | URL 在查询成功前改写；查询失败后刷新会复现同一坏输入 |
 | 上游响应 any | `ipQuery.ts` 各 fetch body 未校验形状，上游字段变化只会渲染空值不报错 |
 | 历史仅内存级去重 | 跨标签页不同步（localStorage 无 storage 事件监听） |
+
+> 2026-12-01 改进批已修复：clipboard 失败现在有「复制失败」可见反馈；syncUrl 改为查询成功后才改写 URL；Nominatim 反向地理编码按坐标缓存（4 位小数）+ 同 key 单飞（公共实例限速 1 req/s 合规）。
+
+## Backlog（explorer 实践搜索结果，2026-12-01 评估）
+
+| 项 | 结论 |
+|---|---|
+| GoatCounter 轻量统计 | 以后（先有第二版功能再谈数据） |
+| Leaflet 懒加载 | 先测 LCP/TBT 基线再决定（拆包可能推迟首屏） |
+| PWA 离线壳 | 以后（核心功能依赖外部 API，离线收益低） |
+| CSP meta | 以后，且必须与 E2E 同批上线（漏一个瓦片域=地图静默空白） |
+| 分享按钮 + og:image 静态图 | OG 基础标签已加；分享按钮与 1200×630 图随后 |
+| Referrer-Policy / WCAG AAA / 自建监控 | 明确不做（收益≈0 / 与层次感冲突 / 需服务端） |
 
 ## 环境限制
 

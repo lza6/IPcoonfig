@@ -296,6 +296,21 @@ async function main() {
   const typedVal = await evalJs(`document.querySelector('.search-input').value`)
   assert('真实键盘输入生效', typedVal === '1.1.1.1', typedVal)
 
+  // 快捷键：Esc 清空输入；/ 从非输入焦点聚焦输入框
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await sleep(120)
+  const escCleared = await evalJs(`document.querySelector('.search-input').value === ''`)
+  assert('Esc 快捷键清空输入', escCleared)
+  await evalJs(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`)
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: '/', code: 'Slash', windowsVirtualKeyCode: 191 })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: '/', code: 'Slash', windowsVirtualKeyCode: 191 })
+  await sleep(120)
+  const slashFocused = await evalJs(`document.activeElement === document.querySelector('.search-input')`)
+  assert('/ 快捷键聚焦输入框', slashFocused)
+  await typeText('1.1.1.1')
+  await sleep(150)
+
   await clickAt(`document.querySelector('.btn-primary')`)
   await waitFor(`document.querySelector('.ip-address')?.textContent?.includes('1.1.1.1')`, 'real query')
   assert('真实点击查询按钮出结果', true, 'ip=1.1.1.1')

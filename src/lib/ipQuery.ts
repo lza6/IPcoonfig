@@ -232,20 +232,40 @@ export async function getMyIp(): Promise<string> {
   }
 }
 
-/** OSM 街道/村庄级地址增强（尽力而为，失败静默） */
+/** OSM 街道/村庄级地址增强（尽力而为，失败静默）。
+ * Nominatim 公共实例限速 1 req/s：按坐标(4 位小数)缓存 + 同 key 单飞，避免重复查询触发滥用封禁。 */
+const geocodeCache = new Map<string, string | null>();
+const geocodeInflight = new Map<string, Promise<string | null>>();
+
 export async function reverseGeocode(
   lat: number,
   lng: number,
 ): Promise<string | null> {
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&accept-language=zh-CN`,
-      { signal: AbortSignal.timeout(10_000) },
-    );
-    if (!res.ok) return null;
-    const body = await res.json();
-    return body?.display_name || null;
-  } catch {
-    return null;
-  }
+  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+  if (geocodeCache.has(key)) return geocodeCache.get(key)!;
+  const running = geocodeInflight.get(key);
+  if (running) return running;
+  const task = (async () => {
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&accept-language=zh-CN`,
+        { signal: AbortSignal.timeout(10_000) },
+      );
+      if (!res.ok) return null;
+      const body = await res.json();
+      const addr: string | null = body?.display_name || null;
+      if (geocodeCache.size >= 50) {
+        const oldest = geocodeCache.keys().next().value;
+        if (oldest !== undefined) geocodeCache.delete(oldest);
+      }
+      geocodeCache.set(key, addr);
+      return addr;
+    } catch {
+      return null;
+    } finally {
+      geocodeInflight.delete(key);
+    }
+  })();
+  geocodeInflight.set(key, task);
+  return task;
 }

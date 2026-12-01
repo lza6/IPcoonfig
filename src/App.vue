@@ -27,11 +27,12 @@ let querySeq = 0
 async function runQuery(target: string) {
   error.value = ''
   streetAddress.value = null
-  syncUrl(target)
   const seq = ++querySeq
   try {
     const result = await queryIp(target)
     info.value = result
+    // 查询成功后才改写 URL，失败不留下指向无效目标的深链
+    syncUrl(target)
     searchBar.value?.addHistory(target)
     if (result.lat !== undefined && result.lng !== undefined) {
       const { lat, lng } = result
@@ -95,7 +96,7 @@ onMounted(() => {
     <div class="topbar-sources">
       <span class="source-chip">主源 antping</span>
       <span class="source-chip">兜底 ipwho.is</span>
-      <span class="source-chip">兜底 ip-api</span>
+      <span class="source-chip">ip-api（仅 http）</span>
     </div>
   </header>
 
@@ -140,6 +141,6 @@ onMounted(() => {
 
   <footer class="footer">
     <span>数据来源：<a href="https://antping.com" target="_blank" rel="noopener">antping</a>（主）· <a href="https://ipwho.is" target="_blank" rel="noopener">ipwho.is</a> · <a href="https://ip-api.com" target="_blank" rel="noopener">ip-api</a> · 地址增强 <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a></span>
-    <span>IP 定位为区县级精度，不代表设备真实位置 · 无后端，查询直连数据源，历史记录仅保存在本机浏览器</span>
+    <span>IP 定位为区县级精度，不代表设备真实位置 · 无后端；查询目标会发送至 antping / ipwho.is / OpenStreetMap，查询历史与匿名令牌仅保存在本机浏览器</span>
   </footer>
 </template>

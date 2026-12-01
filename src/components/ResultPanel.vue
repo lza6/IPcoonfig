@@ -46,7 +46,9 @@ async function copy(text: string, tag: string) {
     copied.value = tag
     setTimeout(() => (copied.value = ''), 1500)
   } catch {
-    /* 剪贴板不可用时静默 */
+    // 非安全上下文/权限被拒时 clipboard 不可用，给出可见反馈而不是静默失败
+    copied.value = 'fail:' + tag
+    setTimeout(() => (copied.value = ''), 2500)
   }
 }
 
@@ -105,7 +107,7 @@ function copyAll() {
           <span class="info-label">经纬度</span>
           <span class="info-value mono">{{ coords }}</span>
           <button class="copy-btn" type="button" @click="copy(coords!, 'coords')">
-            {{ copied === 'coords' ? '已复制' : '复制' }}
+            {{ copied === 'coords' ? '已复制' : copied === 'fail:coords' ? '复制失败' : '复制' }}
           </button>
         </div>
         <div v-if="streetAddress" class="info-row">
@@ -121,7 +123,7 @@ function copyAll() {
       <div class="security-block">
         <div class="security-head">
           <span class="eyebrow">Security Matrix</span>
-          <button class="copy-btn" type="button" @click="copyAll">{{ copied === 'all' ? '已复制' : '复制全部' }}</button>
+          <button class="copy-btn" type="button" @click="copyAll">{{ copied === 'all' ? '已复制' : copied === 'fail:all' ? '复制失败' : '复制全部' }}</button>
         </div>
         <div class="sec-scroll">
           <SecurityTable :entries="info.security" />

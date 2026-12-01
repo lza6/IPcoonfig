@@ -11,3 +11,4 @@
 | D7 | antping 超时不强刷 token | 最坏 10s 超时 + 10s token + 10s 重试 ≈ 30s 才降级；超时类错误直接降级兜底源更快 | 无条件重试（首版行为，等待过久） |
 | D8 | 部署用 GitHub Pages + Actions workflow 而非手动 dist 上传 | push 即部署、可回滚、产物不入库 | 提交 dist（仓库污染）；手动上传（不可复现） |
 | D9 | 计划书删除 | 用户明确指示；P0-P6、验收标准、决策记录已逐项对账闭环，剩余价值已沉淀到 .agent/memory 与 workflow_status | 保留归档（用户不需要） |
+| D10 | 改进批采纳 explorer 6 项（clipboard 兜底/URL 成功后改写/Nominatim 缓存单飞/隐私披露与 ip-api 文案/键盘快捷键/OG 卡），冷置 5 项（GoatCounter/Leaflet 懒加载/PWA/CSP/分享按钮+og:image） | 6 项均 <1h、风险近零、解决已知缺陷与合规风险（Nominatim 1 req/s 政策）；冷置项收益不确定或需实测 | 全量采纳（scope 蔓延）；全部否决（留下真实缺陷） |

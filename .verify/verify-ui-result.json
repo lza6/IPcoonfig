@@ -67,7 +67,7 @@
   {
     "name": "OSM 瓦片已加载",
     "ok": true,
-    "detail": "tiles=8"
+    "detail": "tiles=7"
   },
   {
     "name": "切换底图后 marker 仍在",
@@ -118,6 +118,16 @@
     "name": "真实键盘输入生效",
     "ok": true,
     "detail": "1.1.1.1"
+  },
+  {
+    "name": "Esc 快捷键清空输入",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "/ 快捷键聚焦输入框",
+    "ok": true,
+    "detail": ""
   },
   {
     "name": "真实点击查询按钮出结果",
