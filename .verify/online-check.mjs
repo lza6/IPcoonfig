@@ -92,6 +92,8 @@ async function main() {
     assert('线上字体加载', fonts)
     const accent = await evalJs(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`)
     assert('线上亮色主题生效', accent === '#c2410c', accent)
+    const riskPanel = await evalJs(`!!document.querySelector('.risk-block [data-risk-label]')`)
+    assert('线上风险画像分区渲染', riskPanel)
   }
   await sleep(1200)
   const shot1 = await send('Page.captureScreenshot', { format: 'png' })
@@ -102,6 +104,8 @@ async function main() {
   await sleep(600)
   const accentDark = await evalJs(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`)
   assert('线上暗色主题切换', accentDark === '#ff8a3d', accentDark)
+  const leakPanel = await evalJs(`!!document.querySelector('.leak-panel .leak-run-btn')`)
+  assert('线上泄漏检测面板可用', leakPanel)
   const shot2 = await send('Page.captureScreenshot', { format: 'png' })
   writeFileSync(join(process.cwd(), '.verify', 'online-dark.png'), Buffer.from(shot2.data, 'base64'))
   console.log('shot → .verify/online-dark.png')

@@ -10,7 +10,7 @@
 4. `node .verify/seo-check.mjs` 16/16；
 5. commit（约定式提交，中文正文）+ push origin main；
 6. 等 Pages：`gh run list --limit 3` → `gh run watch <deploy-id> --exit-status`；ci.yml 配置了 `branches-ignore: [main]`，默认分支需 `gh workflow run ci.yml --ref main` 手动跑五 job（quality/build/test/security/e2e）；
-7. 线上终验：`node .verify/online-check.mjs` 7/7；`curl -sI` 检查 sitemap / robots / og.png / qqwry.dat 均 200；
+7. 线上终验：`node .verify/online-check.mjs` 9/9；`curl -sI` 检查 sitemap / robots / og.png / qqwry.dat 均 200；
 8. `git tag vX.Y.Z && git push origin vX.Y.Z`；
 9. `gh release create vX.Y.Z --verify-tag --notes-file docs/release-notes-vX.Y.Z.md`；
 10. 回填 CHANGELOG、test_ledger、workflow_status、evidence、`.agent/memory/`（含部署 run URL 与回滚点）。

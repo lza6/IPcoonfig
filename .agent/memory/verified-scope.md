@@ -21,9 +21,9 @@
 | 常规 IP 实测 | 真实查询 `8.8.8.8` | antping 主源；美国/谷歌 ASN15169；坐标与 4 源安全表齐全；注册信息 ARIN：GOGL · NET-8-8-8-0-2 · 8.8.8.0–8.8.8.255 · abuse network-abuse@google.com · BGP AS15169 GOOGLE - Google LLC；多源归属 antping 中国 / ip.net.coffee United States |
 | 注册信息数据源 CORS | `curl -H "Origin: https://lza6.github.io"` ×4 | IANA bootstrap ipv4/ipv6 200 + ACAO `*`；ARIN RDAP 200 + `*`；APNIC RDAP 200 + `*`；RIPEstat prefix-overview 200 + `*`（2026-12-02 实测） |
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
-| Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 84（v3.1.2 实测；v3.1.1 记录 92；产物相同，随本机负载波动，无硬门禁）；Accessibility 100 / SEO 100；CLS 0；LCP 3.4s |
-| 压测 | `node .verify/load-probe.mjs` | index 1704.2 QPS / P95 17.82ms；bundle 498.8 QPS / P95 50.89ms；0 err（20 并发 ×8s；v3.1.1 记录 2596.6/706.6，随机器负载波动，仅相对参考） |
-| 线上 E2E | `node .verify/online-check.mjs` | 7/7（https://lza6.github.io/IPcoonfig/） |
+| Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 89（v3.3.0 实测；随本机负载波动，无硬门禁）；Accessibility 100 / SEO 100；CLS 0；LCP 3.3s（.verify/lighthouse-v3.3.0.json） |
+| 压测 | `node .verify/load-probe.mjs` | index 2753.8 QPS / P95 9.57ms / P99 11.4ms；bundle 643 QPS / P95 37.13ms / P99 46.58ms；0 err（20 并发 ×8s，v3.3.0 本地 preview；仅相对参考） |
+| 线上 E2E | `node .verify/online-check.mjs` | 9/9（https://lza6.github.io/IPcoonfig/；含风险画像/泄漏检测面板） |
 | 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
 | Pages 部署 | `gh run view 46728861651` / `46736132739` / `46761792437` / `46768347946` / `46773750079` | 均 success |
 | Release | `gh release view v3.2.1` | tag v3.2.1 = abc8a7d；release 可访问 |

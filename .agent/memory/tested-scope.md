@@ -4,6 +4,8 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 17:35 | 压测（本地 preview） | `node .verify/load-probe.mjs` | index 2753.8 QPS / P95 9.57ms；bundle 643 QPS / P95 37.13ms；0 err |
+| 2026-12-02 17:36 | Lighthouse（本地 preview） | `npx lighthouse …` | Perf 89 / A11y 100 / SEO 100；CLS 0；LCP 3.3s |
 | 2026-12-02 17:25 | CI（a742061，v3.3.0） | `gh run watch 46855119092` | 5/5 success（Ubuntu e2e 97/97） |
 | 2026-12-02 17:24 | Pages 部署（a742061） | `gh run view 46855068996` | success |
 | 2026-12-02 17:26 | 线上 7 项 | `node .verify/online-check.mjs` | 7/7（首次 2/4 系 CDN 传播窗口，~1min 后恢复） |

@@ -500,6 +500,9 @@
 | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；初始 JS gzip 104.95 kB（+4 kB：risk/myIp/webrtc/LeakTest）；CSS 14.59 kB |
 | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 97/97（新增 7 条 PASS）。中途一次 95/97：netcoffee 实测 8.2s 逼近 10s 超时导致风险画像/多源行正确降级为「不可用」，确认源端瞬时延迟非回归，复跑 97/97 |
 | `node .verify/seo-check.mjs` | 16/16 |
+| `node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s） | index.html 2753.8 QPS / P95 9.57ms / P99 11.4ms；bundle 643 QPS / P95 37.13ms / P99 46.58ms；0 err |
+| Lighthouse（本地 preview） | Perf 89 / A11y 100 / SEO 100；LCP 3.3s；CLS 0（.verify/lighthouse-v3.3.0.json） |
+| `node .verify/online-check.mjs`（增强后 9 项） | 9/9：新增「线上风险画像分区渲染」「线上泄漏检测面板可用」PASS |
 | 数据源实测（curl + Origin） | ipify / ipapi.is / ipwho.is / antping CORS `*` 可用（进入「我的IP」源表）；ipapi.co CORS 回显但实测限流（末端兜底，限流按失败处理）；myip.com / seeip / ip.sb 无 CORS 或 403 不采纳 |
 | netcoffee ipv2 字段实测 | trust_score / intelligence.threats / abuser_level / is_bogon / is_public_service / registered_country_code 并存 |
 | ipwho.is 字段实测 | capital / calling_code / borders（逗号分隔）并存 |
@@ -511,5 +514,5 @@
 | 提交 | a742061（feat: v3.3.0 F 批次 + 复验收口） |
 | CI run 46855119092（a742061） | 5/5 success（quality/build/test/security/e2e；Ubuntu e2e 日志实测 97/97） |
 | Deploy run 46855068996（a742061） | success |
-| 线上 | online-check 7/7（首次 2/4 系 Pages CDN 传播窗口，约 1 分钟后 7/7） |
+| 线上 | online-check 9/9（脚本增强后：新增风险画像/泄漏检测面板线上断言；首次部署 2/4 系 Pages CDN 传播窗口，约 1 分钟后 9/9 全绿） |
 | tag/release | v3.3.0 = a742061（https://github.com/lza6/IPcoonfig/releases/tag/v3.3.0） |

@@ -16,7 +16,7 @@
 2. `git revert --no-edit <bad-sha>`（禁止 force push / reset --hard）；
 3. `git push origin main`；
 4. 等部署：`gh run watch <new-run-id>`；
-5. `node .verify/online-check.mjs` 确认线上恢复 7/7；
+5. `node .verify/online-check.mjs` 确认线上恢复 9/9；
 6. 在 `.agent/memory/audit-history.md` 记录：时间、症状、根因、回滚 SHA。
 
 ## 回滚点速查
