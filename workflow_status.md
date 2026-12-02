@@ -574,7 +574,7 @@
 | E2E | 107/107（源健康 5 + 我的 IP 来源行 1 + 足迹清空 1 + netcoffee 降级契约 3，全部 PASS；netcoffee 慢窗口一次 105/107 后复跑全绿，属源健康窗口） |
 | SEO | 16/16 |
 | 变异验证 | finish 三路 close、consistent 旧语义、myIp 预算截断 → 分别 3/2/1 条断言杀死 |
-| 线上 | online-check 11/11（新增源健康/足迹面板断言）——发布后回填 |
+| 线上 | online-check 11/11（新增源健康/足迹面板断言；发布后实跑全绿） |
 
 ### Agent 管理 Agent（v3.4.0 轮）
 
@@ -583,3 +583,14 @@
 | v3.3.0 聚焦 explorer | 已完成（10 条）；采纳 2（#1/#8 已并入本轮）、已覆盖 5、不采纳 3（理由见上表） |
 | v3.3.0 独立审查（第 2 次启动，sonnet） | 完成：Request Changes（R1-R5 全部成立并已修复；S1 采纳；S2/S3 即本轮 E1/E2；S4 体积口径已注明环境微差） |
 | 批次 4 剩余（源表化/五态状态机/全局超时预算/源健康可见化） | F6/F7 已覆盖源表化+源健康可见化；五态状态机简化为三终态+整体降级徽章（无 pending 实时推送需求） |
+
+### 发布（v3.4.0）
+
+| 项 | 记录 |
+|---|---|
+| 提交 | 17cb5b6（feat: v3.4.0 F6/F7/F8 + 审查收口）+ 5c9d313（fix: E2E 加固——3D 倾斜多位置重发、注册信息等待 27s→45s） |
+| CI run 46883612531（5c9d313） | 5/5 success（quality/build/test/security/e2e；Ubuntu e2e 107/107） |
+| Deploy run 46883580837（5c9d313） | success |
+| 线上 | online-check 11/11（含源健康面板 / 足迹面板线上断言） |
+| tag/release | v3.4.0 = 5c9d313（https://github.com/lza6/IPcoonfig/releases/tag/v3.4.0） |
+| E2E 加固说明 | CI 首轮 46880713917 仅「面板 3D 倾斜」flake 红（pointermove 一次性丢失）；修复为每轮不同位置重发 mouseMoved；同时把注册信息等待窗口 90→150（国际网络劣化时 bootstrap+RDAP 链可超 27s） |

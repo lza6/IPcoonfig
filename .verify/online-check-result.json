@@ -35,6 +35,16 @@
     "detail": ""
   },
   {
+    "name": "线上源健康面板渲染（每源状态行）",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "线上查询足迹面板存在",
+    "ok": true,
+    "detail": ""
+  },
+  {
     "name": "线上暗色主题切换",
     "ok": true,
     "detail": "#ff8a3d"

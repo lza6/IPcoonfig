@@ -51,10 +51,10 @@
     "new": ["线上源健康面板渲染（每源状态行）", "线上查询足迹面板存在"]
   },
   "release": {
-    "commit": "PENDING",
-    "ci_run": "PENDING",
-    "deploy_run": "PENDING",
-    "online_check": "PENDING",
+    "commit": "5c9d313",
+    "ci_run": "46883612531 (5/5, Ubuntu e2e 107/107)",
+    "deploy_run": "46883580837",
+    "online_check": "11/11",
     "tag": "v3.4.0",
     "url": "https://github.com/lza6/IPcoonfig/releases/tag/v3.4.0"
   }

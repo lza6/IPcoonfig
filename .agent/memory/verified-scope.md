@@ -23,10 +23,10 @@
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
 | Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 89（v3.3.0 实测；随本机负载波动，无硬门禁）；Accessibility 100 / SEO 100；CLS 0；LCP 3.3s（.verify/lighthouse-v3.3.0.json） |
 | 压测 | `node .verify/load-probe.mjs` | index 2753.8 QPS / P95 9.57ms / P99 11.4ms；bundle 643 QPS / P95 37.13ms / P99 46.58ms；0 err（20 并发 ×8s，v3.3.0 本地 preview；仅相对参考） |
-| 线上 E2E | `node .verify/online-check.mjs` | 11/11（https://lza6.github.io/IPcoonfig/；含风险画像/泄漏检测/源健康/足迹面板）——发布后回填 |
+| 线上 E2E | `node .verify/online-check.mjs` | 11/11（https://lza6.github.io/IPcoonfig/；含风险画像/泄漏检测/源健康/足迹面板） |
 | 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
 | Pages 部署 | `gh run view 46728861651` / `46736132739` / `46761792437` / `46768347946` / `46773750079` | 均 success |
-| Release | `gh release view v3.4.0` | 发布后回填 |
+| Release | `gh release view v3.4.0` | tag v3.4.0 = 5c9d313；release 可访问 |
 
 ## E2E 覆盖分组（90 项）
 

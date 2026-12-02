@@ -1,3 +1,7 @@
+| 2026-12-02 21:0x | CI（5c9d313，v3.4.0） | `gh run watch 46883612531` | 5/5 success（Ubuntu e2e 107/107；首轮 46880713917 仅 3D 倾斜 flake 红，已加固） |
+| 2026-12-02 21:1x | Pages 部署（5c9d313） | `gh run view 46883580837` | success |
+| 2026-12-02 21:2x | 线上 11 项 | `node .verify/online-check.mjs` | 11/11（含源健康/足迹面板） |
+| 2026-12-02 21:2x | Release | `gh release view v3.4.0` | tag v3.4.0 = 5c9d313 |
 # tested-scope.md — 测试范围与时间戳
 
 > 避免重复跑同一个验证；代码相关变更后对应行需重跑。当前基线：v3.3.0。
