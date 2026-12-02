@@ -428,7 +428,7 @@
 
 | 文档 | 类型 | 闭环判定 | 处置 | 证据 |
 |---|---|---|---|---|
-| 参考的结果计划指南.md（untracked，根目录） | Phase A 对标分析 + Implementation Batches | 批次 1/2/3 已交付（v3.1.0/v3.2.0）；**批次 4（源表化/五态状态机/全局超时预算/源健康可见化）未闭环**，已登记 v3.3.0 | 保留（含未闭环任务，符合删除保留例外；用户材料 untracked） | 本文件「下一步：批次 4」；explorer backlog |
+| 参考的结果计划指南.md（untracked，根目录） | Phase A 对标分析 + Implementation Batches | 批次 1/2/3 已交付（v3.1.0/v3.2.0）；差距项 F0/F2/F3/F4/F5 已交付（v3.3.0）；**批次 4（源表化/五态状态机/全局超时预算/源健康可见化）未闭环**，登记 v3.4.0 | 保留（含未闭环任务，符合删除保留例外；用户材料 untracked） | 本文件「下一步：批次 4」；explorer backlog |
 | docs/archive/plans/20261201/（计划指南 + archive-manifest.md） | 已归档计划 | 已闭环（v2.0.0 轮，manifest 在案） | 保留归档（纯历史，不执行） | archive-manifest.md |
 | docs/archive/plans/20261202/（v3 计划 + 下一步改进指南 + archive-manifest.md） | 已归档计划 | 已闭环（v3.0.0-v3.1.x，D28/D30；文件头标注已实施） | 保留归档（纯历史，不执行） | archive-manifest.md |
 | README / CHANGELOG / policy / test_ledger / workflow_status / docs 技术文档（antping-api、qqwry-dat、ci-cd）/ release-notes ×12 | 门面与规范文档 | 长期维护，非一次性计划 | 保留 | — |
@@ -436,7 +436,7 @@
 
 删除清单：无（是否可删除全部为「否」——唯一候选含未闭环批次 4 且属用户材料）。回滚方式：不适用（零删除）。
 
-## explorer backlog（v3.3.0 候选）| # | 项 | 来源 | 价值 | 状态 |
+## explorer backlog（批次 4 候选，随 v3.4.0）| # | 项 | 来源 | 价值 | 状态 |
 |---|---|---|---|---|
 | B-1 | 注册信息按 IP 会话级缓存（同构 geocodeCache 50 条） | explorer 2.1 | 重复查询零外呼；压掉 RIPEstat 偶发失败 | 登记（随批次 4） |
 | B-2 | RDAP `events`：注册时间 / 最后变更（8.8.8.8 → 2023-12-28） | explorer 4.1 | whois 标准字段，零新增请求 | 登记（随批次 4） |
@@ -455,7 +455,7 @@
 | 五态状态机 | idle / loading / success / degraded / error（degraded = notes 非空即部分降级）；App.vue 的 loading 布尔迁移，保留 runQuery 无守卫契约 |
 | 全局超时预算 | 单次查询总预算（约 25s）+ AbortController 串接，替代最坏 30s+ 的逐层 10s 叠加 |
 | 源健康可见化 | 面板展示本次查询各源耗时 / 成败（仅内存态，不持久化） |
-| 验证基线 | 行为保持型重构：现有 74 单测 + 90 E2E 全绿为回归门槛；发布 v3.3.0（批次 4 一并消化 explorer backlog B-1/B-2） |
+| 验证基线 | 行为保持型重构：现有 113 单测 + 97 E2E 全绿为回归门槛；发布 v3.4.0（批次 4 一并消化 explorer backlog B-1/B-2） |
 
 ### v3.1.4 独立审查闭环（reviewer Request Changes → 修复）
 
@@ -469,3 +469,44 @@
 | S4 业务码非 200 未覆盖 | 补 HTTP 200 + code 500 强刷重试用例 |
 | S5 geo 多源精度排序未覆盖 | 补 accuracy_km 5 vs 50 取精确者用例 |
 | S6 token 签发异常分支 | 补 429 → 整体降级且不写坏 token 用例 |
+
+## v3.3.0（2026-12-02）：差距项 F0/F2/F3/F4/F5 交付 + 第三轮复验 Suggestions 收口
+
+> 依据：`参考的结果计划指南.md` Gap Analysis F0/F2/F3/F4/F5（F1 注册信息已于 v3.2.0 交付；F6/F7 源表化属批次 4）。第三轮独立复验 Verdict=Approve（R1-R3 用变异测试确认关闭）后，其 Suggestions 与本批一并收口。
+
+### 任务表
+
+| ID | 目标 | 状态 | 证据 |
+|---|---|---|---|
+| F0 | 风险画像：netcoffee trust_score / 10 项 flag / threats 消费 + `lib/risk` S/A/B/C 分级（封顶原因、公共基础服务不评级、源缺失不可用不凑分） | Done | risk.test 14 项；E2E 3 条；curl 字段实测 |
+| F2 | 「我的 IP」源表驱动链：antping → ipify → ipapi.is → ipwho.is → ipapi.co，校验 + 双源交叉验证 + 预算 | Done | myIp.test 11 项；原 我的IP E2E 保持绿 |
+| F3 | ipwho.is 首都 / 国际区号 / 相邻国家字段 | Done | ipQuery.test 断言 |
+| F4 | WebRTC 泄漏检测：双 STUN 并行、候选解析（srflx/prflx + mDNS）、出口一致性/泄漏提示、结算即 close()；DNS 泄漏明示不可用 | Done | webrtc.test 13 项（Fake RTC 驱动）；E2E 3 条 |
+| F5 | 「风险画像」分区（六段式面板）+ S/A/B/C 分档配色 + 封顶原因 + 10 项 flag 矩阵 | Done | ResultPanel + style.css；E2E |
+| S1 | registry abuse 角色自身 vcard 无 email → 递归子实体用例（变异验证杀死 `if (em)` 守卫变异） | Done | registry.test 15 项 |
+| S2 | change-index 删除 v3.2.1 小节残留的 v3.1.2 发布行 | Done | change-index.md |
+| S3 | tested-scope 基线改 v3.2.1、真实时间、补 lint/typecheck/build 行 | Done | tested-scope.md |
+| S4 | E2E 第 10 节：8.8.8.8 同 IP 正对照 + 有界负向轮询 + 无错误提示断言 | Done | E2E 97/97（rows=6） |
+| S5 | verify-ui 注释行号 284→303 | Done | verify-ui.mjs:173 |
+| S6 | 多源归属行标注「antping（默认中国）」 | Done | ResultPanel；E2E 仍 PASS |
+| S7 | seo-check-result.json 改存相对路径（不再含本机绝对路径） | Done | seo-check.mjs:17；结果文件 0 处 Users |
+| S8 | v3.2.0 HTML 报告标签版本化（交付 67/88，v3.2.1 基线 74/90） | Done | reports/change-report-2026-12-02-v3.2.0.html |
+
+### 验证日志（实测）
+
+| 命令 | 结果 |
+|---|---|
+| `npm run test:coverage` | 113/113；lines 99.19% / functions 97.84% / branches 86.08%（阈值 90/90/80） |
+| `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；初始 JS gzip 104.95 kB（+4 kB：risk/myIp/webrtc/LeakTest）；CSS 14.59 kB |
+| `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 97/97（新增 7 条 PASS）。中途一次 95/97：netcoffee 实测 8.2s 逼近 10s 超时导致风险画像/多源行正确降级为「不可用」，确认源端瞬时延迟非回归，复跑 97/97 |
+| `node .verify/seo-check.mjs` | 16/16 |
+| 数据源实测（curl + Origin） | ipify / ipapi.is / ipwho.is / antping CORS `*` 可用（进入「我的IP」源表）；ipapi.co CORS 回显但实测限流（末端兜底，限流按失败处理）；myip.com / seeip / ip.sb 无 CORS 或 403 不采纳 |
+| netcoffee ipv2 字段实测 | trust_score / intelligence.threats / abuser_level / is_bogon / is_public_service / registered_country_code 并存 |
+| ipwho.is 字段实测 | capital / calling_code / borders（逗号分隔）并存 |
+
+### 发布（v3.3.0）
+
+| 项 | 记录 |
+|---|---|
+| 提交 | 见 git log（feat: v3.3.0 F 批次 + 复验收口） |
+| CI / Deploy / 线上 / tag | 发布后回填 |

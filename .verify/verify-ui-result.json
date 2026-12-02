@@ -72,7 +72,22 @@
   {
     "name": "多源归属对照行显示两源国家标注",
     "ok": true,
-    "detail": "多源归属antping：中国 / ip.net.coffee：United States"
+    "detail": "多源归属antping（默认中国）：中国 / ip.net.coffee：United States"
+  },
+  {
+    "name": "风险画像块渲染（分级或明确说明）",
+    "ok": true,
+    "detail": "{\"grade\":\"\",\"label\":\"公共基础服务（DNS/CDN 任播），不参与评级\",\"score\":\"信任分 63/100\",\"chips\":10}"
+  },
+  {
+    "name": "类型矩阵固定 10 项 flag",
+    "ok": true,
+    "detail": "chips=10"
+  },
+  {
+    "name": "风险画像呈现信任分或明确不可用",
+    "ok": true,
+    "detail": "信任分 63/100 | 公共基础服务（DNS/CDN 任播），不参与评级"
   },
   {
     "name": "静态 SEO 壳在 Vue 挂载后消失（无重复渲染）",
@@ -127,7 +142,7 @@
   {
     "name": "面板 3D 倾斜生效（真实鼠标移动）",
     "ok": true,
-    "detail": "matrix3d(0.999922, 0.000155684, -0.0124764, 1.0397e-05, 0, 0.999922, 0"
+    "detail": "matrix3d(0.99993, 0.000140093, -0.0118353, 9.86273e-06, 0, 0.99993, 0."
   },
   {
     "name": "sitemap.xml 可访问",
@@ -147,7 +162,7 @@
   {
     "name": "OSM 瓦片已加载",
     "ok": true,
-    "detail": "tiles=8"
+    "detail": "tiles=7"
   },
   {
     "name": "切换底图后 marker 仍在",
@@ -446,6 +461,26 @@
   },
   {
     "name": "注册源不可达时不渲染注册信息块",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "注册源不可达时不弹出错误提示",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "泄漏检测结算并给出结论（结果或明确不可用态）",
+    "ok": true,
+    "detail": "WebRTC 出口与页面出口一致（112.47.195.73），未检出泄漏"
+  },
+  {
+    "name": "DNS 泄漏明确标注不可用（无后端不凑数）",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "泄漏检测不弹出错误提示",
     "ok": true,
     "detail": ""
   }

@@ -18,6 +18,32 @@ export interface IpSource {
   code?: string;
 }
 
+/** ip.net.coffee 风险画像原始数据（undefined = 该源未返回，画像不可用） */
+export interface IpRiskProfile {
+  /** 信任分 0-100，越高越可信 */
+  trustScore?: number;
+  /** 滥用等级（safe / ...），源缺失时 undefined */
+  abuserLevel?: string;
+  /** 威胁情报标签（已归一为文本） */
+  threats: string[];
+  /** 10 项类型 flag；false = 源明确未命中 */
+  flags: {
+    bogon: boolean;
+    datacenter: boolean;
+    residential: boolean;
+    vpn: boolean;
+    proxy: boolean;
+    tor: boolean;
+    crawler: boolean;
+    abuser: boolean;
+    mobile: boolean;
+    publicService: boolean;
+  };
+  companyType?: string;
+  countryCode?: string;
+  registeredCountryCode?: string;
+}
+
 export interface IpInfo {
   ip: string;
   source: DataSource | "mixed";
@@ -38,6 +64,12 @@ export interface IpInfo {
   continent?: string;
   flag?: string;
   timezone?: string;
+  /** ipwho.is 兜底源补充：首都、国际区号、相邻国家代码 */
+  capital?: string;
+  callingCode?: string;
+  borders?: string[];
+  /** ip.net.coffee 风险画像；undefined = 该源未返回（降级时明示不可用，不凑分） */
+  risk?: IpRiskProfile;
   /** ip.net.coffee 响应中的国家代码（小写），供多源对照判定 */
   countryCode?: string;
   /** 多源归属对照（主源合并时记录各源的国家标注） */

@@ -209,7 +209,25 @@
 - 修复：独立审查第 2 轮 R1（E2E 降级路径无锁）/R2（abuse 递归零覆盖）/R3（多源对照误报）+ S1-S4 断言加强
 - 发布：commit abc8a7d（eef18ba 发布证据）；CI run 46773852236 5/5（Ubuntu e2e 90/90）；Deploy run 46773750079 success；线上 7/7；tag/release v3.2.1 = abc8a7d
 - 回滚点：v3.2.0（3fe3d53）；`git revert <bad-sha> && git push origin main`
-- tag/release: v3.1.2（https://github.com/lza6/IPcoonfig/releases/tag/v3.1.2）
-- CI：run 46744729033（4c4fb7c）、46747988770（e31530b）均 5/5 success；e2e 81/81
-- 部署：Pages run 46747953250 success；线上 online-check 7/7
-- 无运行时变更，dist 与 v3.1.1 逐字节一致；回滚点 56593da（v3.1.1）
+
+### v3.3.0（2026-12-02）
+
+| 文件 | 变更 |
+|---|---|
+| src/lib/types.ts | `IpRiskProfile`（trustScore/abuserLevel/threats/10 flags/companyType/登记国）；IpInfo 增 `risk` 与 ipwho 的 `capital`/`callingCode`/`borders` |
+| src/lib/ipQuery.ts | fetchNetcoffee 消费 trust_score/intelligence（threats 归一为文本）/10 项 flag/registered_country_code；mergePrimary 携带 risk；fetchIpwho 增首都/区号/邻国；`isIpLiteral` 导出（供源链复用） |
+| src/lib/risk.ts（新） | 纯函数分级：信任分定档 + 命中项向下封顶 + 封顶原因；公共基础服务不评级；源缺失不可用 |
+| src/lib/myIp.ts（新） | 「我的 IP」源表链：antping → ipify → ipapi.is → ipwho.is → ipapi.co；字面量校验 + 双源交叉验证 + 12s 预算/5s 单源超时；全部失败抛聚合错误 |
+| src/lib/webrtc.ts（新） | STUN 双服务器探针（可注入 RTC 构造器）；候选解析 srflx/prflx/host + mDNS 识别；出口一致性；结算即 close() |
+| src/components/ResultPanel.vue | 风险画像分区（分级徽章 + 信任分 + 10 flag 矩阵 + 威胁 + 封顶原因）；ipwho 三行；多源行「antping（默认中国）」标注；copyAll 增风险分级行 |
+| src/components/LeakTest.vue（新） | 泄漏检测面板：点击运行、双 STUN 结果、与页面出口对比、DNS 泄漏明示不可用 |
+| src/App.vue | getMyIp 改从 lib/myIp 导入（返回 `{ip, source, verified}`）；挂载 LeakTest；页脚隐私披露补「我的 IP / STUN」 |
+| src/style.css | 风险画像（grade/flag 矩阵/封顶）与泄漏检测面板样式 |
+| src/lib/*.test.ts | risk 14 + myIp 11 + webrtc 13 + registry S3 分支 1 + ipQuery risk/ipwho/ip-api 分支 → 113 测试 |
+| .verify/verify-ui.mjs | 97 断言：风险画像 3 + 第 10 节 8.8.8.8 正对照/无错误提示 + 泄漏检测 3；底图切换测量前 scrollIntoView；注释行号修正 |
+| .verify/seo-check.mjs | index.html 存在断言改相对路径（不泄露本机路径） |
+| package.json / CHANGELOG / docs/release-notes-v3.3.0.md / evidence/v3.3.0-verification.json | 3.3.0 版本、发布说明与验证证据 |
+| README / policy / test_ledger / workflow_status / tested-scope / verified-scope / decisions(D35) / known-issues / skills | 113 单测、97 E2E、覆盖率与新接缝（风险画像/我的IP源链/泄漏检测）同步；批次 4 顺延 v3.4.0 |
+
+- 修复（v3.2.1 复验 Suggestions S1-S8）：registry abuse 无 email 递归用例（变异验证）/ change-index 残留行 / tested-scope 基线 / E2E 正对照+静默断言 / 注释行号 / antping 标注 / SEO 相对路径 / 报告标签版本化
+- 发布：发布后回填（CI / Deploy / 线上 / tag v3.3.0）

@@ -23,9 +23,12 @@ IPcoonfig 是一个纯前端的 IP / 域名归属查询工具：在浏览器里�
 
 - **归属查询**：IP 或域名（支持 IPv4 / IPv6）→ 省/市/区、ASN、运营商、经纬度
 - **风险评估**：Scamalytics 0–100 风险分档（低 / 中 / 高）；三源安全分析表逐项列出是否代理、是否服务器、IP 类型、滥用记录与评分
+- **风险画像**：ip.net.coffee 信任分（0–100）+ 10 项类型 flag 矩阵（机房 / 住宅 / 移动 / VPN / 代理 / Tor / 爬虫 / 滥用 / 保留地址 / 公共基础服务）+ 威胁情报 + S/A/B/C 纯函数分级；命中项只能向下封顶并列出封顶原因，数据源缺失时明示「不可用」不凑分
 - **地图定位**：Leaflet 双底图（高德 GCJ-02 / OSM WGS-84），选用高德底图时自动完成 WGS84 → GCJ-02 坐标转换，打点精确到 IP 库坐标
 - **街道级地址增强**：OpenStreetMap 反向地理编码补充村 / 路级参考地址，失败静默、不影响主结果
-- **多源兜底**：antping 与 ip.net.coffee 双主源并行查询并合并安全矩阵；主源全部失败时自动切换 ipwho.is / ip-api.com 兜底，仍失败则回落到随站点分发的纯真 IP 离线库，结果中标注实际来源与降级原因
+- **多源兜底**：antping 与 ip.net.coffee 双主源并行查询并合并安全矩阵；主源全部失败时自动切换 ipwho.is / ip-api.com 兜底，仍失败则回落到随站点分发的纯真 IP 离线库，结果中标注实际来源与降级原因；ipwho.is 兜底路径消费所在洲 / 旗帜 / 时区 / 首都 / 国际区号 / 邻国
+- **我的 IP 多源取号链**：antping / ipify / ipapi.is / ipwho.is / ipapi.co 源表驱动，逐源 IP 字面量校验 + 双源交叉验证（防止代理分流取到错误出口），单源失败不中止链
+- **泄漏检测**：WebRTC / STUN 并行探测多个 STUN 服务器的实际出口地址，与页面出口对比；多服务器出口不一致（分流 / 代理链）或与页面出口不一致时给出泄漏提示，检测结束立即关闭全部 PeerConnection；DNS 泄漏需要自有权威 DNS 服务，界面明确标注不可用
 - **注册信息**：RDAP（IANA bootstrap 定位五大 RIR）+ RIPEstat BGP 起源，展示登记名 / 网段 / 滥用联系人 / 登记状态 / origin ASN；增强查询失败时静默隐藏，不影响主结果
 - **多源归属对照**：主源与 ip.net.coffee 的国家标注不一致时，面板并列展示两源归属并保留校正说明
 - **查本机 IP**：一键获取当前出口 IP 并直接查询
@@ -98,6 +101,9 @@ antping 接口使用匿名 JWT（`auth/publicKey` 签发，绑定访客 IP，有
 ```
 src/
   lib/ipQuery.ts     # 数据层：token 管理、双主源并行合并、兜底链、地址增强
+  lib/myIp.ts        # 「我的 IP」源表驱动取号链（校验 + 双源交叉验证）
+  lib/risk.ts        # 风险画像纯函数分级（信任分 + flag 命中的向下封顶）
+  lib/webrtc.ts      # WebRTC/STUN 泄漏探测（候选解析 + 多服务器出口对比 + 清理）
   lib/registry.ts    # 注册信息：IANA bootstrap → RIR RDAP + RIPEstat BGP 起源（失败静默）
   lib/qqwry.ts       # 纯真 IP 库解析（二分 + GBK 解码 + 懒加载）
   lib/batch.ts       # 批量输入解析与 CSV 生成
@@ -105,8 +111,9 @@ src/
   lib/types.ts       # 统一数据模型
   components/
     SearchBar.vue    # 搜索框 + 校验 + 快捷项 + 历史 + 小地球
-    ResultPanel.vue  # 归属信息卡 + 3D 倾斜 + 复制/分享
+    ResultPanel.vue  # 归属信息卡 + 风险画像 + 3D 倾斜 + 复制/分享
     SecurityTable.vue# 三源安全分析表
+    LeakTest.vue     # 环境泄漏检测面板（WebRTC/STUN）
     MapView.vue      # Leaflet 双底图打点（异步 chunk）
     BatchPanel.vue   # 批量查询（限速/取消/CSV）
     OrbitalPlate.vue # 3D 轨道板背景
@@ -128,10 +135,10 @@ npm run typecheck   # vue-tsc -b
 npm run test:coverage # Vitest + 覆盖率（阈值 90/90/80）
 npm run build       # 类型检查 + 构建，产物在 dist/
 node .verify/seo-check.mjs    # 构建产物 SEO 断言（16 项）
-node .verify/verify-ui.mjs    # 真实浏览器 E2E（90 项；需 dev server 5173 + Chrome + Node ≥ 22）
+node .verify/verify-ui.mjs    # 真实浏览器 E2E（97 项；需 dev server 5173 + Chrome + Node ≥ 22）
 ```
 
-- UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，90 项断言：查询链路、双主源/兜底、注册信息（RDAP 实时，含源不可达时的降级静默）、多源归属对照、输入校验、重试（含断网恢复整链）、主题三态与 theme-color 同步、批量、分享、对比度、reduced-motion、3D/地球、SEO、移动端）
+- UI 验收：`.verify/verify-ui.mjs`（零依赖 headless Chrome CDP，97 项断言：查询链路、双主源/兜底、风险画像（分级 + 10 项 flag 矩阵）、注册信息（RDAP 实时，含源不可达时的降级静默）、多源归属对照、输入校验、重试（含断网恢复整链）、主题三态与 theme-color 同步、批量、分享、泄漏检测（WebRTC 结算态 + DNS 不可用标注）、对比度、reduced-motion、3D/地球、SEO、移动端）
 - SEO 验收：Lighthouse 本地 preview（Performance 90 / Accessibility 100 / SEO 100）+ `.verify/seo-check.mjs`
 - 压测：`node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s）
 - 工程门禁与验证记录：[policy.md](policy.md) / [test_ledger.md](test_ledger.md) / [workflow_status.md](workflow_status.md) / `evidence/`
@@ -148,10 +155,12 @@ node .verify/verify-ui.mjs    # 真实浏览器 E2E（90 项；需 dev server 51
 - `public/og.png` 由 `node scripts/make-og.mjs` 生成，需要本机 Chrome；改版后需重新生成并提交
 - MapView 为异步 chunk（Leaflet 不阻塞首屏），弱网下地图会比信息卡晚出现，占位面板显示「地图加载中…」
 - 批量查询为顺序执行且条间隔 500ms，50 条最坏约 25s+；连续 3 条失败会主动停止，避免对免费接口连续施压
+- 风险画像完全依赖 ip.net.coffee：该源超时或限流时面板明示「不可用」，不回退估算、不凑分
+- 泄漏检测依赖 STUN（UDP）出网：网络屏蔽 UDP 时显示「无法判断」而非「安全」；DNS 泄漏检测需要自有权威 DNS 服务，纯静态站不提供，界面明确标注
 
 ## 隐私与数据去向
 
-无后端。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api、注册信息（IANA / RIR RDAP / RIPEstat）与 OpenStreetMap 等上表数据源；纯真离线库随站点同源加载，命中查询在浏览器内完成，不向第三方发送目标 IP；查询历史、主题与 antping 匿名令牌仅保存在本机浏览器 localStorage。
+无后端。查询目标会发送至 antping、ip.net.coffee、ipwho.is、ip-api、注册信息（IANA / RIR RDAP / RIPEstat）与 OpenStreetMap 等上表数据源；纯真离线库随站点同源加载，命中查询在浏览器内完成，不向第三方发送目标 IP；「我的 IP」只确认本机出口、不发送查询目标；泄漏检测仅向 STUN 服务器（Google / Cloudflare）发送 UDP 探测；查询历史、主题与 antping 匿名令牌仅保存在本机浏览器 localStorage。
 
 ## 许可证
 

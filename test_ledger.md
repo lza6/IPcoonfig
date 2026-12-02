@@ -12,7 +12,10 @@
 | 状态 → URL | App.vue | history API | ?ip= 深链可恢复查询 | 2026-12-01 | locked | verify-ui（深链断言） |
 | 站点 → 第三方源 | lib/ipQuery | antping / ip.net.coffee / ipwho.is / ip-api / Nominatim | HTTP JSON；10s 超时；双主源并行合并安全矩阵；主源全挂后兜底 + notes | 2026-12-02 | locked | 本地 E2E 85/85 + 线上 online-check 7/7 |
 | 离线库 → 数据层 | lib/ipQuery（fetchQqwryLocal） | lib/qqwry + public/qqwry.dat | 同源 27.5MB fetch、懒加载单飞；二分 + endIP 校验 + GBK 解码；仅 IPv4；命中附来源标注 | 2026-12-02 | locked | 真实 Chrome CDP 验证 5 IP 全对 + vitest qqwry.test 7 项 |
-| 注册信息 | App.vue runQuery → lib/registry.queryRegistry | IANA bootstrap / RIR RDAP / RIPEstat | bootstrap 进程内缓存 + 最长前缀匹配；RDAP（RFC 9083）与 RIPEstat 并行；全失败返回 null 静默；seq 守卫防旧结果覆盖 | 2026-12-02 | locked | E2E 90/90（注册信息块 + ARIN 内容 + 源不可达降级静默实时断言）+ registry.test 14 项 |
+| 注册信息 | App.vue runQuery → lib/registry.queryRegistry | IANA bootstrap / RIR RDAP / RIPEstat | bootstrap 进程内缓存 + 最长前缀匹配；RDAP（RFC 9083）与 RIPEstat 并行；全失败返回 null 静默；seq 守卫防旧结果覆盖 | 2026-12-02 | locked | E2E 97/97（注册信息块 + ARIN 内容 + 源不可达降级静默 + 无错误提示）+ registry.test 15 项 |
+| 风险画像 | lib/ipQuery.fetchNetcoffee → lib/risk.gradeRisk → ResultPanel | ip.net.coffee ipv2 响应 → IpRiskProfile → 分级 | risk 完全来自 netcoffee（antping 无此数据）；纯函数分级只降不升；公共基础服务不评级；源缺失 = 不可用不凑分 | 2026-12-02 | locked | risk.test 14 项 + ipQuery.test（risk 映射断言）+ E2E 3 条（分级/10 flag 矩阵/信任分） |
+| 我的 IP 源链 | App.queryMyIp → lib/myIp.getMyIp | antping / ipify / ipapi.is / ipwho.is / ipapi.co | 源表驱动；IP 字面量校验；双源交叉验证；单源失败不中止；12s 预算 / 5s 单源超时 | 2026-12-02 | locked | myIp.test 11 项（注入源表 + 真实 URL 映射）+ E2E「我的 IP 新值比对」 |
+| 泄漏检测 | LeakTest.vue → lib/webrtc.detectWebRtcLeak | Google / Cloudflare STUN（UDP） | 双 STUN 并行；srflx/prflx 取出口、host 识别 mDNS；结算即 close()；点击触发不自动运行；无结果=无法判断，DNS 泄漏明示不可用 | 2026-12-02 | locked | webrtc.test 13 项（Fake RTC 驱动）+ E2E 3 条（结算/DNS 标注/无错误） |
 | 仓库 → CDN | GitHub Actions | GitHub Pages | base=/IPcoonfig/ 子路径；push main 自动构建部署 | 2026-12-01 | locked | gh run success ×6；online-check 资产 200 |
 
 规则：任何改动触达上述模块 → 接缝标记待复测，重跑对应断言后才恢复 locked；单元级（若未来引入）通过不能替代接缝验证。
@@ -58,7 +61,7 @@
 | 30 | Esc 快捷键清空输入（isComposing 防护） | 交互 | pass |
 | 31 | `/` 快捷键从非输入焦点聚焦输入框 | 交互 | pass |
 
-套件当前共 90 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条；v3.1.0：新增双主源/输入校验/重试/主题/分享/批量等；v3.1.3 及复审补强：断网→错误态→恢复→重试出结果整链 2 条、theme-color meta 手动/自动同步 2 条；v3.2.0：注册信息块加载、ARIN 内容、多源归属对照 3 条；v3.2.1：注册源被拦截时主结果完整、注册块静默 2 条）。
+套件当前共 97 项断言（v3.0.0：新增 3D 倾斜、点阵地球、FAQ、JSON-LD、canonical/OG、静态壳清除、sitemap/og、reduced-motion 地球关闭等 14 条；v3.1.0：新增双主源/输入校验/重试/主题/分享/批量等；v3.1.3 及复审补强：断网→错误态→恢复→重试出结果整链 2 条、theme-color meta 手动/自动同步 2 条；v3.2.0：注册信息块加载、ARIN 内容、多源归属对照 3 条；v3.2.1：注册源被拦截时主结果完整、注册块静默 2 条；v3.3.0：风险画像 3 条、第 10 节无错误提示 1 条、泄漏检测 3 条）。
 
 ## 对比度实测明细（最终值）
 
@@ -133,11 +136,11 @@
 
 | 项 | 结果 | 证据 |
 |---|---|---|
-| E2E | 90/90 | `.verify/verify-ui-result.json`；v3.2.1 本地 preview 90/90（新增降级静默 2 条 PASS）；v3.2.0 基线 88/88（本地 dev ×2 + CI run 46768349166） |
+| E2E | 97/97 | `.verify/verify-ui-result.json`；v3.3.0 本地 preview 97/97（风险画像 3 条 + 泄漏检测 3 条 + 第 10 节无错误提示 1 条 PASS）；v3.2.1 基线 90/90 |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
-| 单元/夹具测试 | 74/74（v3.2.1：+diverseSources 4、+registry 嵌套递归/并发单飞/IPv4 边界 3） | `npm run test:coverage` |
-| 覆盖率 | lines 98.40% / functions 97.14% / branches 83.94% | v8 coverage |
-| 构建体积 | 初始 JS gzip 100.9 kB；CSS 14.28 kB；MapView 45.77 kB；cobe 5.95 kB | `npm run build` |
+| 单元/夹具测试 | 113/113（v3.3.0：+risk 14、+myIp 11、+webrtc 13、+registry S3 分支 1、+ipQuery netcoffee risk/ipwho 新字段/ip-api 分支） | `npm run test:coverage` |
+| 覆盖率 | lines 99.19% / functions 97.84% / branches 86.08% | v8 coverage |
+| 构建体积 | 初始 JS gzip 104.89 kB（+4 kB：risk/myIp/webrtc/LeakTest）；CSS 14.59 kB；MapView 45.77 kB | `npm run build` |
 | Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s | 本地 preview |
 | 压测 | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err | 20 并发 ×8s |
 | IPv6 | `2400:3200::1` → antping，浙江/杭州/阿里云 AS45102 | headless DOM 实测 |

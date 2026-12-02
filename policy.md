@@ -6,7 +6,7 @@
 
 | 项 | 规则 |
 |---|---|
-| 单元+集成+E2E 合计 | 单元由 Vitest 覆盖 `src/lib`（阈值 lines 90 / functions 90 / branches 80）；E2E 90 项断言覆盖查询/注册信息（含源不可达降级静默）/兜底/渲染/地图/存储/动效/SEO/批量入口/主题/断网重试/theme-color 同步/多源对照；批量执行语义（500ms 间隔、连续 3 失败停、取消）由 `runBatch` 单元测试覆盖 |
+| 单元+集成+E2E 合计 | 单元由 Vitest 覆盖 `src/lib`（阈值 lines 90 / functions 90 / branches 80）；E2E 97 项断言覆盖查询/风险画像（分级 + 10 项 flag 矩阵 + 不可用降级）/注册信息（含源不可达降级静默）/泄漏检测（WebRTC 结算态 + DNS 不可用标注）/兜底/渲染/地图/存储/动效/SEO/批量入口/主题/断网重试/theme-color 同步/多源对照；批量执行语义（500ms 间隔、连续 3 失败停、取消）由 `runBatch` 单元测试覆盖 |
 | 覆盖范围 | 正常路径、边界（无坐标/空 security/坏输入）、错误场景（源全挂）、超时、竞态（连查/慢回调）、存储禁用/损坏、XSS 面（popup 转义）、3D/地球降级、reduced-motion、批量限速/取消 |
 | 付费 API | 本项目无付费接口（antping 匿名免费），mock 场景清单不适用；第三方 mock 禁止用于验收——E2E 必须打真实源或按降级链真实验证 |
 | 批量查询 | 上限 50 条，顺序执行、条间隔 ≥500ms，连续 3 条失败即停；禁止并发轰炸外部接口 |
@@ -26,7 +26,7 @@
 |---|---|---|
 | 构建 | `vue-tsc -b && vite build` 退出码 0 | npm run build |
 | 单元/集成 | Vitest 全绿；coverage lines 90 / functions 90 / branches 80 | npm run test:coverage |
-| E2E 断言 | 100% 通过（0 失败），当前 90 项 | `node .verify/verify-ui.mjs` 退出码 0 |
+| E2E 断言 | 100% 通过（0 失败），当前 97 项 | `node .verify/verify-ui.mjs` 退出码 0 |
 | SEO 构建产物 | `seo-check.mjs` 100% 通过（当前 16 项） | `node .verify/seo-check.mjs` |
 | Lighthouse（本地 preview） | SEO ≥95、Accessibility ≥95；Performance 记录实测值（v3 基线 90） | npx lighthouse |
 | 产物体积 | 初始 JS gzip ≤118 kB；CSS gzip ≤16 kB；cobe chunk ≤10 kB gzip | 构建输出 |

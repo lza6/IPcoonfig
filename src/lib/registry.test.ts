@@ -255,6 +255,47 @@ describe("queryRegistry", () => {
     expect(info?.abuseEmail).toBe("abuse@example.net");
   });
 
+  it("abuse 角色自身 vcard 无 email 时继续递归子实体（S3 分支）", async () => {
+    stubFetch((url) => {
+      if (url.includes("ipv4.json")) return BOOT4;
+      if (url.includes("rdap.db.ripe.net"))
+        return {
+          handle: "80-4-5-0-1",
+          entities: [
+            {
+              handle: "ABUSE-NOEMAIL",
+              roles: ["abuse"],
+              // abuse 角色的 vcard 有 fn 但无 email：必须继续递归其 entities
+              vcardArray: [
+                "vcard",
+                [
+                  ["version", {}, "text", "4.0"],
+                  ["fn", {}, "text", "Abuse Desk"],
+                ],
+              ],
+              entities: [
+                {
+                  handle: "ABUSE-NESTED",
+                  roles: ["abuse"],
+                  vcardArray: [
+                    "vcard",
+                    [
+                      ["version", {}, "text", "4.0"],
+                      ["email", {}, "text", "abuse-nested@example.net"],
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+        };
+      if (url.includes("stat.ripe.net")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const info = await queryRegistry("80.4.5.3");
+    expect(info?.abuseEmail).toBe("abuse-nested@example.net");
+  });
+
   it("bootstrap 进程内缓存：连续两个 IP 只拉取一次", async () => {
     let bootCalls = 0;
     stubFetch((url) => {

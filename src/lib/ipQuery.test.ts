@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { diverseSources, getMyIp, queryIp, reverseGeocode } from "./ipQuery";
+import { diverseSources, queryIp, reverseGeocode } from "./ipQuery";
 
 vi.stubGlobal("localStorage", {
   getItem: () => null,
@@ -100,6 +100,9 @@ describe("queryIp", () => {
           continent: "欧洲",
           flag: { emoji: "🇩🇪" },
           timezone: { id: "Europe/Berlin" },
+          capital: "柏林",
+          calling_code: "49",
+          borders: "AT,CH,CZ,DK,FR,LU,NL,PL",
           connection: { isp: "Hetzner", org: "Hetzner Online", asn: 24940 },
         };
       throw new Error("ip-api unreachable");
@@ -112,7 +115,51 @@ describe("queryIp", () => {
     expect(info.continent).toBe("欧洲");
     expect(info.flag).toBe("🇩🇪");
     expect(info.timezone).toBe("Europe/Berlin");
+    expect(info.capital).toBe("柏林");
+    expect(info.callingCode).toBe("49");
+    expect(info.borders).toEqual([
+      "AT",
+      "CH",
+      "CZ",
+      "DK",
+      "FR",
+      "LU",
+      "NL",
+      "PL",
+    ]);
     expect(info.notes[0]).toContain("主源不可用");
+  });
+
+  it("ip-api 返回 fail 状态时按失败处理，不影响 ipwho 兜底", async () => {
+    vi.stubGlobal("location", { protocol: "http:" });
+    stubFetch((url) => {
+      if (url.includes("antping.com"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ip.net.coffee"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ipwho.is"))
+        return { success: true, ip: "5.6.7.8", country: "德国" };
+      if (url.includes("ip-api.com"))
+        return { status: "fail", message: "reserved range" };
+      throw new Error(`unexpected url ${url}`);
+    });
+    const info = await queryIp("5.6.7.8");
+    expect(info.source).toBe("ipwho.is");
+  });
+
+  it("https 环境跳过 ip-api.com，错误聚合可读", async () => {
+    vi.stubGlobal("location", { protocol: "https:" });
+    stubFetch((url) => {
+      if (url.includes("antping.com"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ip.net.coffee"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ipwho.is")) return { success: false, message: "限流" };
+      throw new Error(`unexpected url ${url}`);
+    });
+    await expect(queryIp("9.9.9.9")).rejects.toThrow(
+      /https 环境无法直连 ip-api/,
+    );
   });
 
   it("全部数据源失败时抛出含各源错误的异常", async () => {
@@ -146,34 +193,6 @@ describe("queryIp", () => {
     const fresh = await import("./ipQuery");
     const info = await fresh.queryIp("1.2.3.4");
     expect(info.source).toBe("antping");
-  });
-});
-
-describe("getMyIp", () => {
-  it("antping 主接口成功", async () => {
-    stubFetch((url) => {
-      if (url.includes("ipv4.antping.com"))
-        return { code: 200, data: { ip: "1.1.1.1" } };
-      throw new Error(`unexpected url ${url}`);
-    });
-    await expect(getMyIp()).resolves.toBe("1.1.1.1");
-  });
-
-  it("antping 失败时兜底 ipwho.is", async () => {
-    stubFetch((url) => {
-      if (url.includes("ipv4.antping.com")) throw new Error("down");
-      if (url.includes("ipwho.is")) return { success: true, ip: "2.2.2.2" };
-      throw new Error(`unexpected url ${url}`);
-    });
-    await expect(getMyIp()).resolves.toBe("2.2.2.2");
-  });
-
-  it("全部失败时抛出异常", async () => {
-    stubFetch((url) => {
-      if (url.includes("ipv4.antping.com")) throw new Error("down");
-      return { success: false };
-    });
-    await expect(getMyIp()).rejects.toThrow("无法获取本机 IP");
   });
 });
 
@@ -395,11 +414,6 @@ describe("queryIp 边界", () => {
     expect(info.source).toBe("mixed");
     expect(info.isp).toBe("Cloudflare"); // 首源缺 isp，第二源补空
   });
-
-  it("getMyIp 两源失败时抛出可读错误", async () => {
-    stubFetch(() => new Response("err", { status: 500 }));
-    await expect(getMyIp()).rejects.toThrow();
-  });
 });
 
 describe("queryIp 多主源", () => {
@@ -421,9 +435,22 @@ describe("queryIp 多主源", () => {
         return {
           ip: "8.8.8.8",
           is_datacenter: true,
+          isResidential: false,
           is_proxy: false,
           is_abuser: false,
+          is_bogon: false,
+          is_mobile: false,
+          is_public_service: false,
+          is_vpn: false,
+          is_tor: false,
+          is_crawler: false,
           company_type: "hosting",
+          trust_score: 63,
+          registered_country_code: "us",
+          intelligence: {
+            threats: [{ label: "示例威胁", severity: "info" }, "plain-threat"],
+            abuser_level: "safe",
+          },
           asn: 15169,
           asOrganization: "Google LLC",
           country: "United States",
@@ -449,6 +476,27 @@ describe("queryIp 多主源", () => {
       { source: "antping", country: "中国", code: "CN" },
       { source: "ip.net.coffee", country: "United States", code: "us" },
     ]);
+    // 风险画像：信任分 / 威胁情报归一 / 10 项 flag / 登记国代码
+    expect(info.risk).toMatchObject({
+      trustScore: 63,
+      abuserLevel: "safe",
+      threats: ["示例威胁", "plain-threat"],
+      flags: {
+        bogon: false,
+        datacenter: true,
+        residential: false,
+        vpn: false,
+        proxy: false,
+        tor: false,
+        crawler: false,
+        abuser: false,
+        mobile: false,
+        publicService: false,
+      },
+      companyType: "hosting",
+      countryCode: "us",
+      registeredCountryCode: "us",
+    });
   });
 
   it("antping 失败而 ip.net.coffee 成功时直接返回 netcoffee 结果", async () => {

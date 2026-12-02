@@ -159,6 +159,16 @@ async function fetchIpwho(target: string): Promise<IpInfo> {
     continent: body.continent || undefined,
     flag: body.flag?.emoji || undefined,
     timezone: body.timezone?.id || undefined,
+    capital: typeof body.capital === "string" ? body.capital : undefined,
+    callingCode:
+      typeof body.calling_code === "string" ? body.calling_code : undefined,
+    borders:
+      typeof body.borders === "string"
+        ? body.borders
+            .split(",")
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+        : undefined,
     security: [],
     notes: [],
   };
@@ -199,7 +209,7 @@ async function fetchIpApiCom(target: string): Promise<IpInfo> {
 }
 
 /** IPv4/IPv6 字面量判断：ip.net.coffee 只接受 IP，不接受域名 */
-function isIpLiteral(t: string): boolean {
+export function isIpLiteral(t: string): boolean {
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(t)) {
     return t.split(".").every((p) => Number(p) <= 255);
   }
@@ -217,6 +227,8 @@ interface NetcoffeeGeoSource {
 
 interface NetcoffeeData {
   ip: string;
+  is_bogon?: boolean;
+  is_public_service?: boolean;
   is_datacenter?: boolean;
   isResidential?: boolean;
   is_vpn?: boolean;
@@ -227,6 +239,12 @@ interface NetcoffeeData {
   is_mobile?: boolean;
   company_type?: string;
   abuser_score?: string;
+  trust_score?: number;
+  registered_country_code?: string;
+  intelligence?: {
+    threats?: (string | { label?: string; severity?: string })[];
+    abuser_level?: string;
+  };
   asn?: number;
   asOrganization?: string;
   country?: string;
@@ -259,6 +277,11 @@ async function fetchNetcoffee(target: string): Promise<IpInfo> {
     d.is_tor && "Tor",
     d.is_crawler && "爬虫",
   ].filter(Boolean);
+  // 威胁情报归一：字符串直接用，对象取 label（severity=info 也保留，画像矩阵中如实展示）
+  const threats = (d.intelligence?.threats ?? [])
+    .map((t) => (typeof t === "string" ? t : t?.label))
+    .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+    .map((s) => s.trim());
   return {
     ip: d.ip,
     source: "ip.net.coffee",
@@ -271,6 +294,26 @@ async function fetchNetcoffee(target: string): Promise<IpInfo> {
     asnOwner: d.asOrganization,
     lat: geo?.lat ?? undefined,
     lng: geo?.lon ?? undefined,
+    risk: {
+      trustScore: typeof d.trust_score === "number" ? d.trust_score : undefined,
+      abuserLevel: d.intelligence?.abuser_level,
+      threats,
+      flags: {
+        bogon: Boolean(d.is_bogon),
+        datacenter: Boolean(d.is_datacenter),
+        residential: Boolean(d.isResidential),
+        vpn: Boolean(d.is_vpn),
+        proxy: Boolean(d.is_proxy),
+        tor: Boolean(d.is_tor),
+        crawler: Boolean(d.is_crawler),
+        abuser: Boolean(d.is_abuser),
+        mobile: Boolean(d.is_mobile),
+        publicService: Boolean(d.is_public_service),
+      },
+      companyType: d.company_type,
+      countryCode: d.countryCode,
+      registeredCountryCode: d.registered_country_code,
+    },
     security: [
       {
         source: "ip.net.coffee",
@@ -300,6 +343,8 @@ function mergePrimary(a: IpInfo, n: IpInfo | null): IpInfo {
   merged.asnOwner ||= n.asnOwner;
   merged.lat ??= n.lat;
   merged.lng ??= n.lng;
+  // 风险画像完全来自 ip.net.coffee（antping 无此数据），缺失即不可用
+  merged.risk ??= n.risk;
   // antping 的 country 恒为「中国」，海外 IP 以 ip.net.coffee 为准
   if (a.country === "中国" && n.country && n.country !== "中国")
     merged.country = n.country;
@@ -422,27 +467,6 @@ export async function queryIp(target: string): Promise<IpInfo> {
   const local = await fetchQqwryLocal(target).catch(() => null);
   if (local) return local;
   throw new Error(`全部数据源查询失败（${errors.join("；")}）`);
-}
-
-/** 本机出口 IP */
-export async function getMyIp(): Promise<string> {
-  try {
-    const res = await fetch("https://ipv4.antping.com/", {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(10_000),
-    });
-    const body = await res.json();
-    if (body?.code === 200 && body.data?.ip) return body.data.ip;
-    throw new Error("格式异常");
-  } catch {
-    const res = await fetch("https://ipwho.is/?lang=zh-CN", {
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) throw new Error(`ipwho.is HTTP ${res.status}`);
-    const body = await res.json();
-    if (body?.success && body.ip) return body.ip;
-    throw new Error("无法获取本机 IP");
-  }
 }
 
 /** OSM 街道/村庄级地址增强（尽力而为，失败静默）。

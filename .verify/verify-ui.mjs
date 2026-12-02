@@ -170,7 +170,7 @@ async function main() {
   await send('Page.navigate', { url: `${BASE}/?ip=8.8.8.8` })
   await waitFor(`!!document.querySelector('.info-row') || !!document.querySelector('.alert-error')`, 'query result')
   // 高德瓦片在 headless 下可能返回防盗链占位图（200 且带 loaded 类）或被 403：
-  // 首屏只断言 Leaflet 初始化并挂载了瓦片元素，真实加载由 OSM 断言（第 284 行）验证
+  // 首屏只断言 Leaflet 初始化并挂载了瓦片元素，真实加载由 OSM 断言（第 303 行）验证
   let tileMount = 0
   try {
     await waitFor(`document.querySelectorAll('.leaflet-tile').length >= 4`, 'initial tiles mounted', 40)
@@ -224,6 +224,21 @@ async function main() {
     return row ? row.textContent.replace(/\\s+/g, ' ') : ''
   })()`)
   assert('多源归属对照行显示两源国家标注', /antping/.test(diversity) && /ip\.net\.coffee/.test(diversity), diversity.slice(0, 110))
+
+  // 风险画像：分级/说明 + 10 项类型 flag 矩阵 + 信任分（8.8.8.8 为 netcoffee 公共基础服务路径）
+  const riskState = await evalJs(`(() => {
+    const block = document.querySelector('.risk-block')
+    if (!block) return null
+    return {
+      grade: block.querySelector('[data-risk-grade]')?.textContent?.trim() || '',
+      label: block.querySelector('[data-risk-label]')?.textContent?.trim() || '',
+      score: block.querySelector('[data-risk-score]')?.textContent?.trim() || '',
+      chips: block.querySelectorAll('.flag-chip').length,
+    }
+  })()`)
+  assert('风险画像块渲染（分级或明确说明）', !!riskState && (!!riskState.grade || riskState.label.length > 0), JSON.stringify(riskState))
+  assert('类型矩阵固定 10 项 flag', riskState?.chips === 10, `chips=${riskState?.chips}`)
+  assert('风险画像呈现信任分或明确不可用', /信任分 \d+/.test(riskState?.score || '') || /不可用|不评级|缺失/.test(riskState?.label || ''), `${riskState?.score} | ${riskState?.label}`)
 
   // ---- 1b. v3 动效 / 3D / SEO ----
   const shellGone = await evalJs(`!document.querySelector('.seo-shell')`)
@@ -279,6 +294,9 @@ async function main() {
 
   // 切到 OSM 底图：真实鼠标路径（hover 展开图层控件 → 点击 OSM radio）。
   // 高德瓦片在 headless 下返回防盗链占位图，OSM 无限制，且顺带回归双底图切换。
+  // 面板高度随查询数据变化，测坐标前先把图层控件滚入视口，否则坐标点击落在视口外
+  await evalJs(`document.querySelector('.leaflet-control-layers-toggle')?.scrollIntoView({ block: 'center' })`)
+  await sleep(150)
   await settle()
   const togglePos = await evalJs(`(() => {
     const t = document.querySelector('.leaflet-control-layers-toggle')
@@ -637,21 +655,51 @@ async function main() {
   assert('恢复网络后点击重试成功出结果', retried, 'ip=223.5.5.5')
 
   // ---- 10. 注册信息源全部不可达时的降级路径（失败契约与成功契约同等锁定） ----
+  // 正对照由第 1 节提供：8.8.8.8 在源可达时必然渲染注册信息块（ARIN）。本节改用同一 IP，
+  // 排除「该 IP 本来就没有注册数据，所以块不出现」的假通过。
   await send('Network.setBlockedURLs', { urls: [
     '*data.iana.org*', '*rdap.arin.net*', '*rdap.apnic.net*', '*rdap.db.ripe.net*',
     '*rdap.afrinic.net*', '*rdap.lacnic.net*', '*stat.ripe.net*',
   ] })
   await clickAt(`document.querySelector('.clear-btn')`)
   await clickAt(`document.querySelector('.search-input')`)
-  await typeText('1.1.1.1')
+  await typeText('8.8.8.8')
   await clickAt(`document.querySelector('.btn-primary')`)
-  await waitFor(`document.querySelector('.ip-address')?.textContent?.includes('1.1.1.1')`, 'degraded query')
-  await sleep(2500) // 被拦截的 registry 请求立即失败，留足异步窗口确认不渲染
+  await waitFor(`document.querySelector('.ip-address')?.textContent?.includes('8.8.8.8')`, 'degraded query')
+  // 有界负向轮询：被拦截的请求毫秒级失败；注册块一旦出现立即判负，超时未出现则静默契约成立
+  let registryLeak = false
+  for (let i = 0; i < 16; i++) {
+    if (await evalJs(`!!document.querySelector('.registry-block')`)) {
+      registryLeak = true
+      break
+    }
+    await sleep(250)
+  }
   const degradedRows = await evalJs(`document.querySelectorAll('.info-row').length`)
-  const registryGone = await evalJs(`!document.querySelector('.registry-block')`)
+  const noError = await evalJs(`!document.querySelector('.alert-error')`)
   assert('注册源被拦截时主结果仍完整（增强查询失败静默）', degradedRows >= 3, `rows=${degradedRows}`)
-  assert('注册源不可达时不渲染注册信息块', registryGone)
+  assert('注册源不可达时不渲染注册信息块', !registryLeak)
+  assert('注册源不可达时不弹出错误提示', noError)
   await send('Network.setBlockedURLs', { urls: [] })
+
+  // ---- 11. WebRTC 泄漏检测：真实点击 → 结算态（结果或明确不可用），不弹错误 ----
+  await clickAt(`document.querySelector('.leak-run-btn')`)
+  try {
+    await waitFor(`document.querySelector('.leak-panel')?.dataset.settled === 'true'`, 'leak settle', 60)
+  } catch {
+    /* 下面断言报失败 */
+  }
+  const leakState = await evalJs(`(() => {
+    const panel = document.querySelector('.leak-panel')
+    return {
+      settled: panel?.dataset.settled === 'true',
+      verdict: panel?.querySelector('.leak-verdict')?.textContent?.trim() || '',
+      dns: panel?.querySelector('.leak-dns .leak-miss')?.textContent?.trim() || '',
+    }
+  })()`)
+  assert('泄漏检测结算并给出结论（结果或明确不可用态）', leakState.settled && leakState.verdict.length > 0, leakState.verdict.slice(0, 90))
+  assert('DNS 泄漏明确标注不可用（无后端不凑数）', /不可用/.test(leakState.dns))
+  assert('泄漏检测不弹出错误提示', !(await evalJs(`!!document.querySelector('.alert-error')`)))
 
   cdp.close()
 }

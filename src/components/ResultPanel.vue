@@ -2,8 +2,9 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { m, useReducedMotion, useSpring } from "motion-v";
 import type { MotionValue } from "motion-v";
-import type { IpInfo, RegistryInfo } from "../lib/types";
+import type { IpInfo, IpRiskProfile, RegistryInfo } from "../lib/types";
 import { diverseSources } from "../lib/ipQuery";
+import { gradeRisk } from "../lib/risk";
 import SecurityTable from "./SecurityTable.vue";
 
 const props = defineProps<{
@@ -96,6 +97,31 @@ const coords = computed(() => {
 
 const primarySources = computed(() => diverseSources(props.info.sources));
 
+const riskVerdict = computed(() => gradeRisk(props.info.risk));
+
+/** 10 项类型 flag 矩阵（命中亮色、未命中置灰；源缺失时不渲染） */
+const flagMatrix = computed(() => {
+  const f = props.info.risk?.flags;
+  if (!f) return [];
+  const entries: {
+    key: keyof IpRiskProfile["flags"];
+    label: string;
+    tone: string;
+  }[] = [
+    { key: "datacenter", label: "机房", tone: "warn" },
+    { key: "residential", label: "住宅", tone: "info" },
+    { key: "mobile", label: "移动网络", tone: "info" },
+    { key: "vpn", label: "VPN", tone: "warn" },
+    { key: "proxy", label: "代理", tone: "warn" },
+    { key: "tor", label: "Tor", tone: "bad" },
+    { key: "crawler", label: "爬虫", tone: "warn" },
+    { key: "abuser", label: "滥用记录", tone: "bad" },
+    { key: "bogon", label: "保留地址", tone: "bad" },
+    { key: "publicService", label: "公共基础服务", tone: "info" },
+  ];
+  return entries.map((e) => ({ ...e, hit: f[e.key] === true }));
+});
+
 const sourceLabel = computed(() => {
   switch (props.info.source) {
     case "antping":
@@ -171,6 +197,9 @@ function copyAll() {
     i.asnOwner ? `运营商: ${i.asnOwner}` : "",
     coords.value ? `坐标: ${coords.value}` : "",
     i.riskScore ? `Scamalytics 风险: ${i.riskScore}` : "",
+    props.info.risk
+      ? `风险分级: ${riskVerdict.value.grade ?? "不评级"}（${riskVerdict.value.label}${riskVerdict.value.score !== null ? `，信任分 ${riskVerdict.value.score}/100` : ""}）`
+      : "",
     props.streetAddress ? `参考地址(OSM): ${props.streetAddress}` : "",
     `数据来源: ${sourceLabel.value}`,
   ].filter(Boolean);
@@ -272,6 +301,18 @@ function copyAll() {
           <span class="info-label">时区</span>
           <span class="info-value mono">{{ info.timezone }}</span>
         </m.div>
+        <m.div v-if="info.capital" class="info-row" v-bind="row(0.12)">
+          <span class="info-label">首都</span>
+          <span class="info-value">{{ info.capital }}</span>
+        </m.div>
+        <m.div v-if="info.callingCode" class="info-row" v-bind="row(0.13)">
+          <span class="info-label">国际区号</span>
+          <span class="info-value mono">+{{ info.callingCode }}</span>
+        </m.div>
+        <m.div v-if="info.borders?.length" class="info-row" v-bind="row(0.14)">
+          <span class="info-label">相邻国家</span>
+          <span class="info-value mono">{{ info.borders.join(" / ") }}</span>
+        </m.div>
       </div>
 
       <div class="section-label">网络信息</div>
@@ -291,9 +332,58 @@ function copyAll() {
         <m.div v-if="primarySources" class="info-row" v-bind="row(0.07)">
           <span class="info-label">多源归属</span>
           <span class="info-value">{{
-            primarySources.map((s) => `${s.source}：${s.country}`).join(" / ")
+            primarySources
+              .map((s) =>
+                s.source === "antping"
+                  ? `antping（默认中国）：${s.country}`
+                  : `${s.source}：${s.country}`,
+              )
+              .join(" / ")
           }}</span>
         </m.div>
+      </div>
+
+      <div class="section-label">风险画像</div>
+      <div class="risk-block">
+        <div class="risk-headline">
+          <span
+            v-if="riskVerdict.grade"
+            class="grade-badge"
+            :class="`grade-${riskVerdict.tone}`"
+            data-risk-grade
+            >{{ riskVerdict.grade }}</span
+          >
+          <span class="risk-label" data-risk-label>{{
+            riskVerdict.label
+          }}</span>
+          <span
+            v-if="riskVerdict.score !== null"
+            class="risk-score mono"
+            data-risk-score
+            >信任分 {{ riskVerdict.score }}/100</span
+          >
+          <span
+            v-if="info.risk?.abuserLevel"
+            class="risk-abuser"
+            data-risk-abuser
+            >滥用等级：{{ info.risk.abuserLevel }}</span
+          >
+        </div>
+        <div v-if="flagMatrix.length" class="flag-matrix" data-flag-matrix>
+          <span
+            v-for="f in flagMatrix"
+            :key="f.key"
+            class="flag-chip"
+            :class="f.hit ? `flag-${f.tone}` : 'flag-off'"
+            >{{ f.label }}</span
+          >
+        </div>
+        <div v-if="info.risk?.threats.length" class="risk-threat">
+          威胁情报：{{ info.risk.threats.join(" / ") }}
+        </div>
+        <div v-for="c in riskVerdict.capped" :key="c" class="risk-cap">
+          封顶原因：{{ c }}
+        </div>
       </div>
 
       <div v-if="registry" class="registry-block">

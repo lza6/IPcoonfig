@@ -647,6 +647,187 @@ input:focus-visible {
   color: var(--text-muted);
 }
 
+/* 风险画像：S/A/B/C 分级徽章 + 10 项类型 flag 矩阵 + 封顶原因 */
+.risk-block {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.risk-headline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.grade-good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.grade-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.grade-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.grade-neutral {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.risk-label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.risk-score {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.risk-abuser {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.flag-matrix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flag-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.flag-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: transparent;
+}
+
+.flag-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+  border-color: transparent;
+}
+
+.flag-info {
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+  border-color: transparent;
+}
+
+.flag-off {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+.risk-threat {
+  font-size: 12.5px;
+  color: var(--bad);
+}
+
+.risk-cap {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 泄漏检测面板 */
+.leak-panel {
+  margin-top: 18px;
+}
+
+.leak-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.leak-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.leak-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.leak-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.leak-row:last-child {
+  border-bottom: none;
+}
+
+.leak-ip {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.leak-miss {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.leak-verdict {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.leak-good {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.leak-warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.leak-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.leak-neutral {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
 .info-list {
   margin-top: 14px;
   display: flex;

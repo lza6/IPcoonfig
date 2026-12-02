@@ -1,12 +1,17 @@
 # tested-scope.md — 测试范围与时间戳
 
-> 避免重复跑同一个验证；代码相关变更后对应行需重跑。当前基线：v3.1.1（56593da）。
+> 避免重复跑同一个验证；代码相关变更后对应行需重跑。当前基线：v3.3.0。
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
-| 2026-12-02 07:4x | E2E 90 项（preview，v3.2.1） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 90/90（新增注册源拦截降级静默 2 条 PASS，rows=6；瓦片断言改 DOM 挂载语义） |
-| 2026-12-02 07:3x | 单元/夹具 74 项（v3.2.1） | `npm run test:coverage` | 74/74；lines 98.40% / func 97.14% / branch 83.94% |
-| 2026-12-02 07:4x | SEO 构建产物（v3.2.1） | `node .verify/seo-check.mjs` | 16/16 |
+| 2026-12-02 17:10 | E2E 97 项（preview，v3.3.0） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 97/97（新增风险画像 3 + 泄漏检测 3 + 第 10 节无错误 1 条 PASS；中途一次 95/97 系 netcoffee 源端 8.2s 延迟，复跑全绿） |
+| 2026-12-02 17:08 | 单元/夹具 113 项（v3.3.0） | `npm run test:coverage` | 113/113；lines 99.19% / func 97.84% / branch 86.08% |
+| 2026-12-02 17:09 | lint / typecheck / build（v3.3.0） | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；index-DxNeFgWt.js 282.80 kB / gzip 104.95 kB |
+| 2026-12-02 17:10 | SEO 构建产物（v3.3.0） | `node .verify/seo-check.mjs` | 16/16（结果文件相对路径） |
+| 2026-12-02 16:5x | 数据源 CORS/字段实测 | curl + Origin ×8 | ipify/ipapi.is/ipwho/antping 可用；myip.com/seeip/ip.sb 不采纳；netcoffee/ipwho 新字段确认 |
+| 2026-12-02 07:40 | 单元/夹具 74 项（v3.2.1） | `npm run test:coverage` | 74/74；lines 98.40% / func 97.14% / branch 83.94% |
+| 2026-12-02 07:47 | lint / typecheck / build（v3.2.1） | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；index-BzPgvuaD.js 271.64 kB / gzip 100.88 kB |
+| 2026-12-02 07:50 | SEO 构建产物（v3.2.1） | `node .verify/seo-check.mjs` | 16/16 |
 | 2026-12-02 07:0x | E2E 88 项（dev，v3.2.0 批次 2/3） | `node .verify/verify-ui.mjs` | 88/88（注册信息/多源对照 3 条真实网络断言 PASS） |
 | 2026-12-02 07:0x | 单元/夹具 67 项（v3.2.0） | `npm run test:coverage` | 67/67；lines 98.38% / func 97.01% / branch 83.25% |
 | 2026-12-02 07:0x | lint / typecheck / build（v3.2.0） | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；初始 JS gzip 100.9 kB |

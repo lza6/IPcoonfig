@@ -20,7 +20,9 @@ import SearchBar from "./components/SearchBar.vue";
 import ResultPanel from "./components/ResultPanel.vue";
 import FaqSection from "./components/FaqSection.vue";
 import BatchPanel from "./components/BatchPanel.vue";
-import { getMyIp, queryIp, reverseGeocode } from "./lib/ipQuery";
+import LeakTest from "./components/LeakTest.vue";
+import { queryIp, reverseGeocode } from "./lib/ipQuery";
+import { getMyIp } from "./lib/myIp";
 import { queryRegistry } from "./lib/registry";
 import type { IpInfo, RegistryInfo } from "./lib/types";
 
@@ -167,7 +169,7 @@ async function queryMyIp() {
   loading.value = true;
   error.value = "";
   try {
-    const ip = await getMyIp();
+    const { ip } = await getMyIp();
     searchBar.value?.setTarget(ip);
     await runQuery(ip);
   } catch (e) {
@@ -344,6 +346,8 @@ onBeforeUnmount(() => {
           />
         </div>
 
+        <LeakTest />
+
         <FaqSection />
       </main>
 
@@ -373,8 +377,9 @@ onBeforeUnmount(() => {
         <span
           >IP 定位为区县级精度，不代表设备真实位置 · 无后端；查询目标会发送至
           antping / ip.net.coffee / ipwho.is / 注册信息（RDAP / RIPEstat）/
-          OpenStreetMap，离线库在本机浏览器内查询，
-          查询历史与匿名令牌仅保存在本机浏览器</span
+          OpenStreetMap，离线库在本机浏览器内查询；「我的
+          IP」仅确认本机出口不发送查询目标， 泄漏检测仅向 STUN 服务器（Google /
+          Cloudflare）发送 UDP 探测，查询历史与匿名令牌仅保存在本机浏览器</span
         >
       </footer>
     </MotionConfig>

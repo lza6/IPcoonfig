@@ -14,7 +14,7 @@ function assert(name, ok, detail = "") {
 
 const htmlPath = join(dist, "index.html");
 const hasHtml = existsSync(htmlPath);
-assert("dist/index.html 存在", hasHtml, htmlPath);
+assert("dist/index.html 存在", hasHtml, "dist/index.html");
 const html = hasHtml ? readFileSync(htmlPath, "utf8") : "";
 
 assert("构建产物含静态 SEO 壳", html.includes('data-seo-shell'));

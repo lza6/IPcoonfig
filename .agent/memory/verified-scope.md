@@ -1,14 +1,18 @@
 # verified-scope.md — 已验证范围（附命令与结果）
 
-> 时间戳：2026-12-02（v3.2.1 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
+> 时间戳：2026-12-02（v3.3.0 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
 
 | 验证项 | 命令 | 结果 |
 |---|---|---|
 | Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
-| 单元/夹具 | `npm run test:coverage` | 74/74；lines 98.40% / functions 97.14% / branches 83.94%（阈值 90/90/80） |
-| 构建 | `npm run build` | 绿；初始 JS gzip 100.88 kB；CSS 14.28 kB |
-| E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 90/90，exit 0（v3.2.1：新增注册源被全部拦截时的降级静默 2 条 PASS，rows=6） |
+| 单元/夹具 | `npm run test:coverage` | 113/113；lines 99.19% / functions 97.84% / branches 86.08%（阈值 90/90/80） |
+| 构建 | `npm run build` | 绿；初始 JS gzip 104.89 kB；CSS 14.59 kB |
+| E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 97/97，exit 0（v3.3.0：风险画像 3 条、泄漏检测 3 条、第 10 节静默 1 条 PASS） |
+| 「我的 IP」源表 | curl + Origin ×8 | antping / ipify / ipapi.is / ipwho.is 可用且 CORS `*`；ipapi.co CORS 回显但限流（末端兜底）；myip.com / seeip / ip.sb 无 CORS 或 403 不采纳 |
+| netcoffee 风险字段 | `curl https://ip.net.coffee/api/ipv2/lookup/8.8.8.8` | trust_score=63 / intelligence.threats=[] / abuser_level=safe / 10 项 flag / registered_country_code / is_public_service 均在响应中 |
+| ipwho.is 字段 | `curl https://ipwho.is/?lang=zh-CN` | capital / calling_code / borders（逗号分隔）在响应中 |
+| WebRTC 泄漏检测 | E2E「泄漏检测结算并给出结论」 | 本机 headless 实测 STUN 回显与页面出口一致（112.47.195.73），未检出泄漏；DNS 泄漏标注不可用 |
 | E2E（本地 dev） | `node .verify/verify-ui.mjs` | 88/88（v3.2.0 记录 ×2；v3.2.1 走 preview 路径） |
 | E2E（GitHub Actions） | run 46753170354 / 46758097645 / 46761794129 / 46768349166 / 46773852236 e2e job | success；83/83（46753170354）；85/85（46758097645、46761794129）；88/88（46768349166，v3.2.0）；90/90（46773852236，v3.2.1，含降级静默断言，Ubuntu + `vite preview`） |
 | E2E 截图目录 | 连跑两次 + `git status` | 截图写 `.verify/shots/`（gitignored，SCREENSHOT_DIR 可覆盖）；git 无截图类 diff |
