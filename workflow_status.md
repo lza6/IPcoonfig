@@ -503,6 +503,7 @@
 | `node .verify/load-probe.mjs`（本地 preview，20 并发 ×8s） | index.html 2753.8 QPS / P95 9.57ms / P99 11.4ms；bundle 643 QPS / P95 37.13ms / P99 46.58ms；0 err |
 | Lighthouse（本地 preview） | Perf 89 / A11y 100 / SEO 100；LCP 3.3s；CLS 0（.verify/lighthouse-v3.3.0.json） |
 | `node .verify/online-check.mjs`（增强后 9 项） | 9/9：新增「线上风险画像分区渲染」「线上泄漏检测面板可用」PASS |
+| 启动.bat / 停止.bat 实跑 | 启动：vite ready 531ms → HTTP 200；停止：结束 PID、端口 5173 释放；临时 ASCII 副本已清理 |
 | 数据源实测（curl + Origin） | ipify / ipapi.is / ipwho.is / antping CORS `*` 可用（进入「我的IP」源表）；ipapi.co CORS 回显但实测限流（末端兜底，限流按失败处理）；myip.com / seeip / ip.sb 无 CORS 或 403 不采纳 |
 | netcoffee ipv2 字段实测 | trust_score / intelligence.threats / abuser_level / is_bogon / is_public_service / registered_country_code 并存 |
 | ipwho.is 字段实测 | capital / calling_code / borders（逗号分隔）并存 |
@@ -516,3 +517,18 @@
 | Deploy run 46855068996（a742061） | success |
 | 线上 | online-check 9/9（脚本增强后：新增风险画像/泄漏检测面板线上断言；首次部署 2/4 系 Pages CDN 传播窗口，约 1 分钟后 9/9 全绿） |
 | tag/release | v3.3.0 = a742061（https://github.com/lza6/IPcoonfig/releases/tag/v3.3.0） |
+
+### Agent 管理 Agent（v3.3.0 轮）
+
+| 项 | 处置 |
+|---|---|
+| 上一轮 explorer backlog（B-1~B-5 + 不采纳项） | 仍有效，随批次 4（v3.4.0）消化；通用方向（高并发/DB/MQ/SaaS）对纯静态站不适用，本轮不重复 |
+| 本轮聚焦 explorer（WebRTC 泄漏检测 / IP 信誉分级 / 多源共识链） | 已启动只读联网调研（v3.3.0 新增功能面）；结果到达后逐项评估采纳并登记，未采纳项注明原因 |
+| 停止条件 | 无新增高价值项或达到轮次上限即停；高风险项记录回滚方案后执行或标记待确认 |
+
+### 独立审查（v3.3.0）
+
+| 轮次 | 结论 | 处置 |
+|---|---|---|
+| 第 1 次启动 | 基础设施失败：子代理模型路由认证 403（deepseek free 路由不可用），未产出任何审查结论 | 不以失败为结论；改以显式模型（sonnet）重启只读审查代理 |
+| 第 2 次启动 | 运行中（只读 + 变异测试复核） | Verdict 到达后回填并处置 |

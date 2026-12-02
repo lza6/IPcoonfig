@@ -4,6 +4,7 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 18:0x | 启动.bat / 停止.bat 实跑（v3.3.0 轮） | ASCII 副本经 PowerShell 实跑 | 启动：vite ready 531ms → HTTP 200（PID 25640）；停止：识别 PID 并结束，端口 5173 释放确认 |
 | 2026-12-02 17:35 | 压测（本地 preview） | `node .verify/load-probe.mjs` | index 2753.8 QPS / P95 9.57ms；bundle 643 QPS / P95 37.13ms；0 err |
 | 2026-12-02 17:36 | Lighthouse（本地 preview） | `npx lighthouse …` | Perf 89 / A11y 100 / SEO 100；CLS 0；LCP 3.3s |
 | 2026-12-02 17:25 | CI（a742061，v3.3.0） | `gh run watch 46855119092` | 5/5 success（Ubuntu e2e 97/97） |
