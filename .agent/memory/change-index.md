@@ -230,4 +230,5 @@
 | README / policy / test_ledger / workflow_status / tested-scope / verified-scope / decisions(D35) / known-issues / skills | 113 单测、97 E2E、覆盖率与新接缝（风险画像/我的IP源链/泄漏检测）同步；批次 4 顺延 v3.4.0 |
 
 - 修复（v3.2.1 复验 Suggestions S1-S8）：registry abuse 无 email 递归用例（变异验证）/ change-index 残留行 / tested-scope 基线 / E2E 正对照+静默断言 / 注释行号 / antping 标注 / SEO 相对路径 / 报告标签版本化
-- 发布：发布后回填（CI / Deploy / 线上 / tag v3.3.0）
+- 发布：commit a742061；CI run 46855119092 5/5（Ubuntu e2e 97/97）；Deploy run 46855068996 success；线上 7/7；tag/release v3.3.0 = a742061
+- 回滚点：v3.2.1（abc8a7d）；`git revert <bad-sha> && git push origin main`

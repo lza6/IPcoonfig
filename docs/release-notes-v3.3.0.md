@@ -25,3 +25,6 @@
 | 数据源可用性 | curl 实测 | ipify / ipapi.is / ipwho.is / antping CORS `*` 且可用（进入「我的IP」源表）；myip.com / seeip / ip.sb 无 CORS 或 403 不采纳 |
 | netcoffee 字段 | curl 实测 | trust_score / intelligence.threats / 10 项 flag / registered_country_code 均在 ipv2 响应中 |
 | ipwho 字段 | curl 实测 | capital / calling_code / borders 均在响应中 |
+| CI（五 job） | run 46855119092（a742061） | 5/5 success（Ubuntu e2e 日志实测 97/97） |
+| 部署 | Pages run 46855068996（a742061） | success |
+| 线上 | `node .verify/online-check.mjs` | 7/7（首次 2/4 系 CDN 传播窗口，约 1 分钟后恢复） |

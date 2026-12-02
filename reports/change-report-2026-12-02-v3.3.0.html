@@ -93,7 +93,9 @@
     <tr><td>E2E（本地 preview）</td><td><code>BASE_URL=… node .verify/verify-ui.mjs</code></td><td class="ok">97/97（新增风险画像 3 + 泄漏检测 3 + 静默 1 PASS；泄漏实测「出口一致 未检出泄漏」）</td></tr>
     <tr><td>变异验证</td><td>删 registry <code>if (em)</code> 守卫</td><td class="ok">S3 用例 1 failed（新锁可证伪）</td></tr>
     <tr><td>SEO 构建产物</td><td><code>node .verify/seo-check.mjs</code></td><td class="ok">16/16（结果文件相对路径）</td></tr>
-    <tr><td>CI / Deploy / 线上 / Release</td><td>见 workflow_status「发布（v3.3.0）」</td><td class="ok">发布后回填</td></tr>
+    <tr><td>CI 五 job</td><td>run 46855119092（a742061）</td><td class="ok">5/5 success；Ubuntu e2e 日志实测 97/97</td></tr>
+    <tr><td>部署 / 线上</td><td>Pages run 46855068996 / online-check</td><td class="ok">success / 7/7（首次 2/4 系 CDN 传播窗口，约 1 分钟后恢复）</td></tr>
+    <tr><td>Release</td><td><code>gh release view v3.3.0</code></td><td class="ok">tag v3.3.0 = a742061</td></tr>
   </table>
 
   <h2>6. 独立审查闭环</h2>

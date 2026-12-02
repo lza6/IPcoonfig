@@ -34,6 +34,14 @@
     "css_kb": 14.59
   },
   "seo": { "command": "node .verify/seo-check.mjs", "assertions": "16/16" },
+  "release": {
+    "commit": "a742061",
+    "ci_run": "46855119092 (5/5, Ubuntu e2e 97/97)",
+    "deploy_run": "46855068996",
+    "online_check": "7/7",
+    "tag": "v3.3.0",
+    "url": "https://github.com/lza6/IPcoonfig/releases/tag/v3.3.0"
+  },
   "data_sources_probed": {
     "ipify": "200 + ACAO *",
     "ipapi.is": "200 + ACAO *",

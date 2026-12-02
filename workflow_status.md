@@ -508,5 +508,8 @@
 
 | 项 | 记录 |
 |---|---|
-| 提交 | 见 git log（feat: v3.3.0 F 批次 + 复验收口） |
-| CI / Deploy / 线上 / tag | 发布后回填 |
+| 提交 | a742061（feat: v3.3.0 F 批次 + 复验收口） |
+| CI run 46855119092（a742061） | 5/5 success（quality/build/test/security/e2e；Ubuntu e2e 日志实测 97/97） |
+| Deploy run 46855068996（a742061） | success |
+| 线上 | online-check 7/7（首次 2/4 系 Pages CDN 传播窗口，约 1 分钟后 7/7） |
+| tag/release | v3.3.0 = a742061（https://github.com/lza6/IPcoonfig/releases/tag/v3.3.0） |

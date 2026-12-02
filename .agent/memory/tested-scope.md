@@ -4,6 +4,10 @@
 
 | 时间 | 范围 | 命令 | 结果 |
 |---|---|---|---|
+| 2026-12-02 17:25 | CI（a742061，v3.3.0） | `gh run watch 46855119092` | 5/5 success（Ubuntu e2e 97/97） |
+| 2026-12-02 17:24 | Pages 部署（a742061） | `gh run view 46855068996` | success |
+| 2026-12-02 17:26 | 线上 7 项 | `node .verify/online-check.mjs` | 7/7（首次 2/4 系 CDN 传播窗口，~1min 后恢复） |
+| 2026-12-02 17:27 | Release | `gh release view v3.3.0` | tag v3.3.0 = a742061 |
 | 2026-12-02 17:10 | E2E 97 项（preview，v3.3.0） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 97/97（新增风险画像 3 + 泄漏检测 3 + 第 10 节无错误 1 条 PASS；中途一次 95/97 系 netcoffee 源端 8.2s 延迟，复跑全绿） |
 | 2026-12-02 17:08 | 单元/夹具 113 项（v3.3.0） | `npm run test:coverage` | 113/113；lines 99.19% / func 97.84% / branch 86.08% |
 | 2026-12-02 17:09 | lint / typecheck / build（v3.3.0） | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；index-DxNeFgWt.js 282.80 kB / gzip 104.95 kB |
