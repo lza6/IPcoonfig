@@ -603,3 +603,14 @@
 | 技能清单核验 | .agent/skills 9 件齐（8 种要求技能 + plan-doc-audit） |
 | 记忆体系 | 7 文件已更新（decisions D36-D38 / change-index / tested-scope / verified-scope / known-issues）；ICM store + memoir v3.4.0-release（superseded-by 链） |
 | Agent 管理 Agent | v3.3.0 聚焦 explorer 10 条全部处置（采纳 2 / 已覆盖 5 / 不采纳 3 有理由）→ 停止条件满足（无新增高价值项），无需新轮 |
+
+### 计划文档闭环审计（2026-12-02，终极提示词第十节）
+
+| 文档 | 类型 | 任务台账结论 | 处置 |
+|---|---|---|---|
+| `docs/archive/plans/20261201/`（界面重构计划指南+manifest） | 归档 | v2.0.0 已闭环 | 保留归档 |
+| `docs/archive/plans/20261202/`（v3 计划指南 / 下一步改进指南+manifest） | 归档 | v3.0.0-v3.4.0 逐批闭环 | 保留归档 |
+| `参考的结果计划指南.md`（根目录，用户未跟踪） | 用户参考材料 | 批次 1-4 卡片中 F0/F1/F2/F3/F5/F6/F7/F8 已闭环；批次 4 四要素：多源取号链（v3.3.0）/全局超时预算（v3.4.0）/源健康可见化（v3.4.0）已闭环，任务五态状态机按 D36 简化处置（三终态+pending 类型；纯前端单次查询无 job 队列语义） | 保留例外（用户材料，无删除授权；不得触碰） |
+| 其余 md（README/CHANGELOG/policy/台账/release-notes/skills/memory/第三方技能） | 门面/台账/技能 | 非待执行计划 | 不适用删除 |
+
+结论：零删除。无新增待执行计划文档。

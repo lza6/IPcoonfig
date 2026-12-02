@@ -1,3 +1,6 @@
+| 2026-12-02 22:0x | 压测（本地 preview，v3.4.0 产物） | `node .verify/load-probe.mjs` | index 2284.2 QPS / P95 12.12ms；bundle 560.5 QPS / P95 43.5ms；0 err（机器负载波动，量级同 v3.3.0 基线） |
+| 2026-12-02 22:0x | Lighthouse（本地 preview，v3.4.0 产物） | `npx lighthouse …` | Perf 87 / A11y 100 / SEO 100；CLS 0；LCP 3.6s（.verify/lighthouse-v3.4.0.json；Perf 无硬门禁） |
+| 2026-12-02 22:0x | 计划文档审计（终极提示词第十节） | 全量 md 扫描（find + rg） | 2 个归档目录完好（archive-manifest 在册）；`参考的结果计划指南.md` 保留例外（用户材料；批次 4 四项中三项已闭环、五态状态机按 D36 简化处置）；无新增待执行计划文档 → 零删除 |
 | 2026-12-02 21:0x | CI（5c9d313，v3.4.0） | `gh run watch 46883612531` | 5/5 success（Ubuntu e2e 107/107；首轮 46880713917 仅 3D 倾斜 flake 红，已加固） |
 | 2026-12-02 21:1x | Pages 部署（5c9d313） | `gh run view 46883580837` | success |
 | 2026-12-02 21:2x | 线上 11 项 | `node .verify/online-check.mjs` | 11/11（含源健康/足迹面板） |
