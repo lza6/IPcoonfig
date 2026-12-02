@@ -212,7 +212,9 @@ async function main() {
 
   // 注册信息（RDAP + RIPEstat）：主查询成功后异步加载，失败静默不影响主结果
   let registryOk = true
-  try { await waitFor(`!!document.querySelector('.registry-block')`, 'registry block', 90) } catch { registryOk = false }
+  // 注册信息链最坏 bootstrap(10s 超时) + RDAP(10s 超时)，国际网络劣化时整体 >27s；
+  // 45s 窗口把「慢」和「挂」分开，后者由第 10 节拦截降级契约锁定
+  try { await waitFor(`!!document.querySelector('.registry-block')`, 'registry block', 150) } catch { registryOk = false }
   assert('注册信息块加载成功（RDAP 实时查询）', registryOk)
   const registryText = await evalJs(`document.querySelector('.registry-block')?.textContent || ''`)
   assert('注册信息含 RIR 与网段', /ARIN/.test(registryText) && /8\.8\.8\./.test(registryText), registryText.slice(0, 120))
@@ -308,13 +310,20 @@ async function main() {
   await sleep(150)
   await settle()
   const tiltBefore = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
-  const tiltPos = await evalJs(`(() => {
+  const tiltRect = await evalJs(`(() => {
     const r = document.querySelector('.tilt-panel').getBoundingClientRect()
-    return { x: r.left + r.width * 0.82, y: r.top + r.height * 0.18 }
+    return { x: r.left, y: r.top, w: r.width, h: r.height }
   })()`)
-  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: tiltPos.x, y: tiltPos.y })
+  // 真实鼠标轨迹：每轮在不同位置重发 mouseMoved，消除一次性事件丢失或布局微移导致 pointermove 落空
   let tiltAfter = tiltBefore
   for (let i = 0; i < 12 && tiltAfter === tiltBefore; i++) {
+    const fx = 0.5 + (i % 3) * 0.16
+    const fy = 0.5 - (i % 3) * 0.16
+    await send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x: tiltRect.x + tiltRect.w * fx,
+      y: tiltRect.y + tiltRect.h * fy,
+    })
     await sleep(150)
     tiltAfter = await evalJs(`getComputedStyle(document.querySelector('.tilt-panel')).transform`)
   }

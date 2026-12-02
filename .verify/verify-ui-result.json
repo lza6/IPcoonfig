@@ -12,12 +12,12 @@
   {
     "name": "信息行数量 >= 3",
     "ok": true,
-    "detail": "rows=4"
+    "detail": "rows=5"
   },
   {
     "name": "安全表有真实数据行(标签单元格)",
     "ok": true,
-    "detail": "tags=12"
+    "detail": "tags=16"
   },
   {
     "name": "地图 marker 已渲染",
@@ -72,32 +72,32 @@
   {
     "name": "多源归属对照行与 netcoffee 源状态一致",
     "ok": true,
-    "detail": "nc=failed row="
+    "detail": "nc=ok row=多源归属antping（默认中国）：中国 / ip.net.coffee：United States"
   },
   {
     "name": "风险画像块渲染（分级或明确说明）",
     "ok": true,
-    "detail": "{\"grade\":\"\",\"label\":\"风险画像不可用（ip.net.coffee 未返回）\",\"score\":\"\",\"chips\":0}"
+    "detail": "{\"grade\":\"\",\"label\":\"公共基础服务（DNS/CDN 任播），不参与评级\",\"score\":\"信任分 63/100\",\"chips\":10}"
   },
   {
-    "name": "类型矩阵 0 项且明示不可用（源降级）",
+    "name": "类型矩阵固定 10 项 flag（源正常）",
     "ok": true,
-    "detail": "chips=0 label=风险画像不可用（ip.net.coffee 未返回）"
+    "detail": "chips=10"
   },
   {
     "name": "风险画像呈现信任分或明确不可用",
     "ok": true,
-    "detail": " | 风险画像不可用（ip.net.coffee 未返回）"
+    "detail": "信任分 63/100 | 公共基础服务（DNS/CDN 任播），不参与评级"
   },
   {
     "name": "源健康面板渲染（每源状态行 ≥ 2）",
     "ok": true,
-    "detail": "[{\"id\":\"antping\",\"status\":\"ok\",\"ms\":\"2610 ms\"},{\"id\":\"ip.net.coffee\",\"status\":\"failed\",\"ms\":\"10003 ms\"},{\"id\":\"ipwho.is\",\"status\":\"skipped\",\"ms\":\"\"},{\"id\":\"ip-api\",\"status\":\"skipped\",\"ms\":\"\"},{\"id\":\"qqwry\",\"status\":\"skipped\",\"ms\":\"\"}]"
+    "detail": "[{\"id\":\"antping\",\"status\":\"ok\",\"ms\":\"2589 ms\"},{\"id\":\"ip.net.coffee\",\"status\":\"ok\",\"ms\":\"6614 ms\"},{\"id\":\"ipwho.is\",\"status\":\"skipped\",\"ms\":\"\"},{\"id\":\"ip-api\",\"status\":\"skipped\",\"ms\":\"\"},{\"id\":\"qqwry\",\"status\":\"skipped\",\"ms\":\"\"}]"
   },
   {
     "name": "antping 主源状态 ok 且带耗时",
     "ok": true,
-    "detail": "{\"id\":\"antping\",\"status\":\"ok\",\"ms\":\"2610 ms\"}"
+    "detail": "{\"id\":\"antping\",\"status\":\"ok\",\"ms\":\"2589 ms\"}"
   },
   {
     "name": "导出报告按钮存在",
@@ -167,7 +167,7 @@
   {
     "name": "面板 3D 倾斜生效（真实鼠标移动）",
     "ok": true,
-    "detail": "matrix3d(0.999934, 0.000132399, -0.0115057, 9.58809e-06, 0, 0.999934, "
+    "detail": "matrix3d(0.999981, 3.89224e-05, -0.00623866, 5.19888e-06, 0, 0.999981,"
   },
   {
     "name": "sitemap.xml 可访问",
@@ -187,7 +187,7 @@
   {
     "name": "OSM 瓦片已加载",
     "ok": true,
-    "detail": "tiles=12"
+    "detail": "tiles=13"
   },
   {
     "name": "切换底图后 marker 仍在",
@@ -377,7 +377,7 @@
   {
     "name": "对比度[亮色] 风险徽章 ≥ 4.5",
     "ok": true,
-    "detail": "ratio=6 fg=rgb(22, 101, 52)"
+    "detail": "ratio=4.71 fg=rgb(95, 102, 93)"
   },
   {
     "name": "对比度[亮色] 页脚 ≥ 4.5",
@@ -437,7 +437,7 @@
   {
     "name": "对比度[暗色] 风险徽章 ≥ 4.5",
     "ok": true,
-    "detail": "ratio=7.07 fg=rgb(87, 204, 138)"
+    "detail": "ratio=4.82 fg=rgb(130, 146, 138)"
   },
   {
     "name": "对比度[暗色] 页脚 ≥ 4.5",
