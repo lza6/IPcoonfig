@@ -254,3 +254,11 @@
 | src/style.css | source-health / history-map / visit-marker 样式 |
 | .verify/verify-ui.mjs | +10 断言（源健康 5 / 我的 IP 1 / 足迹清空 1 / netcoffee 降级契约 3）→ 107 |
 | .verify/online-check.mjs | +2 断言（源健康 / 足迹面板）→ 11 |
+
+### v3.4.0 收尾（2026-12-02）：计划文档归档
+
+| 路径 | 变更 |
+|---|---|
+| `参考的结果计划指南.md`（根目录，原未跟踪） | 逐项复核 25 项全部闭环或决策处置（未闭环 0）后，用户授权删除；归档副本至 `docs/archive/plans/20261202/参考的结果计划指南.md`（SHA-256 1ABD8453…），manifest 在册 |
+| docs/archive/plans/20261202/archive-manifest.md | 归档清单/台账/保留项/删除清单/后续变更五处同步 |
+| workflow_status.md | 计划文档闭环审计段更新（删除记录） |
