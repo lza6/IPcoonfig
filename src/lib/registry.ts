@@ -1,4 +1,5 @@
 import type { RegistryInfo } from "./types";
+import { TIMEOUTS } from "./sources";
 
 /**
  * RDAP 注册信息 + RIPEstat BGP 起源（纯前端增强查询）。
@@ -76,7 +77,7 @@ function loadBootstrap(v6: boolean): Promise<BootstrapService[]> {
   if (cached) return cached;
   const task = (async () => {
     const res = await fetch(v6 ? BOOTSTRAP6 : BOOTSTRAP4, {
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(TIMEOUTS.primary),
     });
     if (!res.ok) throw new Error(`bootstrap HTTP ${res.status}`);
     const body = (await res.json()) as { services?: unknown[][] };
@@ -160,7 +161,7 @@ interface RdapBody {
 async function fetchRdap(base: string, ip: string): Promise<RdapBody> {
   const res = await fetch(`${base}ip/${encodeURIComponent(ip)}`, {
     headers: { Accept: "application/rdap+json, application/json" },
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(TIMEOUTS.primary),
   });
   if (!res.ok) throw new Error(`RDAP HTTP ${res.status}`);
   return (await res.json()) as RdapBody;
@@ -171,7 +172,7 @@ async function fetchOriginAsns(
 ): Promise<{ asn: number; holder: string }[]> {
   const res = await fetch(
     `https://stat.ripe.net/data/prefix-overview/data.json?resource=${encodeURIComponent(ip)}&sourceapp=ipcoonfig`,
-    { signal: AbortSignal.timeout(10_000) },
+    { signal: AbortSignal.timeout(TIMEOUTS.primary) },
   );
   if (!res.ok) throw new Error(`RIPEstat HTTP ${res.status}`);
   const body = (await res.json()) as {

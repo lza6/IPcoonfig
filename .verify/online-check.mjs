@@ -94,6 +94,10 @@ async function main() {
     assert('线上亮色主题生效', accent === '#c2410c', accent)
     const riskPanel = await evalJs(`!!document.querySelector('.risk-block [data-risk-label]')`)
     assert('线上风险画像分区渲染', riskPanel)
+    const sourceHealth = await evalJs(`!!document.querySelector('[data-source-health] .source-row[data-source-id]')`)
+    assert('线上源健康面板渲染（每源状态行）', sourceHealth)
+    const historyMap = await evalJs(`!!document.querySelector('[data-history-map]')`)
+    assert('线上查询足迹面板存在', historyMap)
   }
   await sleep(1200)
   const shot1 = await send('Page.captureScreenshot', { format: 'png' })

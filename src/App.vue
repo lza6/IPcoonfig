@@ -24,6 +24,12 @@ import LeakTest from "./components/LeakTest.vue";
 import { queryIp, reverseGeocode } from "./lib/ipQuery";
 import { getMyIp } from "./lib/myIp";
 import { queryRegistry } from "./lib/registry";
+import {
+  clearVisits,
+  readVisits,
+  recordVisit,
+  type VisitRecord,
+} from "./lib/visits";
 import type { IpInfo, RegistryInfo } from "./lib/types";
 
 /** Leaflet 与地图组件按需加载，避免阻塞首屏（SEO/Core Web Vitals） */
@@ -56,6 +62,10 @@ const MapView = defineAsyncComponent({
   timeout: 10000,
 });
 
+const HistoryMap = defineAsyncComponent(
+  () => import("./components/HistoryMap.vue"),
+);
+
 const loading = ref(false);
 const error = ref("");
 const info = ref<IpInfo | null>(null);
@@ -65,6 +75,10 @@ const searchBar = ref<InstanceType<typeof SearchBar> | null>(null);
 const lastTarget = ref("");
 const showBatch = ref(false);
 const reduced = useReducedMotion();
+/** 查询足迹（本机）：每次成功查询记录一条摘要，供足迹地图与导出 */
+const visits = ref<VisitRecord[]>(readVisits());
+/** 「我的 IP」入口的来源与共识状态（普通查询时清空） */
+const myIpInfo = ref<{ source: string; verified: boolean } | null>(null);
 
 type ThemeMode = "auto" | "light" | "dark";
 const THEME_KEY = "ipcoonfig:theme";
@@ -125,6 +139,7 @@ function enter(delay = 0) {
 
 async function doSearch(target: string) {
   if (loading.value) return;
+  myIpInfo.value = null;
   loading.value = true;
   try {
     await runQuery(target);
@@ -144,6 +159,14 @@ async function runQuery(target: string) {
   try {
     const result = await queryIp(target);
     info.value = result;
+    visits.value = recordVisit({
+      ip: result.ip,
+      country: result.country,
+      code: result.countryCode?.toUpperCase(),
+      lat: result.lat,
+      lng: result.lng,
+      ts: Date.now(),
+    });
     // 查询成功后才改写 URL，失败不留下指向无效目标的深链
     syncUrl(target);
     searchBar.value?.addHistory(target);
@@ -169,14 +192,27 @@ async function queryMyIp() {
   loading.value = true;
   error.value = "";
   try {
-    const { ip } = await getMyIp();
-    searchBar.value?.setTarget(ip);
-    await runQuery(ip);
+    const res = await getMyIp();
+    myIpInfo.value = { source: res.source, verified: res.verified };
+    searchBar.value?.setTarget(res.ip);
+    await runQuery(res.ip);
   } catch (e) {
     error.value = (e as Error).message || "无法获取本机 IP";
   } finally {
     loading.value = false;
   }
+}
+
+/** SearchBar 自带按钮清空历史时，同步清空足迹记录 */
+function onHistoryCleared() {
+  visits.value = [];
+  clearVisits();
+}
+
+/** 足迹面板的「清空」：同时清掉历史 chips 与足迹记录 */
+function clearAllHistory() {
+  searchBar.value?.clearHistory();
+  onHistoryCleared();
 }
 
 function retry() {
@@ -252,6 +288,7 @@ onBeforeUnmount(() => {
           @search="doSearch"
           @myip="queryMyIp"
           @batch="showBatch = !showBatch"
+          @cleared="onHistoryCleared"
         />
 
         <BatchPanel v-if="showBatch" @close="showBatch = false" />
@@ -312,6 +349,7 @@ onBeforeUnmount(() => {
             :info="info"
             :street-address="streetAddress"
             :registry="registry"
+            :my-ip="myIpInfo"
           />
 
           <m.div v-else key="empty" class="panel" v-bind="enter(0.08)">
@@ -346,6 +384,8 @@ onBeforeUnmount(() => {
           />
         </div>
 
+        <HistoryMap :visits="visits" @clear="clearAllHistory" />
+
         <LeakTest />
 
         <FaqSection />
@@ -378,8 +418,9 @@ onBeforeUnmount(() => {
           >IP 定位为区县级精度，不代表设备真实位置 · 无后端；查询目标会发送至
           antping / ip.net.coffee / ipwho.is / 注册信息（RDAP / RIPEstat）/
           OpenStreetMap，离线库在本机浏览器内查询；「我的
-          IP」仅确认本机出口不发送查询目标， 泄漏检测仅向 STUN 服务器（Google /
-          Cloudflare）发送 UDP 探测，查询历史与匿名令牌仅保存在本机浏览器</span
+          IP」仅确认本机出口不发送查询目标， 泄漏检测会向 STUN 服务器（Google /
+          Cloudflare）发送 UDP 探测、并向「我的
+          IP」源请求本机出口用于对比，查询历史、足迹与匿名令牌仅保存在本机浏览器</span
         >
       </footer>
     </MotionConfig>

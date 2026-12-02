@@ -1,5 +1,6 @@
 import type { IpInfo, IpSource, SecurityEntry } from "./types";
 import { loadQqwry } from "./qqwry";
+import { TIMEOUTS, type SourceTrace } from "./sources";
 
 const ANTPING = "https://antping.com/geek/network-tools-service";
 const NETCOFFEE = "https://ip.net.coffee/api/ipv2/lookup";
@@ -60,7 +61,7 @@ async function getAntpingToken(force = false): Promise<string> {
     tokenInflight = (async () => {
       const res = await fetch(`${ANTPING}/auth/publicKey`, {
         headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(TIMEOUTS.primary),
       });
       if (!res.ok) throw new Error(`token 签发失败 HTTP ${res.status}`);
       const body = await res.json();
@@ -85,7 +86,7 @@ async function fetchAntping(target: string): Promise<IpInfo> {
           "M-Token": token,
           "app-id": "2",
         },
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(TIMEOUTS.primary),
       },
     );
     if (!res.ok) throw new Error(`antping HTTP ${res.status}`);
@@ -139,7 +140,7 @@ function toNum(v: unknown): number | undefined {
 async function fetchIpwho(target: string): Promise<IpInfo> {
   const res = await fetch(
     `https://ipwho.is/${encodeURIComponent(target)}?lang=zh-CN`,
-    { signal: AbortSignal.timeout(10_000) },
+    { signal: AbortSignal.timeout(TIMEOUTS.fallback) },
   );
   if (!res.ok) throw new Error(`ipwho.is HTTP ${res.status}`);
   const body = await res.json();
@@ -180,7 +181,7 @@ async function fetchIpApiCom(target: string): Promise<IpInfo> {
     throw new Error("https 环境无法直连 ip-api.com");
   const res = await fetch(
     `http://ip-api.com/json/${encodeURIComponent(target)}?lang=zh-CN&fields=status,message,country,regionName,city,district,lat,lon,isp,org,as,asname,proxy,hosting,mobile,query`,
-    { signal: AbortSignal.timeout(10_000) },
+    { signal: AbortSignal.timeout(TIMEOUTS.fallback) },
   );
   const body = await res.json();
   if (body?.status !== "success")
@@ -259,7 +260,7 @@ async function fetchNetcoffee(target: string): Promise<IpInfo> {
   if (!isIpLiteral(target)) throw new Error("ip.net.coffee 仅接受 IP 字面量");
   const res = await fetch(`${NETCOFFEE}/${encodeURIComponent(target)}`, {
     headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(TIMEOUTS.primary),
   });
   if (!res.ok) throw new Error(`ip.net.coffee HTTP ${res.status}`);
   const d = (await res.json()) as NetcoffeeData;
@@ -391,13 +392,60 @@ async function fetchQqwryLocal(target: string): Promise<IpInfo> {
   };
 }
 
+/** 追踪单源调用：记录状态与耗时，错误原样抛出 */
+async function track<T>(tr: SourceTrace, fn: () => Promise<T>): Promise<T> {
+  const t0 = performance.now();
+  try {
+    const v = await fn();
+    tr.status = "ok";
+    tr.ms = Math.round(performance.now() - t0);
+    return v;
+  } catch (e) {
+    tr.status = "failed";
+    tr.ms = Math.round(performance.now() - t0);
+    tr.detail = (e as Error)?.message || String(e);
+    throw e;
+  }
+}
+
 /** 主查询：antping 与 ip.net.coffee 并行，失败自动兜底 ipwho.is / ip-api.com，最后回落本地纯真离线库 */
 export async function queryIp(target: string): Promise<IpInfo> {
-  const [primary, netcoffee] = await Promise.allSettled([
-    fetchAntping(target),
-    fetchNetcoffee(target),
-  ]);
+  const traces: SourceTrace[] = [
+    { id: "antping", label: "antping", role: "主源", status: "pending" },
+    {
+      id: "ip.net.coffee",
+      label: "ip.net.coffee",
+      role: "主源",
+      status: "pending",
+    },
+    {
+      id: "ipwho.is",
+      label: "ipwho.is",
+      role: "兜底",
+      status: "skipped",
+      detail: "主源可用，未尝试",
+    },
+    {
+      id: "ip-api",
+      label: "ip-api",
+      role: "兜底",
+      status: "skipped",
+      detail: "主源可用，未尝试",
+    },
+    {
+      id: "qqwry",
+      label: "纯真离线库",
+      role: "离线库",
+      status: "skipped",
+      detail: "在线源可用，未尝试",
+    },
+  ];
+  const tr = (id: string) => traces.find((t) => t.id === id)!;
   const errors: string[] = [];
+  const [primary, netcoffee] = await Promise.allSettled([
+    track(tr("antping"), () => fetchAntping(target)),
+    track(tr("ip.net.coffee"), () => fetchNetcoffee(target)),
+  ]);
   if (primary.status === "rejected")
     errors.push(
       `antping: ${(primary.reason as Error)?.message || String(primary.reason)}`,
@@ -416,23 +464,40 @@ export async function queryIp(target: string): Promise<IpInfo> {
       primary.value.ip !== target &&
       isIpLiteral(primary.value.ip)
     ) {
-      nc = await fetchNetcoffee(primary.value.ip).catch(() => null);
+      try {
+        nc = await track(tr("ip.net.coffee"), () =>
+          fetchNetcoffee(primary.value.ip),
+        );
+        tr("ip.net.coffee").detail = "域名查询：按 antping 解析出的 IP 补查";
+      } catch {
+        /* 补查失败保持 failed，不影响主结果 */
+      }
     }
-    return mergePrimary(primary.value, nc);
+    return { ...mergePrimary(primary.value, nc), traces };
   }
   if (netcoffee.status === "fulfilled")
     return {
       ...netcoffee.value,
+      traces,
       notes: [
         ...netcoffee.value.notes,
         `antping 主源不可用，使用 ip.net.coffee（${errors[0]}）`,
       ],
     };
 
-  const results = await Promise.allSettled([
-    fetchIpwho(target),
-    fetchIpApiCom(target),
-  ]);
+  // 兜底链：ip-api 免费版仅 http 页面可用
+  const canIpApi =
+    typeof location === "undefined" || location.protocol === "http:";
+  const fallbackTraces: SourceTrace[] = [tr("ipwho.is")];
+  if (canIpApi) fallbackTraces.push(tr("ip-api"));
+  else tr("ip-api").detail = "免费版仅 http 页面可用，已在 https 下跳过";
+  const results = await Promise.allSettled(
+    fallbackTraces.map((t) =>
+      track(t, () =>
+        t.id === "ip-api" ? fetchIpApiCom(target) : fetchIpwho(target),
+      ),
+    ),
+  );
   const ok = results
     .filter(
       (r): r is PromiseFulfilledResult<IpInfo> => r.status === "fulfilled",
@@ -462,10 +527,12 @@ export async function queryIp(target: string): Promise<IpInfo> {
       merged.lat ??= second.lat;
       merged.lng ??= second.lng;
     }
-    return merged;
+    return { ...merged, traces };
   }
-  const local = await fetchQqwryLocal(target).catch(() => null);
-  if (local) return local;
+  const local = await track(tr("qqwry"), () => fetchQqwryLocal(target)).catch(
+    () => null,
+  );
+  if (local) return { ...local, traces };
   throw new Error(`全部数据源查询失败（${errors.join("；")}）`);
 }
 
@@ -487,7 +554,7 @@ export async function reverseGeocode(
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&accept-language=zh-CN`,
-        { signal: AbortSignal.timeout(10_000) },
+        { signal: AbortSignal.timeout(TIMEOUTS.primary) },
       );
       if (!res.ok) return null;
       const body = await res.json();

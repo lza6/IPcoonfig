@@ -14,7 +14,7 @@
 | 离线库 → 数据层 | lib/ipQuery（fetchQqwryLocal） | lib/qqwry + public/qqwry.dat | 同源 27.5MB fetch、懒加载单飞；二分 + endIP 校验 + GBK 解码；仅 IPv4；命中附来源标注 | 2026-12-02 | locked | 真实 Chrome CDP 验证 5 IP 全对 + vitest qqwry.test 7 项 |
 | 注册信息 | App.vue runQuery → lib/registry.queryRegistry | IANA bootstrap / RIR RDAP / RIPEstat | bootstrap 进程内缓存 + 最长前缀匹配；RDAP（RFC 9083）与 RIPEstat 并行；全失败返回 null 静默；seq 守卫防旧结果覆盖 | 2026-12-02 | locked | E2E 97/97（注册信息块 + ARIN 内容 + 源不可达降级静默 + 无错误提示）+ registry.test 15 项 |
 | 风险画像 | lib/ipQuery.fetchNetcoffee → lib/risk.gradeRisk → ResultPanel | ip.net.coffee ipv2 响应 → IpRiskProfile → 分级 | risk 完全来自 netcoffee（antping 无此数据）；纯函数分级只降不升；公共基础服务不评级；源缺失 = 不可用不凑分 | 2026-12-02 | locked | risk.test 14 项 + ipQuery.test（risk 映射断言）+ E2E 3 条（分级/10 flag 矩阵/信任分） |
-| 我的 IP 源链 | App.queryMyIp → lib/myIp.getMyIp | antping / ipify / ipapi.is / ipwho.is / ipapi.co | 源表驱动；IP 字面量校验；双源交叉验证；单源失败不中止；12s 预算 / 5s 单源超时 | 2026-12-02 | locked | myIp.test 11 项（注入源表 + 真实 URL 映射）+ E2E「我的 IP 新值比对」 |
+| 我的 IP 源链 | App.queryMyIp → lib/myIp.getMyIp | antping / ipify / ipapi.is / ipwho.is / ipapi.co | 源表驱动；IP 字面量校验；双源交叉验证；单源失败不中止；12s 总预算在请求内生效 / 5s 单源超时；每源状态与耗时回传 | 2026-12-02 | locked | myIp.test 15 项（注入源表 + 真实 URL 映射 + 预算截断 + traces）+ E2E「我的 IP 新值比对/来源行」 |
 | 泄漏检测 | LeakTest.vue → lib/webrtc.detectWebRtcLeak | Google / Cloudflare STUN（UDP） | 双 STUN 并行；srflx/prflx 取出口、host 识别 mDNS；结算即 close()；点击触发不自动运行；无结果=无法判断，DNS 泄漏明示不可用 | 2026-12-02 | locked | webrtc.test 13 项（Fake RTC 驱动）+ E2E 3 条（结算/DNS 标注/无错误） |
 | 仓库 → CDN | GitHub Actions | GitHub Pages | base=/IPcoonfig/ 子路径；push main 自动构建部署 | 2026-12-01 | locked | gh run success ×6；online-check 资产 200 |
 
@@ -138,11 +138,11 @@
 |---|---|---|
 | E2E | 97/97 | `.verify/verify-ui-result.json`；v3.3.0 本地 preview 97/97（风险画像 3 条 + 泄漏检测 3 条 + 第 10 节无错误提示 1 条 PASS）；v3.2.1 基线 90/90 |
 | SEO 构建产物 | 16/16 | `.verify/seo-check-result.json` |
-| 单元/夹具测试 | 113/113（v3.3.0：+risk 14、+myIp 11、+webrtc 13、+registry S3 分支 1、+ipQuery netcoffee risk/ipwho 新字段/ip-api 分支） | `npm run test:coverage` |
-| 覆盖率 | lines 99.19% / functions 97.84% / branches 86.08% | v8 coverage |
-| 构建体积 | 初始 JS gzip 104.89 kB（+4 kB：risk/myIp/webrtc/LeakTest）；CSS 14.59 kB；MapView 45.77 kB | `npm run build` |
-| Lighthouse | Performance 90 / Accessibility 100 / SEO 100；CLS 0；LCP 3.25s | 本地 preview |
-| 压测 | index 1487.5 QPS / P95 21.38ms；bundle 524.1 QPS / P95 44.33ms；0 err | 20 并发 ×8s |
+| 单元/夹具测试 | 129/129（v3.4.0：+visits 7、+report 3、+myIp 2、+webrtc 2、+ipQuery traces 2；v3.3.0 基线 113：+risk 14、+myIp 13、+webrtc 13、+registry 1、+ipQuery 新字段） | `npm run test:coverage` |
+| 覆盖率 | lines 98.08% / functions 96.72% / branches 83.93% | v8 coverage |
+| 构建体积 | 初始 JS gzip 108.08 kB（+3.1 kB：sources/visits/report/traces）；CSS 14.83 kB；HistoryMap chunk 2.03 kB；leaflet 共享 chunk 43.35 kB（异步）；体积随 Node/zlib 版本微差 | `npm run build` |
+| Lighthouse | Performance 89 / Accessibility 100 / SEO 100；CLS 0；LCP 3.3s（v3.3.0 实测；Perf 无硬门禁） | 本地 preview |
+| 压测 | index 2753.8 QPS / P95 9.57ms；bundle 643 QPS / P95 37.13ms；0 err（v3.3.0 实测；仅相对参考） | 20 并发 ×8s |
 | IPv6 | `2400:3200::1` → antping，浙江/杭州/阿里云 AS45102 | headless DOM 实测 |
 | 域名 | `example.com` → 172.66.147.243，Cloudflare ASN13335 | headless DOM 实测 |
 

@@ -13,6 +13,8 @@ const emit = defineEmits<{
   search: [target: string];
   myip: [];
   batch: [];
+  /** 历史被清空（用于同步清空足迹记录） */
+  cleared: [];
 }>();
 
 const HISTORY_KEY = "ipcoonfig:history";
@@ -106,6 +108,7 @@ function clearHistory() {
   } catch {
     /* 存储不可用时仅清内存状态 */
   }
+  emit("cleared");
 }
 
 function useHistory(value: string) {
@@ -120,6 +123,7 @@ function clearInput() {
 
 defineExpose({
   addHistory,
+  clearHistory,
   setTarget: (v: string) => {
     target.value = v;
     inputError.value = "";

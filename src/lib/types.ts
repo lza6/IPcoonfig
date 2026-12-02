@@ -1,6 +1,8 @@
 export type DataSource =
   "antping" | "ip.net.coffee" | "ipwho.is" | "ip-api" | "qqwry";
 
+import type { SourceTrace } from "./sources";
+
 export interface SecurityEntry {
   source: string;
   isProxy?: boolean | null;
@@ -77,6 +79,8 @@ export interface IpInfo {
   security: SecurityEntry[];
   /** 降级、兜底或精度说明 */
   notes: string[];
+  /** 本次查询各数据源的健康追踪（状态 / 耗时 / 原因） */
+  traces?: SourceTrace[];
 }
 
 /** RDAP 注册信息 + RIPEstat BGP 起源（独立增强查询，失败时整体为 null） */

@@ -2,15 +2,19 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { m, useReducedMotion, useSpring } from "motion-v";
 import type { MotionValue } from "motion-v";
-import type { IpInfo, IpRiskProfile, RegistryInfo } from "../lib/types";
+import type { IpInfo, RegistryInfo } from "../lib/types";
 import { diverseSources } from "../lib/ipQuery";
-import { gradeRisk } from "../lib/risk";
+import { FLAG_LABELS, gradeRisk } from "../lib/risk";
+import { SOURCE_STATUS_TEXT } from "../lib/sources";
+import { buildReport } from "../lib/report";
 import SecurityTable from "./SecurityTable.vue";
 
 const props = defineProps<{
   info: IpInfo;
   streetAddress: string | null;
   registry: RegistryInfo | null;
+  /** 「我的 IP」入口的来源与共识状态 */
+  myIp?: { source: string; verified: boolean } | null;
 }>();
 
 const reduced = useReducedMotion();
@@ -103,23 +107,7 @@ const riskVerdict = computed(() => gradeRisk(props.info.risk));
 const flagMatrix = computed(() => {
   const f = props.info.risk?.flags;
   if (!f) return [];
-  const entries: {
-    key: keyof IpRiskProfile["flags"];
-    label: string;
-    tone: string;
-  }[] = [
-    { key: "datacenter", label: "机房", tone: "warn" },
-    { key: "residential", label: "住宅", tone: "info" },
-    { key: "mobile", label: "移动网络", tone: "info" },
-    { key: "vpn", label: "VPN", tone: "warn" },
-    { key: "proxy", label: "代理", tone: "warn" },
-    { key: "tor", label: "Tor", tone: "bad" },
-    { key: "crawler", label: "爬虫", tone: "warn" },
-    { key: "abuser", label: "滥用记录", tone: "bad" },
-    { key: "bogon", label: "保留地址", tone: "bad" },
-    { key: "publicService", label: "公共基础服务", tone: "info" },
-  ];
-  return entries.map((e) => ({ ...e, hit: f[e.key] === true }));
+  return FLAG_LABELS.map((e) => ({ ...e, hit: f[e.key] === true }));
 });
 
 const sourceLabel = computed(() => {
@@ -205,6 +193,22 @@ function copyAll() {
   ].filter(Boolean);
   copy(lines.join("\n"), "all");
 }
+
+/** 导出当前查询的完整 Markdown 报告（源健康 / 风险画像 / 注册信息 / 安全表） */
+function exportReport() {
+  const md = buildReport(props.info, {
+    registry: props.registry,
+    streetAddress: props.streetAddress,
+    myIp: props.myIp ?? null,
+  });
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ipcoonfig-report-${props.info.ip.replace(/[^\w.-]+/g, "_")}.md`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 </script>
 
 <template>
@@ -241,6 +245,14 @@ function copyAll() {
         </div>
       </div>
       <span class="source-chip">数据来源：{{ sourceLabel }}</span>
+      <button
+        class="copy-btn"
+        type="button"
+        data-export-report
+        @click="exportReport"
+      >
+        导出报告
+      </button>
       <button
         v-if="canShare"
         class="copy-btn share-btn"
@@ -432,6 +444,49 @@ function copyAll() {
       <div class="notes">
         <div v-for="(n, idx) in info.notes" :key="idx" class="note">
           {{ n }}
+        </div>
+      </div>
+
+      <div
+        v-if="info.traces?.length || myIp"
+        class="source-health"
+        data-source-health
+      >
+        <div class="security-head">
+          <span class="eyebrow">Source Health</span>
+          <span class="source-chip">每源状态与耗时</span>
+        </div>
+        <div class="source-rows">
+          <div v-if="myIp" class="source-row" data-myip-trace>
+            <span class="source-name"
+              >我的 IP<span class="source-role">来源</span></span
+            >
+            <span
+              class="source-badge"
+              :class="myIp.verified ? 'source-ok' : 'source-skipped'"
+              >{{ myIp.verified ? "已交叉验证" : "单源未验证" }}</span
+            >
+            <span class="source-ms mono"></span>
+            <span class="source-detail">出口经 {{ myIp.source }} 确认</span>
+          </div>
+          <div
+            v-for="t in info.traces ?? []"
+            :key="t.id"
+            class="source-row"
+            :data-source-id="t.id"
+            :data-source-status="t.status"
+          >
+            <span class="source-name"
+              >{{ t.label }}<span class="source-role">{{ t.role }}</span></span
+            >
+            <span class="source-badge" :class="`source-${t.status}`">{{
+              SOURCE_STATUS_TEXT[t.status]
+            }}</span>
+            <span class="source-ms mono">{{
+              t.ms !== undefined ? `${t.ms} ms` : ""
+            }}</span>
+            <span class="source-detail">{{ t.detail }}</span>
+          </div>
         </div>
       </div>
 

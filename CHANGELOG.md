@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.4.0] - 2026-12-02
+
+### 新功能（参考计划差距项 F6/F7/F8 + explorer 采纳项）
+
+- **源健康面板（F6）**：主查询每源记录状态（正常 / 失败 / 跳过）、实际耗时与失败原因，`IpInfo.traces` 随结果返回，ResultPanel 新增「Source Health」区块按主源 / 兜底 / 离线库分角色展示——降级从「一条 notes 文本」升级为逐源可见；netcoffee 被拦截时风险画像明示不可用的渲染路径由 E2E 降级契约锁定（Network.setBlockedURLs）
+- **「我的 IP」健康可见化（F7）**：`getMyIp` 返回每源尝试记录（traces，含失败原因与分歧说明），「我的 IP」查询在结果面板显示来源与共识状态（已交叉验证 / 单源未验证）
+- **超时梯度统一定义（F7）**：新增 `lib/sources.ts` 的 `TIMEOUTS`（主源与信息增强 10s / 兜底 8s / 探针 5s / 离线库 120s），替换 ipQuery 5 处、registry 3 处、myIp、qqwry、webrtc 的散落字面量；兜底源改用 8s（主源已等待 10s，兜底不再拖满）
+- **查询足迹地图（F8）**：每次成功查询记录 `{ip, country, code, lat, lng, ts}` 到本机 localStorage（上限 20 条、同 IP 去重移前），新增 `lib/visits.ts` + `HistoryMap.vue`（异步 chunk）——按国家/地区聚合到 Leaflet 世界地图，圆点大小 = 查询次数，tooltip 列出 IP；支持导出 CSV（BOM + 全引号）与一键清空（与历史 chips 同步清空）
+- **报告导出（F8）**：新增 `lib/report.ts` 的 `buildReport`——结果面板一键导出当前查询的完整 Markdown 报告（归属 / 网络 / 风险画像 / 注册信息 / 源健康 / 安全表 / 备注）；分享链接需后端，不在本轮范围
+- **WebRTC 出口一致性语义修正（explorer #1）**：`consistent` 不再把「单探测成功」判为一致（无法交叉验证返回 null），v4/v6 双栈回显按地址族分组比较（不再误报不一致）；LeakTest 结论与页面出口对比时只比较同地址族，跨族如实说明「地址族不同未直接对比」（此前双栈网络会误报「WebRTC 出口与页面出口不一致」）
+- **myIp 总预算在请求内生效（explorer #8）**：此前 12s 预算只在源与源之间检查，单源慢可突破总预算（最坏 5 源 × 5s）；现每源超时取 `min(5s, 剩余预算)`，剩余耗尽即停，并有「3 个悬挂源不突破预算」单测锁定
+
+### 修复（v3.3.0 独立审查 Required）
+
+- **R1 隐私文案与行为一致**：泄漏检测实际会调用「我的 IP」源发 HTTP 请求，原文案「不请求第三方 HTTP 接口」不实——LeakTest / App 页脚 / README 统一改为「向 STUN 服务器发送 UDP 探测、并向『我的 IP』源请求本机出口用于对比，不发送查询目标」
+- **R2 webrtc 三路 close 被测试锁定**：超时 / 隐私扩展桩 / offer 失败路径补连接关闭断言；变异「只在 srflx 分支 close」由 3 条断言杀死
+- **R3-R5 台账修正**：myIp.test 项数 11→13（v3.3.0 实际值）、online-check 7/7→9/9（evidence 与 release notes）、test_ledger 的 Lighthouse / 压测行同步 v3.3.0 实测
+
+### 测试
+
+- 单测 113→129：`visits.test.ts` 7 项（去重/上限/损坏容错/CSV）、`report.test.ts` 3 项（全段落/缺画像不凑分/无注册段）、`myIp.test.ts` +2（预算为 0 不发请求、悬挂源不突破总预算）、`webrtc.test.ts` +2（单探测 null、双栈 v4/v6 一致）、`ipQuery.test.ts` +2（源健康 traces 成功/降级路径）
+- E2E 97→107：源健康面板 5 条（面板渲染 / antping ok + 耗时 / 导出按钮 / 足迹面板 / 足迹写入存储）、「我的 IP」来源行 1 条、清空历史同步清空足迹 1 条、10b netcoffee 拦截降级契约 3 条（画像不可用 + 矩阵 0 项 / 失败可见 / 无错误提示）
+- 覆盖率 lines 98.08% / functions 96.72% / branches 83.93%（阈值 90/90/80 不变）；变异验证：finish 三路 close、consistent 语义、预算截断分别被 3/2/1 条断言杀死
+
 ## [3.3.0] - 2026-12-02
 
 ### 新功能（参考计划差距项 F0/F2/F3/F4/F5）
@@ -12,7 +36,7 @@
 
 ### 测试
 
-- 单测 74→113：`risk.test.ts` 14 项（S 判定 / 分档边界 / 各封顶项 / 公共基础服务 / 缺分不可用）、`myIp.test.ts` 11 项（共识确认 / 单源失败不中止 / 非法 IP 拒收 / 冲突返回首候选 / 预算 / 源表顺序 / 真实 URL 映射）、`webrtc.test.ts` 13 项（候选解析 + 注入 Fake RTC 驱动探针：一致/不一致/超时/构造抛错/桩缺 API/offer 失败，断言连接全部关闭）、ipQuery 新增 risk 映射与 ipwho 新字段断言
+- 单测 74→113：`risk.test.ts` 14 项（S 判定 / 分档边界 / 各封顶项 / 公共基础服务 / 缺分不可用）、`myIp.test.ts` 13 项（共识确认 / 单源失败不中止 / 非法 IP 拒收 / 冲突返回首候选 / 预算 / 源表顺序 / 真实 URL 映射）、`webrtc.test.ts` 13 项（候选解析 + 注入 Fake RTC 驱动探针：一致/不一致/超时/构造抛错/桩缺 API/offer 失败，断言连接全部关闭）、ipQuery 新增 risk 映射与 ipwho 新字段断言
 - E2E 90→97：风险画像块 + 10 项 flag 矩阵 + 信任分/不可用呈现 3 条；第 10 节改用同 IP（8.8.8.8）正对照 + 有界负向轮询 + 「失败静默不弹错误」1 条；泄漏检测结算 + DNS 不可用标注 + 不弹错误 3 条；底图切换坐标测量前滚入视口（面板增高后旧坐标点击落空）
 - 覆盖率 lines 99.19% / functions 97.84% / branches 86.08%（阈值 90/90/80 不变）
 

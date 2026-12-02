@@ -1,14 +1,14 @@
 # verified-scope.md — 已验证范围（附命令与结果）
 
-> 时间戳：2026-12-02（v3.3.0 发布后）。重复验证前先读此文件；代码变更后相关行失效需重跑。
+> 时间戳：2026-12-02（v3.4.0 发布轮）。重复验证前先读此文件；代码变更后相关行失效需重跑。
 
 | 验证项 | 命令 | 结果 |
 |---|---|---|
 | Lint / 格式 | `npm run lint` | 绿（ESLint + Prettier） |
 | 类型检查 | `npm run typecheck` | 绿（vue-tsc -b） |
-| 单元/夹具 | `npm run test:coverage` | 113/113；lines 99.19% / functions 97.84% / branches 86.08%（阈值 90/90/80） |
-| 构建 | `npm run build` | 绿；初始 JS gzip 104.89 kB；CSS 14.59 kB |
-| E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 97/97，exit 0（v3.3.0：风险画像 3 条、泄漏检测 3 条、第 10 节静默 1 条 PASS） |
+| 单元/夹具 | `npm run test:coverage` | 129/129；lines 98.08% / functions 96.72% / branches 83.93%（阈值 90/90/80） |
+| 构建 | `npm run build` | 绿；初始 JS gzip 108.03 kB；CSS 14.83 kB；HistoryMap 2.03 kB / leaflet 43.35 kB（异步 chunk） |
+| E2E（本地 preview） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 107/107（v3.4.0：源健康 5 条、我的 IP 来源行 1 条、足迹清空同步 1 条、netcoffee 降级契约 3 条 PASS） |
 | 「我的 IP」源表 | curl + Origin ×8 | antping / ipify / ipapi.is / ipwho.is 可用且 CORS `*`；ipapi.co CORS 回显但限流（末端兜底）；myip.com / seeip / ip.sb 无 CORS 或 403 不采纳 |
 | netcoffee 风险字段 | `curl https://ip.net.coffee/api/ipv2/lookup/8.8.8.8` | trust_score=63 / intelligence.threats=[] / abuser_level=safe / 10 项 flag / registered_country_code / is_public_service 均在响应中 |
 | ipwho.is 字段 | `curl https://ipwho.is/?lang=zh-CN` | capital / calling_code / borders（逗号分隔）在响应中 |
@@ -23,10 +23,10 @@
 | SEO 构建产物 | `node .verify/seo-check.mjs` | 16/16 |
 | Lighthouse | `npx lighthouse http://localhost:4173/ --only-categories=performance,accessibility,seo` | Performance 89（v3.3.0 实测；随本机负载波动，无硬门禁）；Accessibility 100 / SEO 100；CLS 0；LCP 3.3s（.verify/lighthouse-v3.3.0.json） |
 | 压测 | `node .verify/load-probe.mjs` | index 2753.8 QPS / P95 9.57ms / P99 11.4ms；bundle 643 QPS / P95 37.13ms / P99 46.58ms；0 err（20 并发 ×8s，v3.3.0 本地 preview；仅相对参考） |
-| 线上 E2E | `node .verify/online-check.mjs` | 9/9（https://lza6.github.io/IPcoonfig/；含风险画像/泄漏检测面板） |
+| 线上 E2E | `node .verify/online-check.mjs` | 11/11（https://lza6.github.io/IPcoonfig/；含风险画像/泄漏检测/源健康/足迹面板）——发布后回填 |
 | 线上静态资产 | `curl -sI` | sitemap.xml 242B / robots.txt 78B / og.png 291,059B / qqwry.dat 27,579,273B，均 200 |
 | Pages 部署 | `gh run view 46728861651` / `46736132739` / `46761792437` / `46768347946` / `46773750079` | 均 success |
-| Release | `gh release view v3.2.1` | tag v3.2.1 = abc8a7d；release 可访问 |
+| Release | `gh release view v3.4.0` | 发布后回填 |
 
 ## E2E 覆盖分组（90 项）
 

@@ -1647,3 +1647,113 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- 数据源健康（每源状态与耗时） ---------- */
+.source-health {
+  margin-top: 16px;
+}
+
+.source-rows {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+
+.source-name {
+  font-weight: 600;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.source-role {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0 5px;
+  border-radius: 99px;
+}
+
+.source-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 99px;
+}
+
+.source-ok {
+  color: var(--good);
+  background: var(--good-soft);
+}
+
+.source-failed {
+  color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.source-skipped {
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.source-pending {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.source-ms {
+  min-width: 52px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.source-detail {
+  flex: 1;
+  min-width: 120px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 查询足迹地图 ---------- */
+.history-map-panel {
+  margin-top: 18px;
+}
+
+.history-map-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.history-map-wrap {
+  height: 320px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.history-map-wrap.leaflet-container {
+  font: inherit;
+  font-family: var(--font-body);
+}
+
+.visit-marker {
+  stroke: var(--accent);
+  fill: var(--accent);
+  fill-opacity: 0.35;
+}

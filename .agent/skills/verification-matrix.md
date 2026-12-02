@@ -8,8 +8,8 @@
 |---|---|
 | Lint / 类型 | `npm run lint`、`npm run typecheck` exit 0 |
 | 构建 | `npm run build` exit 0；初始 JS gzip ≤118 kB、CSS gzip ≤16 kB |
-| 单元/夹具 | Vitest 113 项全绿；lines 90 / functions 90 / branches 80 |
-| E2E | `node .verify/verify-ui.mjs` 0 失败（97 项；含注册源拦截降级静默、风险画像分级/矩阵、泄漏检测结算与 DNS 不可用标注） |
+| 单元/夹具 | Vitest 129 项全绿；lines 90 / functions 90 / branches 80 |
+| E2E | `node .verify/verify-ui.mjs` 0 失败（107 项；含注册源拦截降级静默、风险画像分级/矩阵、netcoffee 降级契约、源健康状态行、足迹写入与清空、泄漏检测结算与 DNS 不可用标注） |
 | SEO | `node .verify/seo-check.mjs` 16/16 |
 | 线上 | `node .verify/online-check.mjs` 9/9；静态资产 200 |
 | 文本对比度 | ≥ 4.5:1（渲染级 8 组×2 主题 + token 级 3 组×2 主题） |

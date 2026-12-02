@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { diverseSources, queryIp, reverseGeocode } from "./ipQuery";
+import type { SourceTrace } from "./sources";
 
 vi.stubGlobal("localStorage", {
   getItem: () => null,
@@ -147,7 +148,7 @@ describe("queryIp", () => {
     expect(info.source).toBe("ipwho.is");
   });
 
-  it("https 环境跳过 ip-api.com，错误聚合可读", async () => {
+  it("https 环境跳过 ip-api.com：记为跳过而非失败，错误聚合不含协议噪声", async () => {
     vi.stubGlobal("location", { protocol: "https:" });
     stubFetch((url) => {
       if (url.includes("antping.com"))
@@ -157,9 +158,14 @@ describe("queryIp", () => {
       if (url.includes("ipwho.is")) return { success: false, message: "限流" };
       throw new Error(`unexpected url ${url}`);
     });
-    await expect(queryIp("9.9.9.9")).rejects.toThrow(
-      /https 环境无法直连 ip-api/,
-    );
+    let message = "";
+    try {
+      await queryIp("9.9.9.9");
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toContain("全部数据源查询失败");
+    expect(message).not.toContain("ip-api");
   });
 
   it("全部数据源失败时抛出含各源错误的异常", async () => {
@@ -897,5 +903,56 @@ describe("diverseSources", () => {
     expect(
       diverseSources([{ source: "antping", country: "中国", code: "CN" }]),
     ).toBeNull();
+  });
+});
+
+describe("源健康追踪（traces）", () => {
+  const byId = (info: { traces?: SourceTrace[] }) =>
+    Object.fromEntries((info.traces ?? []).map((t) => [t.id, t]));
+
+  it("主源全部成功：两主源 ok（含耗时），兜底与离线库 skipped", async () => {
+    stubFetch((url) => {
+      if (url.includes("/auth/publicKey")) return { code: 200, data: "tok" };
+      if (url.includes("/ping/getIpAddress"))
+        return {
+          code: 200,
+          data: {
+            ip: "1.2.3.4",
+            address: "上海市/上海市/电信",
+            ipSecurity: [],
+          },
+        };
+      if (url.includes("ip.net.coffee/api/ipv2/lookup/1.2.3.4"))
+        return { ip: "1.2.3.4", company_type: "isp", asn: 4134 };
+      throw new Error(`unexpected url ${url}`);
+    });
+    const info = await queryIp("1.2.3.4");
+    const t = byId(info);
+    expect(t["antping"]!.status).toBe("ok");
+    expect(typeof t["antping"]!.ms).toBe("number");
+    expect(t["ip.net.coffee"]!.status).toBe("ok");
+    expect(t["ipwho.is"]!.status).toBe("skipped");
+    expect(t["ip-api"]!.status).toBe("skipped");
+    expect(t["qqwry"]!.status).toBe("skipped");
+  });
+
+  it("主源失败降级兜底：失败源带原因与耗时，兜底源 ok", async () => {
+    stubFetch((url) => {
+      if (url.includes("antping.com"))
+        return new Response("err", { status: 500 });
+      if (url.includes("ip.net.coffee")) throw new Error("down");
+      if (url.includes("ipwho.is"))
+        return { success: true, ip: "1.2.3.4", country: "中国" };
+      if (url.includes("ip-api.com")) throw new Error("down");
+      throw new Error(`unexpected url ${url}`);
+    });
+    const info = await queryIp("1.2.3.4");
+    const t = byId(info);
+    expect(t["antping"]!.status).toBe("failed");
+    expect(t["antping"]!.detail).toContain("HTTP 500");
+    expect(typeof t["antping"]!.ms).toBe("number");
+    expect(t["ip.net.coffee"]!.status).toBe("failed");
+    expect(t["ipwho.is"]!.status).toBe("ok");
+    expect(t["qqwry"]!.status).toBe("skipped");
   });
 });

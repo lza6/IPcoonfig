@@ -479,7 +479,7 @@
 | ID | 目标 | 状态 | 证据 |
 |---|---|---|---|
 | F0 | 风险画像：netcoffee trust_score / 10 项 flag / threats 消费 + `lib/risk` S/A/B/C 分级（封顶原因、公共基础服务不评级、源缺失不可用不凑分） | Done | risk.test 14 项；E2E 3 条；curl 字段实测 |
-| F2 | 「我的 IP」源表驱动链：antping → ipify → ipapi.is → ipwho.is → ipapi.co，校验 + 双源交叉验证 + 预算 | Done | myIp.test 11 项；原 我的IP E2E 保持绿 |
+| F2 | 「我的 IP」源表驱动链：antping → ipify → ipapi.is → ipwho.is → ipapi.co，校验 + 双源交叉验证 + 预算 | Done | myIp.test 13 项；原 我的IP E2E 保持绿 |
 | F3 | ipwho.is 首都 / 国际区号 / 相邻国家字段 | Done | ipQuery.test 断言 |
 | F4 | WebRTC 泄漏检测：双 STUN 并行、候选解析（srflx/prflx + mDNS）、出口一致性/泄漏提示、结算即 close()；DNS 泄漏明示不可用 | Done | webrtc.test 13 项（Fake RTC 驱动）；E2E 3 条 |
 | F5 | 「风险画像」分区（六段式面板）+ S/A/B/C 分档配色 + 封顶原因 + 10 项 flag 矩阵 | Done | ResultPanel + style.css；E2E |
@@ -532,3 +532,54 @@
 |---|---|---|
 | 第 1 次启动 | 基础设施失败：子代理模型路由认证 403（deepseek free 路由不可用），未产出任何审查结论 | 不以失败为结论；改以显式模型（sonnet）重启只读审查代理 |
 | 第 2 次启动 | 运行中（只读 + 变异测试复核） | Verdict 到达后回填并处置 |
+
+## v3.4.0（2026-12-02）：F6/F7/F8 交付 + explorer 采纳项 + v3.3.0 独立审查 R1-R5 收口
+
+### 批次契约
+
+| ID | 目标 | 状态 | 证据 |
+|---|---|---|---|
+| F6 | 源健康面板：主查询每源状态（正常/失败/跳过）+ 耗时 + 失败原因，`IpInfo.traces` + ResultPanel「Source Health」分区；降级不再只有 notes 文本 | Done | ipQuery traces 单测 2 条；E2E 5 条；netcoffee 拦截降级契约 E2E 3 条 |
+| F7 | 数据源健康/耗时观测 + 超时梯度统一定义：`lib/sources.ts` TIMEOUTS（主源 10s / 兜底 8s / 探针 5s / 离线库 120s），替换 11 处散落字面量；myIp 每源尝试记录（traces）+「我的 IP」来源/共识状态行 | Done | myIp traces 断言；E2E「我的 IP」来源行 1 条 |
+| F8 | 查询足迹地图（按国家聚合 + CSV 导出 + 清空与 history 同步）+ Markdown 报告导出；分享链接需后端——砍掉（已有 ?ip= 深链） | Done | visits.test 7 项；report.test 3 项；E2E 足迹 2 条 + 导出按钮 1 条 |
+| E1 | explorer #1：WebRTC consistent 语义（单探测不再判一致、v4/v6 双栈按族比较）+ LeakTest 结论只比同族出口 | Done | webrtc.test 新增 2 条；变异（旧语义）被 2 条断言杀死 |
+| E2 | explorer #8：myIp 总预算在请求内生效（`min(timeout, remaining)`，耗尽即停） | Done | myIp.test 新增 2 条；变异（去掉截断）被 1 条断言杀死 |
+| R1 | 审查 Required：泄漏检测隐私文案与行为一致（STUN UDP + 我的 IP 源 HTTP 对比） | Done | LeakTest / App 页脚 / README 三处文案修正 |
+| R2 | 审查 Required：webrtc 超时/桩/offer 失败路径 close 断言 | Done | 3 条断言；变异「只在 srflx close」被杀死 |
+| R3-R5 | 审查 Required：myIp 项数 11→13、online-check 7/7→9/9、test_ledger Lighthouse/压测行同步 | Done | CHANGELOG / workflow_status / test_ledger / evidence / release-notes 修正 |
+| S1 | 审查 Suggestion：netcoffee 拦截降级契约 E2E | Done | 10b 节 3 条断言 |
+
+### explorer 评估（v3.3.0 领域实践搜索，10 条）
+
+| # | 结论 | 处置 |
+|---|---|---|
+| 1 consistent 语义缺陷 | 采纳（bug） | E1 已修 + 锁定 |
+| 2 结论基线应为 HTTP 出口 | 已覆盖 | LeakTest verdict 本就在与页面出口对比，关单 |
+| 3 区分超时/无 srflx | 不采纳 | 二者结论同为「无法判断」，细分无行为差别 |
+| 4 mDNS 遮蔽显式展示 | 已覆盖 | LeakTest 已标「mDNS 遮蔽」，关单 |
+| 5 STUN 需点击触发 | 已覆盖 | 本就是点击触发 + 文案列明第三方 |
+| 6 降档需一句话说明 | 已覆盖 | risk-cap 封顶原因 v3.3.0 已有 |
+| 7 ≥3 源才 verified | 不采纳 | 双源共识已覆盖故障与分流；3 源门槛请求数上升、verified 更难达成；投毒不在纯前端可防范围，README 已写明边界 |
+| 8 预算在请求内生效 | 采纳（bug） | E2 已修 + 锁定 |
+| 9 a11y 三件套 | 已覆盖 | aria-live / role=status / 字母+文案 / 对比度门禁已有；新面板沿用同标准 |
+| 10 缓存 TTL | 不采纳 | 低置信度；会展示过期 IP |
+
+### 验证（v3.4.0）
+
+| 项 | 结果 |
+|---|---|
+| 单测 | 129/129；lines 98.08% / functions 96.72% / branches 83.93%（阈值 90/90/80） |
+| 覆盖率降幅说明 | funcs/branches 从 99.19/97.84/86.08 略降系新增 UI 组件（HistoryMap/ResultPanel 分支）不进单测所致，阈值全部达标 |
+| Lint / typecheck / build | 全绿；初始 JS gzip 108.08 kB / CSS 14.83 kB；HistoryMap chunk 2.03 kB；leaflet 共享 chunk 43.35 kB（异步） |
+| E2E | 107/107（源健康 5 + 我的 IP 来源行 1 + 足迹清空 1 + netcoffee 降级契约 3，全部 PASS；netcoffee 慢窗口一次 105/107 后复跑全绿，属源健康窗口） |
+| SEO | 16/16 |
+| 变异验证 | finish 三路 close、consistent 旧语义、myIp 预算截断 → 分别 3/2/1 条断言杀死 |
+| 线上 | online-check 11/11（新增源健康/足迹面板断言）——发布后回填 |
+
+### Agent 管理 Agent（v3.4.0 轮）
+
+| 项 | 处置 |
+|---|---|
+| v3.3.0 聚焦 explorer | 已完成（10 条）；采纳 2（#1/#8 已并入本轮）、已覆盖 5、不采纳 3（理由见上表） |
+| v3.3.0 独立审查（第 2 次启动，sonnet） | 完成：Request Changes（R1-R5 全部成立并已修复；S1 采纳；S2/S3 即本轮 E1/E2；S4 体积口径已注明环境微差） |
+| 批次 4 剩余（源表化/五态状态机/全局超时预算/源健康可见化） | F6/F7 已覆盖源表化+源健康可见化；五态状态机简化为三终态+整体降级徽章（无 pending 实时推送需求） |

@@ -5,8 +5,8 @@
 
 ## 顺序（不可跳步）
 1. `git status` 确认无无关改动、无调试残留、无密钥；`rg "<<<<<<<" src/ .verify/` 无冲突标记；
-2. `npm run lint` + `npm run typecheck` + `npm run test:coverage`（113 项，阈值 90/90/80）+ `npm run build` 全绿；
-3. dev server 在跑，`node .verify/verify-ui.mjs` 97/97；再用 `vite preview` + `BASE_URL` 跑一遍 97/97；
+2. `npm run lint` + `npm run typecheck` + `npm run test:coverage`（129 项，阈值 90/90/80）+ `npm run build` 全绿；
+3. dev server 在跑，`node .verify/verify-ui.mjs` 107/107；再用 `vite preview` + `BASE_URL` 跑一遍 107/107；
 4. `node .verify/seo-check.mjs` 16/16；
 5. commit（约定式提交，中文正文）+ push origin main；
 6. 等 Pages：`gh run list --limit 3` → `gh run watch <deploy-id> --exit-status`；ci.yml 配置了 `branches-ignore: [main]`，默认分支需 `gh workflow run ci.yml --ref main` 手动跑五 job（quality/build/test/security/e2e）；

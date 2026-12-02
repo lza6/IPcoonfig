@@ -2,7 +2,7 @@
   {
     "name": "地图初始化并挂载瓦片（不依赖高德 CDN 真图）",
     "ok": true,
-    "detail": "tiles=8"
+    "detail": "tiles=20"
   },
   {
     "name": "深链查询出结果",
@@ -12,12 +12,12 @@
   {
     "name": "信息行数量 >= 3",
     "ok": true,
-    "detail": "rows=5"
+    "detail": "rows=4"
   },
   {
     "name": "安全表有真实数据行(标签单元格)",
     "ok": true,
-    "detail": "tags=16"
+    "detail": "tags=12"
   },
   {
     "name": "地图 marker 已渲染",
@@ -70,24 +70,49 @@
     "detail": "RegistryARIN登记GOGL · NET-8-8-8-0-2网段8.8.8.0 – 8.8.8.255BGP 起源AS15169 GOOGLE - Google LLC滥用联系network-abuse@google.com登记状态"
   },
   {
-    "name": "多源归属对照行显示两源国家标注",
+    "name": "多源归属对照行与 netcoffee 源状态一致",
     "ok": true,
-    "detail": "多源归属antping（默认中国）：中国 / ip.net.coffee：United States"
+    "detail": "nc=failed row="
   },
   {
     "name": "风险画像块渲染（分级或明确说明）",
     "ok": true,
-    "detail": "{\"grade\":\"\",\"label\":\"公共基础服务（DNS/CDN 任播），不参与评级\",\"score\":\"信任分 63/100\",\"chips\":10}"
+    "detail": "{\"grade\":\"\",\"label\":\"风险画像不可用（ip.net.coffee 未返回）\",\"score\":\"\",\"chips\":0}"
   },
   {
-    "name": "类型矩阵固定 10 项 flag",
+    "name": "类型矩阵 0 项且明示不可用（源降级）",
     "ok": true,
-    "detail": "chips=10"
+    "detail": "chips=0 label=风险画像不可用（ip.net.coffee 未返回）"
   },
   {
     "name": "风险画像呈现信任分或明确不可用",
     "ok": true,
-    "detail": "信任分 63/100 | 公共基础服务（DNS/CDN 任播），不参与评级"
+    "detail": " | 风险画像不可用（ip.net.coffee 未返回）"
+  },
+  {
+    "name": "源健康面板渲染（每源状态行 ≥ 2）",
+    "ok": true,
+    "detail": "[{\"id\":\"antping\",\"status\":\"ok\",\"ms\":\"2610 ms\"},{\"id\":\"ip.net.coffee\",\"status\":\"failed\",\"ms\":\"10003 ms\"},{\"id\":\"ipwho.is\",\"status\":\"skipped\",\"ms\":\"\"},{\"id\":\"ip-api\",\"status\":\"skipped\",\"ms\":\"\"},{\"id\":\"qqwry\",\"status\":\"skipped\",\"ms\":\"\"}]"
+  },
+  {
+    "name": "antping 主源状态 ok 且带耗时",
+    "ok": true,
+    "detail": "{\"id\":\"antping\",\"status\":\"ok\",\"ms\":\"2610 ms\"}"
+  },
+  {
+    "name": "导出报告按钮存在",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "查询足迹地图面板存在",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "查询成功后足迹写入本机存储",
+    "ok": true,
+    "detail": "visits=1"
   },
   {
     "name": "静态 SEO 壳在 Vue 挂载后消失（无重复渲染）",
@@ -142,7 +167,7 @@
   {
     "name": "面板 3D 倾斜生效（真实鼠标移动）",
     "ok": true,
-    "detail": "matrix3d(0.99993, 0.000140093, -0.0118353, 9.86273e-06, 0, 0.99993, 0."
+    "detail": "matrix3d(0.999934, 0.000132399, -0.0115057, 9.58809e-06, 0, 0.999934, "
   },
   {
     "name": "sitemap.xml 可访问",
@@ -162,7 +187,7 @@
   {
     "name": "OSM 瓦片已加载",
     "ok": true,
-    "detail": "tiles=7"
+    "detail": "tiles=12"
   },
   {
     "name": "切换底图后 marker 仍在",
@@ -240,6 +265,11 @@
     "detail": "before=1.1.1.1 my=112.47.195.73"
   },
   {
+    "name": "「我的 IP」来源与共识状态行可见",
+    "ok": true,
+    "detail": ""
+  },
+  {
     "name": "历史记录 chips ≥ 1（本实例本次会话产生）",
     "ok": true,
     "detail": "chips=4"
@@ -273,6 +303,11 @@
     "name": "清空历史会移除 chips 与 localStorage",
     "ok": true,
     "detail": "chips=0 stored=null"
+  },
+  {
+    "name": "清空历史同步清空足迹记录",
+    "ok": true,
+    "detail": "null"
   },
   {
     "name": "手动主题切换到亮色",
@@ -466,6 +501,21 @@
   },
   {
     "name": "注册源不可达时不弹出错误提示",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "netcoffee 被拦截时风险画像明示不可用且矩阵为 0 项",
+    "ok": true,
+    "detail": "{\"label\":\"风险画像不可用（ip.net.coffee 未返回）\",\"chips\":0,\"ncStatus\":\"failed\"}"
+  },
+  {
+    "name": "netcoffee 失败在源健康面板可见",
+    "ok": true,
+    "detail": "failed"
+  },
+  {
+    "name": "netcoffee 被拦截时不弹出错误提示",
     "ok": true,
     "detail": ""
   },

@@ -217,13 +217,18 @@ async function main() {
   const registryText = await evalJs(`document.querySelector('.registry-block')?.textContent || ''`)
   assert('注册信息含 RIR 与网段', /ARIN/.test(registryText) && /8\.8\.8\./.test(registryText), registryText.slice(0, 120))
 
-  // 多源归属对照：antping「中国」与 ip.net.coffee「United States」并列展示
+  // 多源归属对照：antping「中国」与 ip.net.coffee「United States」并列展示。
+  // 渲染必须与源健康状态一致（ok→并列两源；failed→不渲染该行），避免外部源 SLA 绑架门禁；
+  // netcoffee 响应→risk/sources 映射的正确性由单测（ipQuery risk 映射 / traces ok）锁定
   const diversity = await evalJs(`(() => {
     const rows = [...document.querySelectorAll('.info-row')]
     const row = rows.find((r) => r.textContent.includes('多源归属'))
     return row ? row.textContent.replace(/\\s+/g, ' ') : ''
   })()`)
-  assert('多源归属对照行显示两源国家标注', /antping/.test(diversity) && /ip\.net\.coffee/.test(diversity), diversity.slice(0, 110))
+  const ncStatus = await evalJs(`document.querySelector('[data-source-id="ip.net.coffee"]')?.getAttribute('data-source-status') || ''`)
+  assert('多源归属对照行与 netcoffee 源状态一致', ncStatus === 'ok'
+    ? /antping/.test(diversity) && /ip\.net\.coffee/.test(diversity)
+    : diversity === '', `nc=${ncStatus} row=${diversity.slice(0, 90)}`)
 
   // 风险画像：分级/说明 + 10 项类型 flag 矩阵 + 信任分（8.8.8.8 为 netcoffee 公共基础服务路径）
   const riskState = await evalJs(`(() => {
@@ -237,8 +242,35 @@ async function main() {
     }
   })()`)
   assert('风险画像块渲染（分级或明确说明）', !!riskState && (!!riskState.grade || riskState.label.length > 0), JSON.stringify(riskState))
-  assert('类型矩阵固定 10 项 flag', riskState?.chips === 10, `chips=${riskState?.chips}`)
+  if (ncStatus === 'ok') {
+    assert('类型矩阵固定 10 项 flag（源正常）', riskState?.chips === 10, `chips=${riskState?.chips}`)
+  } else {
+    assert('类型矩阵 0 项且明示不可用（源降级）', riskState?.chips === 0 && /不可用/.test(riskState?.label || ''), `chips=${riskState?.chips} label=${riskState?.label}`)
+  }
   assert('风险画像呈现信任分或明确不可用', /信任分 \d+/.test(riskState?.score || '') || /不可用|不评级|缺失/.test(riskState?.label || ''), `${riskState?.score} | ${riskState?.label}`)
+
+  // 源健康面板（每源状态 + 耗时）与导出/足迹入口
+  const sourceHealth = await evalJs(`(() => {
+    const block = document.querySelector('[data-source-health]')
+    if (!block) return null
+    const rows = [...block.querySelectorAll('.source-row[data-source-id]')].map((r) => ({
+      id: r.getAttribute('data-source-id') || '',
+      status: r.getAttribute('data-source-status') || '',
+      ms: r.querySelector('.source-ms')?.textContent?.trim() || '',
+    }))
+    return {
+      rows,
+      exportBtn: !!document.querySelector('[data-export-report]'),
+      historyMap: !!document.querySelector('[data-history-map]'),
+    }
+  })()`)
+  assert('源健康面板渲染（每源状态行 ≥ 2）', !!sourceHealth && sourceHealth.rows.length >= 2, JSON.stringify(sourceHealth?.rows))
+  const antpingRow = sourceHealth?.rows.find((r) => r.id === 'antping')
+  assert('antping 主源状态 ok 且带耗时', antpingRow?.status === 'ok' && /^\d+ ms$/.test(antpingRow?.ms || ''), JSON.stringify(antpingRow))
+  assert('导出报告按钮存在', !!sourceHealth?.exportBtn)
+  assert('查询足迹地图面板存在', !!sourceHealth?.historyMap)
+  const visitsStored = await evalJs(`(() => { try { return JSON.parse(localStorage.getItem('ipcoonfig:visits') || '[]') } catch { return [] } })()`)
+  assert('查询成功后足迹写入本机存储', Array.isArray(visitsStored) && visitsStored.some((v) => v.ip === '8.8.8.8'), `visits=${visitsStored?.length}`)
 
   // ---- 1b. v3 动效 / 3D / SEO ----
   const shellGone = await evalJs(`!document.querySelector('.seo-shell')`)
@@ -443,6 +475,7 @@ async function main() {
   const shownIp = await evalJs(`document.querySelector('.ip-address')?.textContent || ''`)
   const myIpAlert = await evalJs(`document.querySelector('.alert-error')?.textContent || ''`)
   assert('「我的 IP」按钮出结果（输入框变为新 IP 且结果区一致、无报错）', myIp !== beforeIp && shownIp === myIp && !myIpAlert, `before=${beforeIp} my=${myIp}`)
+  assert('「我的 IP」来源与共识状态行可见', await evalJs(`!!document.querySelector('[data-myip-trace]')`))
 
   const histCount = await evalJs(`document.querySelectorAll('.history .chip').length`)
   assert('历史记录 chips ≥ 1（本实例本次会话产生）', histCount >= 1, `chips=${histCount}`)
@@ -484,6 +517,8 @@ async function main() {
   const historyAfterClear = await evalJs(`document.querySelectorAll('.history .chip:not(.history-clear)').length`)
   const storedHistory = await evalJs(`localStorage.getItem('ipcoonfig:history')`)
   assert('清空历史会移除 chips 与 localStorage', historyAfterClear === 0 && storedHistory === null, `chips=${historyAfterClear} stored=${storedHistory}`)
+  const storedVisitsAfterClear = await evalJs(`localStorage.getItem('ipcoonfig:visits')`)
+  assert('清空历史同步清空足迹记录', storedVisitsAfterClear === null, String(storedVisitsAfterClear).slice(0, 60))
 
   // 手动主题三态：auto → light → dark → auto
   const bgOf = () => evalJs(`getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()`)
@@ -680,6 +715,28 @@ async function main() {
   assert('注册源被拦截时主结果仍完整（增强查询失败静默）', degradedRows >= 3, `rows=${degradedRows}`)
   assert('注册源不可达时不渲染注册信息块', !registryLeak)
   assert('注册源不可达时不弹出错误提示', noError)
+  await send('Network.setBlockedURLs', { urls: [] })
+
+  // ---- 10b. netcoffee 不可达时的风险画像降级契约（与第 1 节成功路径互为对照） ----
+  await send('Network.setBlockedURLs', { urls: ['*ip.net.coffee*'] })
+  await clickAt(`document.querySelector('.clear-btn')`)
+  await clickAt(`document.querySelector('.search-input')`)
+  await typeText('1.1.1.1')
+  await clickAt(`document.querySelector('.btn-primary')`)
+  await waitFor(`document.querySelector('.ip-address')?.textContent?.includes('1.1.1.1')`, 'degraded risk query')
+  await sleep(300)
+  const degradeRisk = await evalJs(`(() => {
+    const block = document.querySelector('.risk-block')
+    const nc = document.querySelector('[data-source-id="ip.net.coffee"]')
+    return {
+      label: block?.querySelector('[data-risk-label]')?.textContent?.trim() || '',
+      chips: block ? block.querySelectorAll('.flag-chip').length : -1,
+      ncStatus: nc?.getAttribute('data-source-status') || '',
+    }
+  })()`)
+  assert('netcoffee 被拦截时风险画像明示不可用且矩阵为 0 项', degradeRisk.chips === 0 && /不可用/.test(degradeRisk.label), JSON.stringify(degradeRisk))
+  assert('netcoffee 失败在源健康面板可见', degradeRisk.ncStatus === 'failed', degradeRisk.ncStatus)
+  assert('netcoffee 被拦截时不弹出错误提示', !(await evalJs(`!!document.querySelector('.alert-error')`)))
   await send('Network.setBlockedURLs', { urls: [] })
 
   // ---- 11. WebRTC 泄漏检测：真实点击 → 结算态（结果或明确不可用），不弹错误 ----

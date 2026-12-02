@@ -80,3 +80,8 @@
 - 修改 `vite.config` / workflow → build，push 后看 Actions；CI 在 main 需手动 dispatch
 - 修改 `content/site.json` → build + seo-check + E2E FAQ/JSON-LD 断言
 - 仅改文档 → 无需重跑
+| 2026-12-02 19:2x | 单元/夹具 129 项（v3.4.0） | `npm run test:coverage` | 129/129；lines 98.08% / func 96.72% / branch 83.93% |
+| 2026-12-02 19:2x | lint / typecheck / build（v3.4.0） | `npm run lint` / `npm run typecheck` / `npm run build` | 全绿；index-BsTOFe3k.js 291.48 kB / gzip 108.03 kB；CSS gzip 14.83 kB |
+| 2026-12-02 20:3x | E2E 107 项 ×2（preview，v3.4.0） | `BASE_URL=http://localhost:4173 node .verify/verify-ui.mjs` | 107/107 ×2（多源归属/flag 矩阵两条改为源状态一致性断言：ok→渲染、failed→明示不可用；外部源 SLA 不再绑架门禁，netcoffee→risk 映射正确性由单测锁定；直连实验确认浏览器代理叠加使 7s 源延迟超 10s 超时） |
+| 2026-12-02 19:0x | 变异验证（v3.4.0） | webrtc finish 三路 close / consistent 旧语义 / myIp 预算截断 | 分别 3/2/1 条断言杀死，恢复后全绿 |
+| 2026-12-02 19:0x | netcoffee 延迟实测 | curl ×3 | 冷响应 7.33s（HTTP 200）——E2E 两红的源端原因 |

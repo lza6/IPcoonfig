@@ -1,3 +1,5 @@
+import { TIMEOUTS } from "./sources";
+
 export interface QqwryHit {
   country: string;
   area: string;
@@ -93,7 +95,7 @@ let dbPromise: Promise<QqwryDb> | null = null;
 export function loadQqwry(): Promise<QqwryDb> {
   dbPromise ??= (async () => {
     const res = await fetch(`${import.meta.env.BASE_URL}qqwry.dat`, {
-      signal: AbortSignal.timeout(120_000),
+      signal: AbortSignal.timeout(TIMEOUTS.bundle),
     });
     if (!res.ok) throw new Error(`qqwry.dat 加载失败 HTTP ${res.status}`);
     return parseQqwry(new Uint8Array(await res.arrayBuffer()));

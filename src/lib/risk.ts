@@ -20,6 +20,24 @@ const UNAVAILABLE: RiskVerdict = {
   capped: [],
 };
 
+/** 10 项类型 flag 的中文标签（结果面板矩阵与导出报告共用） */
+export const FLAG_LABELS: {
+  key: keyof IpRiskProfile["flags"];
+  label: string;
+  tone: "warn" | "bad" | "info";
+}[] = [
+  { key: "datacenter", label: "机房", tone: "warn" },
+  { key: "residential", label: "住宅", tone: "info" },
+  { key: "mobile", label: "移动网络", tone: "info" },
+  { key: "vpn", label: "VPN", tone: "warn" },
+  { key: "proxy", label: "代理", tone: "warn" },
+  { key: "tor", label: "Tor", tone: "bad" },
+  { key: "crawler", label: "爬虫", tone: "warn" },
+  { key: "abuser", label: "滥用记录", tone: "bad" },
+  { key: "bogon", label: "保留地址", tone: "bad" },
+  { key: "publicService", label: "公共基础服务", tone: "info" },
+];
+
 const LABELS: Record<"S" | "A" | "B" | "C", string> = {
   S: "优选住宅网络",
   A: "高信誉网络",

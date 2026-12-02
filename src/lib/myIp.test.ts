@@ -45,8 +45,12 @@ describe("getMyIp 源表链", () => {
       c: "9.9.9.9",
     });
     const r = await getMyIp(sources);
-    expect(r).toEqual({ ip: "1.1.1.1", source: "a", verified: true });
+    expect(r).toMatchObject({ ip: "1.1.1.1", source: "a", verified: true });
     expect(calls).toEqual(["a", "b"]); // 确认即停，不再试第三个源
+    expect(r.traces.map((t) => [t.label, t.status])).toEqual([
+      ["a", "ok"],
+      ["b", "ok"],
+    ]);
   });
 
   it("单源失败不中止链：下一源接管并被后续源确认", async () => {
@@ -56,8 +60,14 @@ describe("getMyIp 源表链", () => {
       c: "2.2.2.2",
     });
     const r = await getMyIp(sources);
-    expect(r).toEqual({ ip: "2.2.2.2", source: "b", verified: true });
+    expect(r).toMatchObject({ ip: "2.2.2.2", source: "b", verified: true });
     expect(calls).toEqual(["a", "b", "c"]);
+    expect(r.traces[0]).toMatchObject({
+      label: "a",
+      status: "failed",
+      detail: "down",
+    });
+    expect(r.traces[1].status).toBe("ok");
   });
 
   it("非法 IP 被校验拒收，链继续", async () => {
@@ -82,8 +92,9 @@ describe("getMyIp 源表链", () => {
       e: "5.5.5.5",
     });
     const r = await getMyIp(sources);
-    expect(r).toEqual({ ip: "1.1.1.1", source: "a", verified: false });
+    expect(r).toMatchObject({ ip: "1.1.1.1", source: "a", verified: false });
     expect(calls).toEqual(["a", "b", "c"]); // 候选后只额外试 2 个源
+    expect(r.traces[1].detail).toContain("不一致");
   });
 
   it("候选前的失败次数不计入确认预算", async () => {
@@ -95,18 +106,64 @@ describe("getMyIp 源表链", () => {
     });
     // 预算只统计候选之后的尝试：c 用掉 1 次，d 用掉第 2 次并确认成功
     const r = await getMyIp(sources);
-    expect(r).toEqual({ ip: "1.1.1.1", source: "b", verified: true });
+    expect(r).toMatchObject({ ip: "1.1.1.1", source: "b", verified: true });
     expect(calls).toEqual(["a", "b", "c", "d"]);
   });
 
-  it("预算耗尽：拿到候选即停，不再尝试确认", async () => {
+  it("预算为 0 时不发起任何请求（总预算在请求内生效）", async () => {
     const { sources, calls } = scriptedSources({
       a: "1.1.1.1",
       b: "1.1.1.1",
     });
-    const r = await getMyIp(sources, { budgetMs: 0 });
-    expect(r).toEqual({ ip: "1.1.1.1", source: "a", verified: false });
-    expect(calls).toEqual(["a"]);
+    await expect(getMyIp(sources, { budgetMs: 0 })).rejects.toThrow(
+      /无法获取本机 IP/,
+    );
+    expect(calls).toEqual([]);
+  });
+
+  it("总预算耗尽后不再确认：拿到候选即停", async () => {
+    const calls: string[] = [];
+    const sources: MyIpSource[] = [
+      {
+        id: "slow",
+        label: "slow",
+        run: async () => {
+          calls.push("slow");
+          await new Promise((r) => setTimeout(r, 30));
+          return "1.1.1.1";
+        },
+      },
+      {
+        id: "b",
+        label: "b",
+        run: async () => {
+          calls.push("b");
+          return "1.1.1.1";
+        },
+      },
+    ];
+    const r = await getMyIp(sources, { budgetMs: 20 });
+    expect(r).toMatchObject({ ip: "1.1.1.1", source: "slow", verified: false });
+    expect(calls).toEqual(["slow"]); // 预算已耗尽，不再尝试确认源
+  });
+
+  it("单源慢不突破总预算：请求超时由剩余预算截断", async () => {
+    const hung = (label: string): MyIpSource => ({
+      id: label,
+      label,
+      run: (signal) =>
+        new Promise<string>((_, reject) => {
+          signal.addEventListener("abort", () =>
+            reject(signal.reason ?? new Error("aborted")),
+          );
+        }),
+    });
+    const t0 = Date.now();
+    await expect(
+      getMyIp([hung("a"), hung("b")], { timeoutMs: 5000, budgetMs: 120 }),
+    ).rejects.toThrow(/无法获取本机 IP/);
+    // 首源以剩余预算（约 120ms）为超时，远小于单源默认 5s
+    expect(Date.now() - t0).toBeLessThan(1000);
   });
 
   it("全部源失败时抛出含各源原因的聚合错误", async () => {
@@ -128,7 +185,11 @@ describe("getMyIp 默认源表（真实 URL 映射）", () => {
       throw new Error(`unexpected url ${url}`);
     });
     const r = await getMyIp();
-    expect(r).toEqual({ ip: "1.1.1.1", source: "antping", verified: true });
+    expect(r).toMatchObject({
+      ip: "1.1.1.1",
+      source: "antping",
+      verified: true,
+    });
   });
 
   it("antping 失败：ipify 出号、ipapi.is 确认", async () => {
@@ -139,7 +200,8 @@ describe("getMyIp 默认源表（真实 URL 映射）", () => {
       throw new Error(`unexpected url ${url}`);
     });
     const r = await getMyIp();
-    expect(r).toEqual({ ip: "2.2.2.2", source: "ipify", verified: true });
+    expect(r).toMatchObject({ ip: "2.2.2.2", source: "ipify", verified: true });
+    expect(r.traces[0]).toMatchObject({ label: "antping", status: "failed" });
   });
 
   it("antping 业务码非 200 时按失败处理，链继续", async () => {
@@ -150,7 +212,7 @@ describe("getMyIp 默认源表（真实 URL 映射）", () => {
       throw new Error(`unexpected url ${url}`);
     });
     const r = await getMyIp();
-    expect(r).toEqual({ ip: "1.1.1.1", source: "ipify", verified: true });
+    expect(r).toMatchObject({ ip: "1.1.1.1", source: "ipify", verified: true });
   });
 
   it("ipwho.is 业务失败被跳过，ipapi.co 末端兜底出号（未交叉验证）", async () => {
@@ -163,7 +225,11 @@ describe("getMyIp 默认源表（真实 URL 映射）", () => {
       throw new Error(`unexpected url ${url}`);
     });
     const r = await getMyIp();
-    expect(r).toEqual({ ip: "3.3.3.3", source: "ipapi.co", verified: false });
+    expect(r).toMatchObject({
+      ip: "3.3.3.3",
+      source: "ipapi.co",
+      verified: false,
+    });
   });
 
   it("ipapi.co 限流响应按失败处理（error:true 不算有效 IP）", async () => {

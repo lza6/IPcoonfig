@@ -48,15 +48,32 @@ const verdict = computed<{ tone: string; text: string } | null>(() => {
       tone: "warn",
       text: `STUN 回显出口 ${stunIps}；页面出口获取失败，未做一致性对比`,
     };
-  const mismatched = r.publicIps.filter((ip) => ip !== pageIp.value);
+  // 只比较同地址族的出口：双栈同时回显 v4/v6 不是泄漏，跨族无法直接对比
+  const family = (ip: string) => (ip.includes(":") ? 6 : 4);
+  const sameFamily = r.publicIps.filter(
+    (ip) => family(ip) === family(pageIp.value!),
+  );
+  const mismatched = sameFamily.filter((ip) => ip !== pageIp.value);
   if (mismatched.length)
     return {
       tone: "bad",
       text: `WebRTC 出口（${mismatched.join(" / ")}）与页面出口（${pageIp.value}）不一致：流量可能绕过代理直连`,
     };
+  if (!sameFamily.length)
+    return {
+      tone: "neutral",
+      text: `STUN 回显 ${stunIps}（IPv${family(r.publicIps[0])}），页面出口为 ${pageIp.value}（IPv${family(pageIp.value)}）：地址族不同，未做直接对比`,
+    };
+  // 同族一致；异族 STUN 出口无法与页面出口直接对比，如实附注避免「全绿」误解
+  const crossFamily = r.publicIps.filter(
+    (ip) => family(ip) !== family(pageIp.value!),
+  );
+  const crossNote = crossFamily.length
+    ? `；另检出 IPv${family(crossFamily[0])} 出口 ${crossFamily.join(" / ")}（页面出口为 IPv${family(pageIp.value)}，未能直接对比）`
+    : "";
   return {
     tone: "good",
-    text: `WebRTC 出口与页面出口一致（${pageIp.value}），未检出泄漏`,
+    text: `WebRTC 出口与页面出口一致（${pageIp.value}），未检出泄漏${crossNote}`,
   };
 });
 </script>
@@ -79,9 +96,8 @@ const verdict = computed<{ tone: string; text: string } | null>(() => {
     </div>
     <div class="panel-body leak-body">
       <p class="leak-note">
-        通过 STUN 探测 WebRTC
-        的实际出口地址并与页面出口对比；检测在浏览器内完成，仅向 STUN 服务器发送
-        UDP 探测，不请求第三方 HTTP 接口。
+        通过 STUN 探测 WebRTC 的实际出口地址，并向「我的 IP」源（antping / ipify
+        等）请求本机 HTTP 出口做对比；检测在浏览器内完成，不发送查询目标。
       </p>
       <template v-if="report">
         <div v-if="report.probes.length" class="leak-rows">

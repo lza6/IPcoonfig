@@ -1,5 +1,7 @@
 /** WebRTC/STUN 泄漏检测（纯浏览器能力；DNS 泄漏需要自有权威 DNS 后端，静态站不具备） */
 
+import { TIMEOUTS } from "./sources";
+
 export interface CandidateInfo {
   type: "host" | "srflx" | "prflx" | "relay" | "unknown";
   /** 候选地址；mDNS 遮蔽时为 *.local 别名 */
@@ -98,6 +100,18 @@ function probeServer(
   });
 }
 
+/** 多服务器出口一致性：按地址族分组、各族内唯一才一致（双栈 v4/v6 并存不是不一致）；
+ * 不足两个成功探测时无法交叉验证，返回 null */
+function judgeConsistency(probes: StunProbe[]): boolean | null {
+  const ips = probes
+    .map((p) => p.ip)
+    .filter((v): v is string => typeof v === "string");
+  if (ips.length < 2) return null;
+  const v4 = new Set(ips.filter((ip) => !ip.includes(":")));
+  const v6 = new Set(ips.filter((ip) => ip.includes(":")));
+  return v4.size <= 1 && v6.size <= 1;
+}
+
 /**
  * 并行探测多个 STUN 服务器：回显出口 IP + 本地候选收集。
  * 清理：每个连接在结算时立即 close()，超时/异常路径同样关闭。
@@ -112,7 +126,7 @@ export async function detectWebRtcLeak(
   } = {},
 ): Promise<WebRtcReport> {
   const servers = opts.servers ?? STUN_URLS;
-  const timeoutMs = opts.timeoutMs ?? 5000;
+  const timeoutMs = opts.timeoutMs ?? TIMEOUTS.probe;
   const rtc =
     opts.rtc ??
     (typeof RTCPeerConnection === "function" ? RTCPeerConnection : undefined);
@@ -141,7 +155,7 @@ export async function detectWebRtcLeak(
       probes,
       localAddresses: [...localAddresses],
       publicIps,
-      consistent: publicIps.length ? publicIps.length === 1 : null,
+      consistent: judgeConsistency(probes),
     };
   } catch {
     return {

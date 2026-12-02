@@ -38,7 +38,7 @@
     "commit": "a742061",
     "ci_run": "46855119092 (5/5, Ubuntu e2e 97/97)",
     "deploy_run": "46855068996",
-    "online_check": "7/7",
+    "online_check": "9/9",
     "tag": "v3.3.0",
     "url": "https://github.com/lza6/IPcoonfig/releases/tag/v3.3.0"
   },

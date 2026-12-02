@@ -78,7 +78,7 @@ describe("detectWebRtcLeak", () => {
     expect(r.consistent).toBe(false);
   });
 
-  it("STUN 无响应：超时归 null，consistent=null，不抛错", async () => {
+  it("STUN 无响应：超时归 null，consistent=null，不抛错，超时路径同样 close", async () => {
     const Rtc = makeFakeRtc(() => {
       /* 不回任何候选 */
     });
@@ -89,6 +89,37 @@ describe("detectWebRtcLeak", () => {
     });
     expect(r.probes).toEqual([{ url: "stun:a.example:3478", ip: null }]);
     expect(r.consistent).toBeNull();
+    const instances = (Rtc as unknown as { all: FakePc[] }).all;
+    expect(instances.length).toBeGreaterThan(0);
+    expect(instances.every((pc) => pc.closed)).toBe(true);
+  });
+
+  it("仅一个探测成功：consistent=null（无法交叉验证）", async () => {
+    const Rtc = makeFakeRtc((pc) => {
+      emit(pc, "srflx", "203.0.113.7");
+    });
+    const r = await detectWebRtcLeak({
+      rtc: Rtc,
+      servers: ["stun:a.example:3478"],
+      timeoutMs: 1000,
+    });
+    expect(r.publicIps).toEqual(["203.0.113.7"]);
+    expect(r.consistent).toBeNull();
+  });
+
+  it("双栈各回显 v4/v6：consistent=true（地址族不同不算不一致）", async () => {
+    let n = 0;
+    const Rtc = makeFakeRtc((pc) => {
+      n++;
+      emit(pc, "srflx", n === 1 ? "203.0.113.7" : "2001:db8::9");
+    });
+    const r = await detectWebRtcLeak({
+      rtc: Rtc,
+      servers: ["stun:a.example:3478", "stun:b.example:3478"],
+      timeoutMs: 1000,
+    });
+    expect(r.publicIps).toHaveLength(2);
+    expect(r.consistent).toBe(true);
   });
 
   it("构造函数抛错：按单源失败处理", async () => {
@@ -105,10 +136,15 @@ describe("detectWebRtcLeak", () => {
     expect(r.probes).toEqual([{ url: "stun:a.example:3478", ip: null }]);
   });
 
-  it("隐私扩展桩（缺 createDataChannel）：该源按失败处理", async () => {
+  it("隐私扩展桩（缺 createDataChannel）：该源按失败处理，桩连接同样 close", async () => {
+    const created: { closed: boolean }[] = [];
     class StubPC {
+      closed = false;
+      constructor() {
+        created.push(this);
+      }
       close() {
-        /* noop */
+        this.closed = true;
       }
     }
     const r = await detectWebRtcLeak({
@@ -117,9 +153,11 @@ describe("detectWebRtcLeak", () => {
       timeoutMs: 20,
     });
     expect(r.probes).toEqual([{ url: "stun:a.example:3478", ip: null }]);
+    expect(created).toHaveLength(1);
+    expect(created[0].closed).toBe(true);
   });
 
-  it("createOffer 失败：该源按失败处理", async () => {
+  it("createOffer 失败：该源按失败处理，失败路径同样 close", async () => {
     class BadOfferPC extends (makeFakeRtc(() => {
       /* noop */
     }) as unknown as new () => Record<string, unknown>) {
@@ -133,6 +171,9 @@ describe("detectWebRtcLeak", () => {
       timeoutMs: 20,
     });
     expect(r.probes).toEqual([{ url: "stun:a.example:3478", ip: null }]);
+    const instances = (BadOfferPC as unknown as { all: FakePc[] }).all;
+    expect(instances.length).toBeGreaterThan(0);
+    expect(instances.every((pc) => pc.closed)).toBe(true);
   });
 });
 

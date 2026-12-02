@@ -232,3 +232,25 @@
 - 修复（v3.2.1 复验 Suggestions S1-S8）：registry abuse 无 email 递归用例（变异验证）/ change-index 残留行 / tested-scope 基线 / E2E 正对照+静默断言 / 注释行号 / antping 标注 / SEO 相对路径 / 报告标签版本化
 - 发布：commit a742061；CI run 46855119092 5/5（Ubuntu e2e 97/97）；Deploy run 46855068996 success；线上 7/7；tag/release v3.3.0 = a742061
 - 回滚点：v3.2.1（abc8a7d）；`git revert <bad-sha> && git push origin main`
+
+## v3.4.0（2026-12-02）：源健康 + 足迹地图 + 报告导出 + 预算/一致语义修正
+
+| 文件 | 变更 |
+|---|---|
+| src/lib/sources.ts | 新增：TIMEOUTS 超时梯度（primary 10s / fallback 8s / probe 5s / bundle 120s）+ SourceTrace 类型 + 状态文案 |
+| src/lib/ipQuery.ts | queryIp 每源 track（状态/耗时/原因），`IpInfo.traces`；6 处超时字面量 → TIMEOUTS；https 下 ip-api 记为跳过（不再混入错误聚合） |
+| src/lib/myIp.ts | 总预算在请求内生效（min(timeout, remaining)，耗尽即停）；MyIpResult.traces；TIMEOUTS.probe |
+| src/lib/webrtc.ts | judgeConsistency：≥2 探测 + 地址族分组；TIMEOUTS.probe |
+| src/lib/registry.ts / qqwry.ts | 超时 → TIMEOUTS.primary / TIMEOUTS.bundle |
+| src/lib/visits.ts | 新增：足迹存储（去重/上限 20/损坏容错）+ CSV 导出 |
+| src/lib/report.ts | 新增：buildReport Markdown 报告（全段落导出） |
+| src/lib/risk.ts | FLAG_LABELS 导出（矩阵与报告共用） |
+| src/lib/types.ts | IpInfo.traces |
+| src/components/ResultPanel.vue | 源健康区块（data-source-health / 状态徽章 / 耗时 / 原因）、我的 IP 来源行、导出报告按钮 |
+| src/components/HistoryMap.vue | 新增：足迹地图（按国家聚合气泡 + tooltip + CSV 导出 + 清空，异步 chunk） |
+| src/components/LeakTest.vue | 文案如实（我的 IP 源 HTTP 对比）；verdict 按地址族比较；隐私文案修正 |
+| src/components/SearchBar.vue | clearHistory emit cleared + expose |
+| src/App.vue | visits 记录/清空同步、myIpInfo 贯通、HistoryMap 挂载、页脚隐私文案 |
+| src/style.css | source-health / history-map / visit-marker 样式 |
+| .verify/verify-ui.mjs | +10 断言（源健康 5 / 我的 IP 1 / 足迹清空 1 / netcoffee 降级契约 3）→ 107 |
+| .verify/online-check.mjs | +2 断言（源健康 / 足迹面板）→ 11 |
