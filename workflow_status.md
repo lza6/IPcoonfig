@@ -422,9 +422,21 @@
 | C5 | 批量查询（≤50、500ms、3 连败停、CSV、可取消） | 已交付（v3.1.1） | test_ledger「批量查询」接缝 + runBatch 单测 8 项 + E2E 真查 2 条与 CSV | Done |
 | C6 | 收尾（对比表、CHANGELOG、README、断言数） | 各轮完成 | optimization-log / CHANGELOG 3.0.0 / README 功能区块 / 断言数已刷新 | Done |
 
-## explorer backlog（v3.3.0 候选）
+## 计划文档审计与清理（2026-12-02）
 
-| # | 项 | 来源 | 价值 | 状态 |
+> 扫描全仓 38 个 Markdown（37 tracked + 1 untracked），逐类判定闭环状态。结论：无新增可删除文档；历史轮次归档删除已完成（D28/D30），归档目录与 manifest 在案。
+
+| 文档 | 类型 | 闭环判定 | 处置 | 证据 |
+|---|---|---|---|---|
+| 参考的结果计划指南.md（untracked，根目录） | Phase A 对标分析 + Implementation Batches | 批次 1/2/3 已交付（v3.1.0/v3.2.0）；**批次 4（源表化/五态状态机/全局超时预算/源健康可见化）未闭环**，已登记 v3.3.0 | 保留（含未闭环任务，符合删除保留例外；用户材料 untracked） | 本文件「下一步：批次 4」；explorer backlog |
+| docs/archive/plans/20261201/（计划指南 + archive-manifest.md） | 已归档计划 | 已闭环（v2.0.0 轮，manifest 在案） | 保留归档（纯历史，不执行） | archive-manifest.md |
+| docs/archive/plans/20261202/（v3 计划 + 下一步改进指南 + archive-manifest.md） | 已归档计划 | 已闭环（v3.0.0-v3.1.x，D28/D30；文件头标注已实施） | 保留归档（纯历史，不执行） | archive-manifest.md |
+| README / CHANGELOG / policy / test_ledger / workflow_status / docs 技术文档（antping-api、qqwry-dat、ci-cd）/ release-notes ×12 | 门面与规范文档 | 长期维护，非一次性计划 | 保留 | — |
+| .agent/memory ×7 / .agent/skills ×9（含 plan-doc-audit.md）/ .agent/rules.md | 记忆与技能资产 | 持续维护 | 保留 | — |
+
+删除清单：无（是否可删除全部为「否」——唯一候选含未闭环批次 4 且属用户材料）。回滚方式：不适用（零删除）。
+
+## explorer backlog（v3.3.0 候选）| # | 项 | 来源 | 价值 | 状态 |
 |---|---|---|---|---|
 | B-1 | 注册信息按 IP 会话级缓存（同构 geocodeCache 50 条） | explorer 2.1 | 重复查询零外呼；压掉 RIPEstat 偶发失败 | 登记（随批次 4） |
 | B-2 | RDAP `events`：注册时间 / 最后变更（8.8.8.8 → 2023-12-28） | explorer 4.1 | whois 标准字段，零新增请求 | 登记（随批次 4） |
