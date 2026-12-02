@@ -594,3 +594,12 @@
 | 线上 | online-check 11/11（含源健康面板 / 足迹面板线上断言） |
 | tag/release | v3.4.0 = 5c9d313（https://github.com/lza6/IPcoonfig/releases/tag/v3.4.0） |
 | E2E 加固说明 | CI 首轮 46880713917 仅「面板 3D 倾斜」flake 红（pointermove 一次性丢失）；修复为每轮不同位置重发 mouseMoved；同时把注册信息等待窗口 90→150（国际网络劣化时 bootstrap+RDAP 链可超 27s） |
+
+### 收口补充（v3.4.0）
+
+| 项 | 记录 |
+|---|---|
+| HTML 变更报告 | `reports/change-report-2026-12-02-v3.4.0.html`（9 节 + 10 题测验，自测 10/10） |
+| 技能清单核验 | .agent/skills 9 件齐（8 种要求技能 + plan-doc-audit） |
+| 记忆体系 | 7 文件已更新（decisions D36-D38 / change-index / tested-scope / verified-scope / known-issues）；ICM store + memoir v3.4.0-release（superseded-by 链） |
+| Agent 管理 Agent | v3.3.0 聚焦 explorer 10 条全部处置（采纳 2 / 已覆盖 5 / 不采纳 3 有理由）→ 停止条件满足（无新增高价值项），无需新轮 |
